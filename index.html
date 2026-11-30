@@ -78,6 +78,10 @@ strong, b { font-weight: 800; }
 .botao-acao:hover { background: #24692a; border-color: #24692a; }
 .botao-secundario { background: var(--superficie); color: var(--marca-principal); }
 .botao-secundario:hover { background: var(--bate-fundo); color: var(--marca-principal); }
+.botao-perigo { background: var(--diverge); border-color: var(--diverge); color: #fff; }
+.botao-perigo:hover { background: #8f1e18; border-color: #8f1e18; }
+.cartao-perigo { border-color: var(--diverge-borda); }
+.cartao-perigo h3 { color: var(--diverge); }
 .botao-grande { min-height: 56px; font-size: 1.15rem; padding: 12px 28px; }
 .botao-largo { width: 100%; }
 .botao-link { background: none; border: 0; color: var(--marca-acao); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 8px 4px; }
@@ -2518,6 +2522,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     } catch (e) { a.pinMsg = { tipo: 'erro', texto: e.message }; }
     render();
   }
+  // Apagar tudo deste aparelho: não edita o registro, zera o aparelho inteiro (como "Excluir dados" do navegador).
+  // Pede o PIN (os erros contam nas mesmas esperas da trava) e a confirmação marcada.
+  async function apagarAparelho() {
+    const a = S.ajustes;
+    if (a.apagando) return;
+    a.apagarMsg = null;
+    try {
+      const espera = C.tempoDeEspera(tentativas(), Date.now());
+      if (espera) throw new Error(C.mensagemDeEspera(espera));
+      if (!a.apagarPin) throw new Error('Digite o PIN.');
+      if (!a.apagarCiente) throw new Error('Marque a caixa dizendo que entende que não dá para desfazer.');
+      a.apagando = true; render();
+      try { await C.abrir(S.chaves, a.apagarPin); } catch (e) {
+        a.apagando = false;
+        const t = C.registrarErro(tentativas(), Date.now()); salvarTentativas(t);
+        a.apagarPin = '';
+        const w = C.tempoDeEspera(t, Date.now());
+        throw new Error(w ? C.mensagemDeEspera(w) : 'PIN incorreto. Nada foi apagado.');
+      }
+      const chaves = [];
+      try { for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k && k.startsWith('conferidor.')) chaves.push(k); } } catch (e) { /* nada */ }
+      for (const k of new Set([...chaves, ...Object.values(R.CHAVES)])) armaz.removeItem(k);
+      S.chaves = null; S.integro = true; S.ilegivel = false; S.problema = null;
+      bloquear('Tudo deste aparelho foi apagado. Crie um PIN novo para começar, ou restaure um backup.');
+    } catch (e) { a.apagarMsg = { tipo: 'erro', texto: e.message }; render(); }
+  }
   function telaAjustes() {
     const s = est(), a = S.ajustes;
     const senha = (k, rot) => campo(rot, h('input', { type: 'password', autocomplete: 'off', value: a[k] || '', oninput: e => { a[k] = e.target.value; } }));
@@ -2561,8 +2591,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         h('li', {}, 'Um PIN de 6 números barra um colega curioso, mas não alguém com conhecimento técnico e muito tempo com o aparelho. Por isso a aplicação aceita senha com letras.'),
         h('li', {}, 'O código de recuperação tem que ficar guardado fora do computador, no papel.'),
         h('li', {}, 'Cada aparelho tem o seu registro. O oficial é o computador da conferidora.')));
+    const semBackup = !s.ultimoBackup || S.eventos.some(e => e.tipo !== 'backup' && e.em > s.ultimoBackup);
+    const apagar = h('section', { class: 'cartao cartao-perigo', id: 'apagar-aparelho' }, h('h3', {}, 'Apagar tudo deste aparelho'),
+      h('p', {}, 'Apaga deste aparelho o registro inteiro, o PIN, as fisios cadastradas e o seu nome. Serve para começar do zero, por exemplo depois de testar com planilhas de exemplo.'),
+      h('p', {}, h('b', {}, 'Não dá para desfazer.'), ' Os arquivos de backup que você já salvou não são apagados e podem ser restaurados depois.'),
+      semBackup ? msg('alerta', h('p', {}, 'Há registros que ainda não estão em nenhum backup. Se quiser guardar, clique em "Salvar backup" antes de apagar.')) : null,
+      senha('apagarPin', 'PIN para apagar'),
+      h('label', { class: 'opcao' }, h('input', { type: 'checkbox', checked: !!a.apagarCiente, onchange: e => { a.apagarCiente = e.target.checked; } }),
+        h('span', {}, 'Entendo que tudo deste aparelho será apagado e que não dá para desfazer')),
+      a.apagarMsg ? msg(a.apagarMsg.tipo, a.apagarMsg.texto) : null,
+      h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao botao-perigo', disabled: !!a.apagando, onclick: apagarAparelho }, a.apagando ? 'Conferindo o PIN…' : 'Apagar tudo deste aparelho')));
     return h('div', {}, h('div', { class: 'titulo-tela' }, h('h2', {}, 'Backup e ajustes')),
-      h('div', { class: 'duas-colunas' }, h('div', {}, backup, pin), h('div', {}, fisios, conferidora)), h('div', { style: 'height: 24px' }), privacidade);
+      h('div', { class: 'duas-colunas' }, h('div', {}, backup, pin), h('div', {}, fisios, conferidora)), h('div', { style: 'height: 24px' }), privacidade,
+      h('div', { style: 'height: 24px' }), apagar);
   }
 
   // ------------------------------------------------------------------ início
