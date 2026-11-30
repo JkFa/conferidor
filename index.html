@@ -230,6 +230,7 @@ details > .dentro { padding: 16px; }
 .historico li { padding: 12px 0; border-bottom: 1px solid var(--borda); display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; }
 .historico .n { font-weight: 800; color: var(--texto-suave); }
 .historico .quando { color: var(--texto-suave); font-size: .92rem; }
+.historico .quem { color: var(--texto-suave); }
 .impressao { font-family: ui-monospace, 'DejaVu Sans Mono', Consolas, monospace; font-size: .85rem; word-break: break-all; color: var(--texto-suave); }
 .duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco); }
 .lista-simples { padding-left: 1.2em; }
@@ -378,6 +379,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
    - Chave de dados: 32 bytes aleatórios, AES-GCM 256. Cifra o registro.
    - Envelope do PIN: PBKDF2 (SHA-256, 310.000 iterações, salt de 16 bytes) deriva uma chave do PIN, que cifra a chave de dados.
    - Envelope do código de recuperação: a mesma coisa, com o código no lugar do PIN.
+   - Várias pessoas: cada uma tem o seu envelope de PIN (formato 3, lista `pessoas`), todos abrindo a mesma chave de dados.
+     O formato 2 (um PIN só, saltP/envP) é lido como uma pessoa "p1".
    O PIN e o código nunca são guardados; ficam só os salts e os envelopes. */
 (function (root) {
   'use strict';
@@ -421,32 +424,92 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function erro(tipo, texto) { const e = new Error(texto); e.tipo = tipo; return e; }
 
-  // Cria um cofre novo: devolve os envelopes (para guardar), a chave de dados e o código (mostrado uma vez só).
+  // Lista de pessoas do cofre ({id, salt, env}), lendo também o formato 2 (um PIN só).
+  function pessoasDe(chaves) {
+    if (!chaves) return [];
+    if (Array.isArray(chaves.pessoas)) return chaves.pessoas;
+    return chaves.saltP ? [{ id: 'p1', salt: chaves.saltP, env: chaves.envP }] : [];
+  }
+  // `proxima`: número da próxima pessoa. Nunca volta atrás, para quem sair não ter o número reaproveitado no registro.
+  const proximaDe = chaves => chaves.proxima || pessoasDe(chaves).reduce((m, p) => Math.max(m, +p.id.slice(1) || 0), 0) + 1;
+  const comPessoas = (chaves, pessoas, proxima) => ({ formato: 3, iter: chaves.iter, saltR: chaves.saltR, envR: chaves.envR, proxima: proxima || proximaDe(chaves), pessoas });
+  async function envelope(pin, raw, iter, id) {
+    const salt = rnd(16);
+    return { id, salt: b64(salt), env: await cifrarBytes(await derivar(pin, salt, iter), raw) };
+  }
+  async function abreEnvelope(p, pin, iter) {
+    try { return await decifrarBytes(await derivar(String(pin), deB64(p.salt), iter), p.env); } catch (e) { return null; }
+  }
+
+  // Cria um cofre novo: devolve os envelopes (para guardar), a chave de dados, o código (mostrado uma vez só) e a pessoa.
   async function criar(pin, opcoes) {
     const problema = validarPin(pin); if (problema) throw erro('pin_fraco', problema);
     const iter = (opcoes && opcoes.iter) || ITER;
-    const raw = rnd(32), codigo = gerarCodigo(), saltP = rnd(16), saltR = rnd(16);
+    const raw = rnd(32), codigo = gerarCodigo(), saltR = rnd(16);
     const chaves = {
-      formato: 2, iter, saltP: b64(saltP), saltR: b64(saltR),
-      envP: await cifrarBytes(await derivar(pin, saltP, iter), raw),
+      formato: 3, iter, saltR: b64(saltR),
       envR: await cifrarBytes(await derivar(normCodigo(codigo), saltR, iter), raw),
+      proxima: 2, pessoas: [await envelope(pin, raw, iter, 'p1')],
     };
-    return { chaves, chave: await importarChave(raw), codigo };
+    return { chaves, chave: await importarChave(raw), codigo, pessoa: 'p1' };
   }
-  async function abrirRaw(chaves, segredo, comCodigo) {
-    if (!chaves || !chaves.saltP) throw erro('sem_cofre', 'Não há PIN criado neste aparelho.');
-    const k = await derivar(comCodigo ? normCodigo(segredo) : String(segredo), deB64(comCodigo ? chaves.saltR : chaves.saltP), chaves.iter);
-    try { return await decifrarBytes(k, comCodigo ? chaves.envR : chaves.envP); }
-    catch (e) { throw erro(comCodigo ? 'codigo_errado' : 'pin_errado', comCodigo ? 'Este código de recuperação não confere. Confira as letras e os números e tente de novo.' : 'PIN incorreto.'); }
+  // Abre com o PIN de qualquer pessoa (ou só da pessoa `soDe`), ou com o código. Devolve {raw, pessoa}.
+  async function abrirRaw(chaves, segredo, comCodigo, soDe) {
+    const pessoas = pessoasDe(chaves);
+    if (!pessoas.length) throw erro('sem_cofre', 'Não há PIN criado neste aparelho.');
+    if (comCodigo) {
+      const k = await derivar(normCodigo(segredo), deB64(chaves.saltR), chaves.iter);
+      try { return { raw: await decifrarBytes(k, chaves.envR), pessoa: null }; }
+      catch (e) { throw erro('codigo_errado', 'Este código de recuperação não confere. Confira as letras e os números e tente de novo.'); }
+    }
+    for (const p of pessoas) {
+      if (soDe && p.id !== soDe) continue;
+      const raw = await abreEnvelope(p, segredo, chaves.iter);
+      if (raw) return { raw, pessoa: p.id };
+    }
+    throw erro('pin_errado', 'PIN incorreto.');
   }
   // Abre com o PIN (ou com o código de recuperação, se comCodigo). Erro se não abrir.
-  async function abrir(chaves, segredo, comCodigo) { return importarChave(await abrirRaw(chaves, segredo, comCodigo)); }
-  // Troca o PIN com o PIN atual ou com o código. Só o envelope do PIN muda; o código continua valendo.
-  async function trocarPin(chaves, segredoAtual, comCodigo, novoPin) {
+  async function abrir(chaves, segredo, comCodigo) { return importarChave((await abrirRaw(chaves, segredo, comCodigo)).raw); }
+  // Como abrir, mas diz também de quem é o PIN: {chave, pessoa} (pessoa null quando abriu com o código).
+  async function entrar(chaves, segredo, comCodigo) {
+    const r = await abrirRaw(chaves, segredo, comCodigo);
+    return { chave: await importarChave(r.raw), pessoa: r.pessoa };
+  }
+  // O PIN já é de outra pessoa? (cada pessoa precisa de um PIN diferente, para o registro saber quem fez cada coisa)
+  async function pinDeOutra(chaves, pin, menos) {
+    for (const p of pessoasDe(chaves)) if (p.id !== menos && await abreEnvelope(p, pin, chaves.iter)) return true;
+    return false;
+  }
+  // Troca o PIN de uma pessoa, com o PIN atual dela ou com o código. Os outros envelopes e o código continuam valendo.
+  // Com o PIN: troca o da pessoa `alvo` (ou de quem for o PIN). Com o código: `alvo` é obrigatório se houver mais de uma pessoa.
+  async function trocarPin(chaves, segredoAtual, comCodigo, novoPin, alvo) {
     const problema = validarPin(novoPin); if (problema) throw erro('pin_fraco', problema);
-    const raw = await abrirRaw(chaves, segredoAtual, comCodigo);
-    const saltP = rnd(16);
-    return { ...chaves, saltP: b64(saltP), envP: await cifrarBytes(await derivar(novoPin, saltP, chaves.iter), raw) };
+    const pessoas = pessoasDe(chaves);
+    const r = await abrirRaw(chaves, segredoAtual, comCodigo, comCodigo ? null : alvo);
+    const id = comCodigo ? (alvo || (pessoas.length === 1 ? pessoas[0].id : null)) : r.pessoa;
+    if (!id) throw erro('qual_pessoa', 'Diga de quem é o PIN novo.');
+    if (!pessoas.some(p => p.id === id)) throw erro('sem_pessoa', 'Esta pessoa não tem acesso neste aparelho.');
+    if (await pinDeOutra(chaves, novoPin, id)) throw erro('pin_repetido', 'Este PIN já é de outra pessoa. Escolha outro.');
+    const novo = await envelope(novoPin, r.raw, chaves.iter, id);
+    return comPessoas(chaves, pessoas.map(p => p.id === id ? novo : p));
+  }
+  // Dá acesso a uma pessoa nova: alguém que já tem PIN autoriza com o PIN dela. Devolve {chaves, pessoa, autorizadaPor}.
+  async function adicionarPessoa(chaves, pinQueAutoriza, novoPin) {
+    const problema = validarPin(novoPin); if (problema) throw erro('pin_fraco', problema);
+    const r = await abrirRaw(chaves, pinQueAutoriza, false);
+    if (await pinDeOutra(chaves, novoPin)) throw erro('pin_repetido', 'Este PIN já é de outra pessoa. Escolha outro.');
+    const pessoas = pessoasDe(chaves);
+    const n = proximaDe(chaves);
+    const nova = await envelope(novoPin, r.raw, chaves.iter, 'p' + n);
+    return { chaves: comPessoas(chaves, pessoas.concat([nova]), n + 1), pessoa: nova.id, autorizadaPor: r.pessoa };
+  }
+  // Tira o acesso de uma pessoa (o envelope dela some). Sempre fica pelo menos uma.
+  function tirarPessoa(chaves, id) {
+    const pessoas = pessoasDe(chaves);
+    if (!pessoas.some(p => p.id === id)) throw erro('sem_pessoa', 'Esta pessoa não tem acesso neste aparelho.');
+    if (pessoas.length === 1) throw erro('ultima_pessoa', 'Não dá para tirar o acesso da única pessoa.');
+    return comPessoas(chaves, pessoas.filter(p => p.id !== id));
   }
   // Dois cofres são "o mesmo" quando o envelope do código é igual.
   const mesmoCofre = (a, b) => !!a && !!b && !!a.envR && !!b.envR && a.saltR === b.saltR && a.envR.ct === b.envR.ct;
@@ -484,7 +547,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   const api = {
-    criar, abrir, trocarPin, mesmoCofre, cifrarTexto, decifrarTexto, impressaoDigital,
+    criar, abrir, entrar, trocarPin, adicionarPessoa, tirarPessoa, pessoasDe, pinDeOutra, mesmoCofre, cifrarTexto, decifrarTexto, impressaoDigital,
     validarPin, gerarCodigo, normCodigo, pareceCodigo,
     estadoInicial, tempoDeEspera, registrarErro, mensagemDeEspera, ITER,
   };
@@ -500,12 +563,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const Cofre = (typeof module !== 'undefined' && module.exports) ? require('./cofre.js') : root.Cofre;
 
   const CHAVES = { chaves: 'conferidor.chaves.v2', dados: 'conferidor.dados.v2', tentativas: 'conferidor.tentativas' };
-  const TIPOS = ['envio', 'conferencia', 'saida', 'correcao', 'fisio_cadastrada', 'apelido', 'conferidora', 'backup', 'restauracao', 'pin_trocado'];
+  const TIPOS = ['envio', 'conferencia', 'saida', 'correcao', 'fisio_cadastrada', 'apelido', 'conferidora', 'backup', 'restauracao', 'pin_trocado', 'pessoa', 'pessoa_removida', 'responsavel'];
   const CAMPOS_CORRIGIVEIS = { enviadoPor: 'Quem enviou', emailEm: 'Data e hora do e-mail', fisio: 'Fisio', mesRef: 'Mês de referência', unidade: 'Unidade', observacao: 'Observação' };
   const NOME_TIPO = {
     envio: 'Recebimento de planilha', conferencia: 'Conferência', saida: 'Arquivo gerado', correcao: 'Correção',
     fisio_cadastrada: 'Fisio cadastrada', apelido: 'Apelido de fisio', conferidora: 'Nome da conferidora',
     backup: 'Backup salvo', restauracao: 'Backup restaurado', pin_trocado: 'PIN trocado',
+    pessoa: 'Pessoa com acesso', pessoa_removida: 'Acesso retirado', responsavel: 'Responsável',
   };
 
   const conteudo = e => JSON.stringify([e.n, e.tipo, e.dados, e.em, e.anterior]);
@@ -538,7 +602,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   // ------------------------------------------------------------ estado derivado
   // Aplica as correções sobre os envios e junta os cadastros.
   function estado(eventos) {
-    const s = { fisios: [], apelidos: {}, conferidora: '', envios: [], conferencias: [], saidas: [], ultimoBackup: null, porN: {} };
+    const s = { fisios: [], apelidos: {}, conferidora: '', envios: [], conferencias: [], saidas: [], ultimoBackup: null, porN: {}, pessoas: {}, responsaveis: [] };
     for (const e of eventos) {
       s.porN[e.n] = e;
       const d = e.dados;
@@ -552,8 +616,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       } else if (e.tipo === 'conferencia') s.conferencias.push({ ...d, n: e.n, em: e.em });
       else if (e.tipo === 'saida') s.saidas.push({ ...d, n: e.n, em: e.em });
       else if (e.tipo === 'backup') s.ultimoBackup = e.em;
+      else if (e.tipo === 'pessoa') s.pessoas[d.id] = { nome: d.nome, ativa: true, desde: e.em };
+      else if (e.tipo === 'pessoa_removida') { if (s.pessoas[d.id]) s.pessoas[d.id].ativa = false; s.responsaveis = s.responsaveis.filter(x => x !== d.id); }
+      else if (e.tipo === 'responsavel' && !s.responsaveis.includes(d.id)) s.responsaveis.push(d.id);
     }
     return s;
+  }
+
+  // Nome de quem tem o PIN `id`. Registros antigos não têm o nome de quem criou o primeiro PIN: usa o da conferidora.
+  function nomeDaPessoa(s, id) {
+    if (!id) return '';
+    if (s.pessoas[id] && s.pessoas[id].nome) return s.pessoas[id].nome;
+    return id === 'p1' ? (s.conferidora || 'Quem criou o PIN') : 'Pessoa sem nome';
+  }
+
+  // Até duas responsáveis: só elas tiram acessos e escolhem a outra responsável.
+  // Enquanto ninguém foi escolhida, a responsável é quem criou o primeiro PIN (p1) ou, sem ela, a primeira da lista.
+  const MAX_RESPONSAVEIS = 2;
+  function responsaveis(s, idsAtivos) {
+    const explicitas = s.responsaveis.filter(id => idsAtivos.includes(id));
+    if (explicitas.length) return explicitas;
+    return idsAtivos.includes('p1') ? ['p1'] : idsAtivos.slice(0, 1);
   }
 
   const fisioDoEnvio = env => env.origem === 'fisio' ? env.fisio : (env.fisios && env.fisios.length === 1 && env.separacao && env.separacao.modo === 'uma' ? env.fisios[0] : '*varias*');
@@ -663,7 +746,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const api = {
     CHAVES, TIPOS, NOME_TIPO, CAMPOS_CORRIGIVEIS, acrescentar, verificar, comecoDe, estado, situacaoDoArquivo, validarEnvio,
     painel, mesesComEnvio, precisaLembrarBackup, salvar, carregar, lerChaves, montarBackup, nomeDoBackup, lerArquivoDeBackup,
-    eventosDoBackup, decidirRestauracao, fisioDoEnvio,
+    eventosDoBackup, decidirRestauracao, fisioDoEnvio, nomeDaPessoa, responsaveis, MAX_RESPONSAVEIS,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Registro = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1738,7 +1821,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   // ------------------------------------------------------------------ estado
   const S = {
-    chave: null, chaves: null, eventos: [], integro: true, problema: null, ilegivel: false,
+    chave: null, chaves: null, pessoa: null, eventos: [], integro: true, problema: null, ilegivel: false,
     tela: 'conferir', arquivos: { fisio: [], clinica: [] }, resultado: null,
     trava: { modo: 'entrar', msg: null, form: {} }, ultimaAtividade: Date.now(),
     mesPainel: null, correcao: { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }, ajustes: {}, avisoTela: null,
@@ -1748,7 +1831,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   async function registrar(tipo, dados) {
     if (registroBloqueado()) throw new Error('Os registros estão parados até você restaurar um backup (em "Backup e ajustes").');
-    S.eventos = await R.acrescentar(S.eventos, tipo, dados);
+    // cada registro anota quem fez (o número da pessoa do PIN; o nome vem do registro "pessoa")
+    S.eventos = await R.acrescentar(S.eventos, tipo, S.pessoa ? { ...dados, feitoPor: S.pessoa } : dados);
     await R.salvar(armaz, S.chave, S.eventos);
   }
 
@@ -1762,7 +1846,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     renderTrava();
   }
   function bloquear(motivo) {
-    S.chave = null; S.eventos = []; S.arquivos = { fisio: [], clinica: [] }; S.resultado = null;
+    S.chave = null; S.pessoa = null; S.eventos = []; S.arquivos = { fisio: [], clinica: [] }; S.resultado = null;
     S.ajustes = {}; S.correcao = { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }; S.avisoTela = null;
     $('#tela').replaceChildren(); $('#avisos-fixos').replaceChildren(); $('#impressao-codigo').replaceChildren();
     mostrarTrava(S.chaves ? 'entrar' : 'criar', motivo ? { tipo: 'info', texto: motivo } : null);
@@ -1772,6 +1856,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const t = S.trava, f = t.form, alvo = $('#trava-cartao');
     const aviso = t.msg ? msg(t.msg.tipo, t.msg.texto) : null;
     const senha = (nome, rotulo, extra) => campo(rotulo, h('input', { type: 'password', autocomplete: 'off', name: nome, value: f[nome] || '', oninput: e => { f[nome] = e.target.value; }, ...extra }));
+    const campoNome = () => campo('Seu nome', h('input', { type: 'text', autocomplete: 'off', name: 'nome', value: f.nome || '', autofocus: true, oninput: e => { f.nome = e.target.value; } }));
+    // depois do código de recuperação, quando há mais de uma pessoa: de quem é o PIN novo
+    const qualPessoa = () => f.opcoesPessoas ? campo('De quem é o PIN novo?', h('select', { name: 'quem', onchange: e => { f.quem = e.target.value; } },
+      h('option', { value: '' }, 'Escolha'), f.opcoesPessoas.map(o => h('option', { value: o.id, selected: f.quem === o.id }, o.nome)))) : null;
     const link = (texto, modo) => h('button', { type: 'button', class: 'botao-link', onclick: () => mostrarTrava(modo) }, texto);
     const formulario = (onsubmit, ...filhos) => h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); onsubmit(e); } }, ...filhos);
     let conteudo;
@@ -1779,7 +1867,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       conteudo = [h('h2', {}, 'Criar o PIN'),
         h('p', {}, 'O PIN protege o registro deste aparelho. Use pelo menos 6 números ou letras. Uma senha com letras é mais segura.'),
         aviso,
-        formulario(() => ocupado(criarPin), senha('pin', 'PIN novo', { autofocus: true }), senha('pin2', 'Digite o PIN de novo'),
+        formulario(() => ocupado(criarPin), campoNome(),
+          senha('pin', 'PIN novo'), senha('pin2', 'Digite o PIN de novo'),
           h('button', { type: 'submit', class: 'botao botao-grande botao-largo' }, 'Criar PIN')),
         h('div', { class: 'botoes' }, link('Restaurar backup neste aparelho', 'restaurar'))];
     } else if (t.modo === 'codigo') {
@@ -1795,14 +1884,25 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       conteudo = [h('h2', {}, 'Digite o PIN'),
         espera ? msg('alerta', C.mensagemDeEspera(espera)) : aviso,
         formulario(() => ocupado(entrar), senha('pin', 'PIN', { autofocus: true }), h('button', { type: 'submit', class: 'botao botao-grande botao-largo' }, 'Entrar')),
-        h('div', { class: 'botoes' }, link('Esqueci o PIN', 'esqueci'))];
+        h('div', { class: 'botoes' }, link('Esqueci o PIN', 'esqueci'), link('Sou nova aqui', 'nova'))];
+    } else if (t.modo === 'nova') {
+      const espera = C.tempoDeEspera(tentativas(), Date.now());
+      conteudo = [h('h2', {}, 'Criar o seu acesso'),
+        h('p', {}, 'Cada pessoa tem o seu PIN, e todas veem o mesmo registro. O registro anota quem fez cada coisa.'),
+        h('p', {}, 'Para criar o seu acesso, uma pessoa responsável pelo Conferidor neste aparelho precisa digitar o PIN dela aqui.'),
+        espera ? msg('alerta', C.mensagemDeEspera(espera)) : aviso,
+        formulario(() => ocupado(entradaNova), campoNome(),
+          senha('pin', 'Seu PIN novo'), senha('pin2', 'Digite o seu PIN de novo'),
+          senha('autoriza', 'PIN de uma pessoa responsável (para autorizar)'),
+          h('button', { type: 'submit', class: 'botao botao-grande botao-largo' }, 'Criar meu acesso')),
+        h('div', { class: 'botoes' }, link('Voltar', 'entrar'))];
     } else if (t.modo === 'esqueci') {
       conteudo = [h('h2', {}, 'Esqueci o PIN'),
         h('p', {}, 'Digite o código de recuperação que você anotou quando criou o PIN. Pode ser em letras minúsculas, com ou sem os tracinhos.'),
         aviso,
         formulario(() => ocupado(recuperarPin),
           campo('Código de recuperação', h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', name: 'codigo', value: f.codigo || '', oninput: e => { f.codigo = e.target.value; } })),
-          senha('pin', 'PIN novo'), senha('pin2', 'Digite o PIN novo de novo'),
+          qualPessoa(), senha('pin', 'PIN novo'), senha('pin2', 'Digite o PIN novo de novo'),
           h('button', { type: 'submit', class: 'botao botao-grande botao-largo' }, 'Criar PIN novo')),
         h('div', { class: 'botoes' }, link('Voltar', S.chaves ? 'entrar' : 'criar'))];
     } else if (t.modo === 'restaurar') {
@@ -1813,7 +1913,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         formulario(() => ocupado(restaurarNaTrava),
           campo('Arquivo de backup', h('input', { type: 'file', accept: '.json,application/json', name: 'arquivo', onchange: e => { f.arquivo = e.target.files[0] || null; } })),
           campo('PIN do backup ou código de recuperação', h('input', { type: 'password', autocomplete: 'off', name: 'segredo', value: f.segredo || '', oninput: e => { const antes = C.pareceCodigo(f.segredo || ''); f.segredo = e.target.value; if (antes !== C.pareceCodigo(f.segredo)) renderTrava(); } })),
-          comCodigo ? [h('p', { class: 'dica' }, 'Você digitou o código de recuperação. Crie também um PIN novo:'), senha('pin', 'PIN novo'), senha('pin2', 'Digite o PIN novo de novo')] : null,
+          comCodigo ? [h('p', { class: 'dica' }, 'Você digitou o código de recuperação. Crie também um PIN novo:'), qualPessoa(), senha('pin', 'PIN novo'), senha('pin2', 'Digite o PIN novo de novo')] : null,
           h('button', { type: 'submit', class: 'botao botao-grande botao-largo' }, 'Restaurar')),
         h('div', { class: 'botoes' }, link('Voltar', S.chaves ? 'entrar' : 'criar'))];
     }
@@ -1842,11 +1942,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   async function criarPin() {
     if (jaTemPin()) return;
     const f = S.trava.form;
+    if (!String(f.nome || '').trim()) return erroTrava('Escreva o seu nome. Ele aparece no registro, ao lado do que você fizer.');
     const problema = C.validarPin(f.pin);
     if (problema) return erroTrava(problema);
     if (f.pin !== f.pin2) return erroTrava('Os dois PINs não são iguais. Digite de novo.');
     const novo = await C.criar(f.pin);
-    S.trava = { modo: 'codigo', msg: null, form: {}, codigo: novo.codigo, novo };
+    S.trava = { modo: 'codigo', msg: null, form: {}, codigo: novo.codigo, novo, nome: String(f.nome).trim() };
     renderTrava();
   }
   function imprimirCodigo() {
@@ -1859,10 +1960,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   async function concluirCriacao() {
     if (!S.trava.form.anotei) return;
     if (jaTemPin()) return;
-    const { chaves, chave } = S.trava.novo;
+    const { chaves, chave, pessoa } = S.trava.novo;
     armaz.setItem(R.CHAVES.chaves, JSON.stringify(chaves));
-    S.chaves = chaves; S.chave = chave; S.eventos = []; S.integro = true; S.ilegivel = false; S.problema = null;
-    await R.salvar(armaz, chave, S.eventos);
+    S.chaves = chaves; S.chave = chave; S.pessoa = pessoa; S.eventos = []; S.integro = true; S.ilegivel = false; S.problema = null;
+    await registrar('pessoa', { id: pessoa, nome: S.trava.nome });
     salvarTentativas(C.estadoInicial());
     abrirApp();
   }
@@ -1874,7 +1975,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (espera) { f.pin = ''; return erroTrava(C.mensagemDeEspera(espera), 'alerta'); }
     if (!f.pin) return erroTrava('Digite o PIN.');
     try {
-      S.chave = await C.abrir(S.chaves, f.pin);
+      ({ chave: S.chave, pessoa: S.pessoa } = await C.entrar(S.chaves, f.pin));
     } catch (e) {
       t = C.registrarErro(t, Date.now()); salvarTentativas(t);
       f.pin = '';
@@ -1892,14 +1993,59 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (problema) return erroTrava(problema);
     if (f.pin !== f.pin2) return erroTrava('Os dois PINs não são iguais. Digite de novo.');
     try {
-      const novas = await C.trocarPin(S.chaves, f.codigo, true, f.pin);
+      const novas = await C.trocarPin(S.chaves, f.codigo, true, f.pin, f.quem || null);
       armaz.setItem(R.CHAVES.chaves, JSON.stringify(novas));
-      S.chaves = novas; S.chave = await C.abrir(novas, f.pin);
-    } catch (e) { return erroTrava(e.message); }
+      S.chaves = novas;
+      ({ chave: S.chave, pessoa: S.pessoa } = await C.entrar(novas, f.pin));
+    } catch (e) {
+      if (e.tipo === 'qual_pessoa') {
+        const r = await R.carregar(armaz, await C.abrir(S.chaves, f.codigo, true));
+        f.opcoesPessoas = opcoesDePessoas(S.chaves, r.eventos);
+        return erroTrava('Este aparelho tem mais de uma pessoa. Escolha de quem é o PIN novo.', 'info');
+      }
+      return erroTrava(e.message);
+    }
     salvarTentativas(C.estadoInicial());
     await carregarRegistro();
-    if (!registroBloqueado()) await registrar('pin_trocado', { como: 'codigo' });
+    if (!registroBloqueado()) await registrar('pin_trocado', { como: 'codigo', pessoa: S.pessoa });
     abrirApp('PIN novo criado. Use ele daqui em diante.');
+  }
+  const opcoesDePessoas = (chaves, eventos) => { const s = R.estado(eventos || []); return C.pessoasDe(chaves).map(p => ({ id: p.id, nome: R.nomeDaPessoa(s, p.id) })); };
+
+  // "Sou nova aqui": alguém que já tem PIN autoriza; a pessoa nova ganha o próprio PIN e vê o mesmo registro.
+  async function entradaNova() {
+    const f = S.trava.form;
+    const espera = C.tempoDeEspera(tentativas(), Date.now());
+    if (espera) return erroTrava(C.mensagemDeEspera(espera), 'alerta');
+    const nome = String(f.nome || '').trim();
+    if (!nome) return erroTrava('Escreva o seu nome. Ele aparece no registro, ao lado do que você fizer.');
+    const problema = C.validarPin(f.pin); if (problema) return erroTrava(problema);
+    if (f.pin !== f.pin2) return erroTrava('Os dois PINs não são iguais. Digite de novo.');
+    if (!f.autoriza) return erroTrava('Peça a uma pessoa responsável para digitar o PIN dela.');
+    const atuais = R.lerChaves(armaz) || S.chaves; // pode ter mudado em outra janela
+    let r;
+    try { r = await C.adicionarPessoa(atuais, f.autoriza, f.pin); } catch (e) {
+      if (e.tipo !== 'pin_errado') return erroTrava(e.message);
+      const t = C.registrarErro(tentativas(), Date.now()); salvarTentativas(t);
+      f.autoriza = '';
+      const w = C.tempoDeEspera(t, Date.now());
+      return erroTrava(w ? C.mensagemDeEspera(w) : 'O PIN da pessoa responsável está errado. Nada foi criado.', w ? 'alerta' : 'erro');
+    }
+    salvarTentativas(C.estadoInicial());
+    S.chave = await C.abrir(r.chaves, f.pin);
+    await carregarRegistro();
+    if (registroBloqueado()) { S.chave = null; return erroTrava('O registro deste aparelho precisa ser restaurado de um backup antes de entrar alguém novo. Quem já tem PIN pode fazer isso em "Backup e ajustes".'); }
+    const s = est();
+    const resp = R.responsaveis(s, C.pessoasDe(atuais).map(p => p.id));
+    if (!resp.includes(r.autorizadaPor)) {
+      S.chave = null; S.eventos = []; f.autoriza = '';
+      return erroTrava(`Esse PIN não é de uma pessoa responsável. Só ${resp.map(id => R.nomeDaPessoa(s, id)).join(' ou ')} pode autorizar. Nada foi criado.`);
+    }
+    if (C.pessoasDe(atuais).some(p => M.norm(R.nomeDaPessoa(s, p.id)) === M.norm(nome))) { S.chave = null; S.eventos = []; return erroTrava(`Já existe uma pessoa chamada ${nome} neste aparelho. Use um nome diferente, por exemplo com o sobrenome.`); }
+    armaz.setItem(R.CHAVES.chaves, JSON.stringify(r.chaves));
+    S.chaves = r.chaves; S.pessoa = r.pessoa;
+    await registrar('pessoa', { id: r.pessoa, nome, autorizadaPor: r.autorizadaPor });
+    abrirApp(`Pronto, ${nome}: o seu acesso foi criado. Daqui em diante, entre com o seu PIN.`);
   }
   async function abrirBackup(arquivo, segredo) {
     if (!arquivo) throw new Error('Escolha o arquivo de backup.');
@@ -1916,16 +2062,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     try {
       if (!f.segredo) throw new Error('Digite o PIN do backup ou o código de recuperação.');
       const { b, comCodigo, eventos } = await abrirBackup(f.arquivo, f.segredo);
-      let chaves = b.chaves, chave;
+      let chaves = b.chaves, aberto;
       if (comCodigo) {
         const problema = C.validarPin(f.pin); if (problema) throw new Error(problema);
         if (f.pin !== f.pin2) throw new Error('Os dois PINs novos não são iguais. Digite de novo.');
-        chaves = await C.trocarPin(b.chaves, f.segredo, true, f.pin);
-        chave = await C.abrir(chaves, f.pin);
-      } else chave = await C.abrir(chaves, f.segredo);
+        try { chaves = await C.trocarPin(b.chaves, f.segredo, true, f.pin, f.quem || null); } catch (e) {
+          if (e.tipo !== 'qual_pessoa') throw e;
+          f.opcoesPessoas = opcoesDePessoas(b.chaves, eventos);
+          return erroTrava('Este backup tem mais de uma pessoa. Escolha de quem é o PIN novo.', 'info');
+        }
+        aberto = await C.entrar(chaves, f.pin);
+      } else aberto = await C.entrar(chaves, f.segredo);
       armaz.setItem(R.CHAVES.chaves, JSON.stringify(chaves));
       armaz.setItem(R.CHAVES.dados, JSON.stringify(b.dados));
-      S.chaves = chaves; S.chave = chave; S.eventos = eventos; S.integro = true; S.ilegivel = false; S.problema = null;
+      S.chaves = chaves; S.chave = aberto.chave; S.pessoa = aberto.pessoa; S.eventos = eventos; S.integro = true; S.ilegivel = false; S.problema = null;
       await registrar('restauracao', { arquivo: f.arquivo.name, exportadoEm: b.exportadoEm, registros: eventos.length, onde: 'aparelho novo' });
       salvarTentativas(C.estadoInicial());
       abrirApp(`Backup restaurado: ${eventos.length} registros.` + (comCodigo ? ' Use o PIN novo daqui em diante.' : ' O PIN deste aparelho agora é o mesmo do backup.'));
@@ -2428,7 +2578,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       case 'conferidora': return `Nome da conferidora: ${d.nome}.`;
       case 'backup': return 'Backup salvo.';
       case 'restauracao': return `Backup restaurado (${d.registros} registros${d.arquivo ? ', arquivo ' + d.arquivo : ''}).`;
-      case 'pin_trocado': return d.como === 'codigo' ? 'PIN trocado com o código de recuperação.' : 'PIN trocado.';
+      case 'pin_trocado': return (d.como === 'codigo' ? 'PIN trocado com o código de recuperação' : 'PIN trocado') + (d.pessoa && d.pessoa !== d.feitoPor ? ` (PIN de ${R.nomeDaPessoa(s, d.pessoa)})` : '') + '.';
+      case 'pessoa': return d.autorizadaPor ? `${d.nome} passou a ter acesso, com PIN próprio. Autorizada por ${R.nomeDaPessoa(s, d.autorizadaPor)}.` : `${d.nome} criou o primeiro PIN deste aparelho.`;
+      case 'pessoa_removida': return `${d.nome} não tem mais acesso neste aparelho.`;
+      case 'responsavel': return `${d.nome} é responsável: pode tirar acessos e escolher a outra responsável.`;
       default: return e.tipo;
     }
   }
@@ -2459,7 +2612,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const hist = h('div', { class: 'cartao' }, h('h3', {}, 'Histórico (mais novo primeiro)'),
       h('ol', { class: 'historico', reversed: true }, S.eventos.slice().reverse().map(e => h('li', { 'data-n': e.n },
         h('span', { class: 'n' }, `nº ${e.n}`),
-        h('div', {}, h('b', {}, R.NOME_TIPO[e.tipo] || e.tipo), ' · ', h('span', { class: 'quando' }, fmtDataHora(e.em)), h('div', {}, descreverEvento(e, s)),
+        h('div', {}, h('b', {}, R.NOME_TIPO[e.tipo] || e.tipo), ' · ', h('span', { class: 'quando' }, fmtDataHora(e.em)),
+          e.dados.feitoPor ? h('span', { class: 'quem' }, ' · por ' + R.nomeDaPessoa(s, e.dados.feitoPor)) : null, h('div', {}, descreverEvento(e, s)),
           e.tipo === 'envio' ? h('div', { class: 'impressao' }, 'Impressão digital do arquivo: ' + e.dados.hash) : null)))));
     return h('div', {}, h('div', { class: 'titulo-tela' }, h('h2', {}, 'Registro'), h('p', {}, 'Tudo o que foi recebido e conferido neste aparelho. Nada é apagado.')),
       selo, h('div', { style: 'height: 24px' }), form, hist);
@@ -2498,7 +2652,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       let chave = S.chave, chavesNovas = null;
       if (!mesmo) {
         if (!a.segredoBackup) { a.pedirSegredo = true; throw new Error('Este backup foi feito com outro PIN. Digite o PIN daquele backup, ou o código de recuperação dele.'); }
-        try { chave = await C.abrir(b.chaves, a.segredoBackup, C.pareceCodigo(a.segredoBackup)); }
+        try { const ab = await C.entrar(b.chaves, a.segredoBackup, C.pareceCodigo(a.segredoBackup)); chave = ab.chave; S.pessoa = ab.pessoa; }
         catch (e) { throw new Error('O PIN ou o código não é o deste backup.'); }
         chavesNovas = b.chaves;
       }
@@ -2527,7 +2681,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const problema = C.validarPin(a.pinNovo); if (problema) throw new Error(problema);
       if (a.pinNovo !== a.pinNovo2) throw new Error('Os dois PINs novos não são iguais.');
       let novas;
-      try { novas = await C.trocarPin(S.chaves, a.pinAtual, false, a.pinNovo); } catch (e) { throw new Error(e.tipo === 'pin_errado' ? 'O PIN atual está errado.' : e.message); }
+      try { novas = await C.trocarPin(R.lerChaves(armaz) || S.chaves, a.pinAtual, false, a.pinNovo, S.pessoa); } catch (e) { throw new Error(e.tipo === 'pin_errado' ? 'O PIN atual está errado.' : e.message); }
       armaz.setItem(R.CHAVES.chaves, JSON.stringify(novas)); S.chaves = novas;
       if (!registroBloqueado()) await registrar('pin_trocado', { como: 'ajustes' });
       S.ajustes = { pinMsg: { tipo: 'ok', texto: 'PIN trocado. O código de recuperação continua o mesmo.' } };
@@ -2560,6 +2714,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       bloquear('Tudo deste aparelho foi apagado. Crie um PIN novo para começar, ou restaure um backup.');
     } catch (e) { a.apagarMsg = { tipo: 'erro', texto: e.message }; render(); }
   }
+  const idsAtivos = () => C.pessoasDe(S.chaves).map(p => p.id);
+  const souResponsavel = () => !!S.pessoa && R.responsaveis(est(), idsAtivos()).includes(S.pessoa);
+  async function tornarResponsavel(id) {
+    const a = S.ajustes;
+    a.pessoasMsg = null;
+    try {
+      if (!souResponsavel()) throw new Error('Só uma pessoa responsável pode escolher outra responsável.');
+      const atuais = R.responsaveis(est(), idsAtivos());
+      if (atuais.includes(id)) return render();
+      if (atuais.length >= R.MAX_RESPONSAVEIS) throw new Error(`Já há ${R.MAX_RESPONSAVEIS} pessoas responsáveis.`);
+      // a responsável de hoje pode ser só a "de saída" (quem criou o PIN): fica anotada também
+      for (const r of atuais) if (!est().responsaveis.includes(r)) await registrar('responsavel', { id: r, nome: R.nomeDaPessoa(est(), r) });
+      const nome = R.nomeDaPessoa(est(), id);
+      await registrar('responsavel', { id, nome });
+      S.ajustes = { pessoasMsg: { tipo: 'ok', texto: `${nome} agora é responsável. Ela também pode tirar acessos.` } };
+    } catch (e) { a.pessoasMsg = { tipo: 'erro', texto: e.message }; }
+    render();
+  }
+  async function tirarAcesso(id) {
+    const a = S.ajustes;
+    a.pessoasMsg = null;
+    try {
+      if (!souResponsavel()) throw new Error('Só as pessoas responsáveis podem tirar acessos.');
+      const atuais = R.lerChaves(armaz) || S.chaves;
+      const novas = C.tirarPessoa(atuais, id);
+      const nome = R.nomeDaPessoa(est(), id);
+      await registrar('pessoa_removida', { id, nome });
+      armaz.setItem(R.CHAVES.chaves, JSON.stringify(novas)); S.chaves = novas;
+      S.ajustes = { pessoasMsg: { tipo: 'ok', texto: `${nome} não tem mais acesso. O PIN dela parou de funcionar neste aparelho.` } };
+    } catch (e) { a.pessoasMsg = { tipo: 'erro', texto: e.message }; }
+    render();
+  }
   function telaAjustes() {
     const s = est(), a = S.ajustes;
     const senha = (k, rot) => campo(rot, h('input', { type: 'password', autocomplete: 'off', value: a[k] || '', oninput: e => { a[k] = e.target.value; } }));
@@ -2590,7 +2776,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         try { const n = String(a.conferidora || '').trim(); if (!n) throw new Error('Digite o seu nome.'); await registrar('conferidora', { nome: n }); S.ajustes = { confMsg: { tipo: 'ok', texto: 'Nome salvo.' } }; } catch (e) { a.confMsg = { tipo: 'erro', texto: e.message }; }
         render();
       } }, 'Salvar nome')));
-    const pin = h('section', { class: 'cartao' }, h('h3', {}, 'Trocar o PIN'),
+    const ids = idsAtivos();
+    const resp = R.responsaveis(s, ids), podeMexer = souResponsavel() && !registroBloqueado();
+    const marcas = id => [id === S.pessoa ? 'você' : null, resp.includes(id) ? 'responsável' : null].filter(Boolean);
+    const pessoas = h('section', { class: 'cartao', id: 'pessoas' }, h('h3', {}, 'Pessoas com acesso'),
+      S.pessoa ? h('p', {}, 'Você entrou como ', h('b', {}, R.nomeDaPessoa(s, S.pessoa)), resp.includes(S.pessoa) ? ', responsável.' : '.') : null,
+      h('ul', { class: 'lista-simples' }, ids.map(id => h('li', { 'data-pessoa': id }, h('b', {}, R.nomeDaPessoa(s, id)),
+        marcas(id).length ? ` (${marcas(id).join(', ')})` : '',
+        podeMexer && !resp.includes(id) && resp.length < R.MAX_RESPONSAVEIS && a.confirmarTirar !== id
+          ? [' ', h('button', { type: 'button', class: 'botao-link', onclick: () => tornarResponsavel(id) }, 'Tornar responsável')] : null,
+        podeMexer && id !== S.pessoa && ids.length > 1 ? (a.confirmarTirar === id
+          ? h('div', { class: 'confirmar' }, `Tirar o acesso de ${R.nomeDaPessoa(s, id)}? O PIN dela para de funcionar neste aparelho.`, ' ',
+            h('button', { type: 'button', class: 'botao-link', onclick: () => tirarAcesso(id) }, 'Sim, tirar o acesso'), ' ',
+            h('button', { type: 'button', class: 'botao-link', onclick: () => { a.confirmarTirar = null; render(); } }, 'Cancelar'))
+          : [' ', h('button', { type: 'button', class: 'botao-link', onclick: () => { a.confirmarTirar = id; a.pessoasMsg = null; render(); } }, 'Tirar acesso')]) : null))),
+      souResponsavel() ? null : h('p', { class: 'dica' }, `Só as pessoas responsáveis (${resp.map(id => R.nomeDaPessoa(s, id)).join(' e ')}) autorizam pessoas novas, tiram acessos e escolhem responsáveis.`),
+      a.pessoasMsg ? msg(a.pessoasMsg.tipo, a.pessoasMsg.texto) : null,
+      h('p', { class: 'dica' }, 'Para dar acesso a outra pessoa: clique em "Bloquear". Na tela do PIN, ela clica em "Sou nova aqui" e escolhe o PIN dela, e uma pessoa responsável digita o PIN dela para autorizar. Todas veem o mesmo registro, e ele anota quem fez cada coisa.'));
+    const pin = h('section', { class: 'cartao' }, h('h3', {}, 'Trocar o seu PIN'),
       senha('pinAtual', 'PIN atual'), senha('pinNovo', 'PIN novo'), senha('pinNovo2', 'Digite o PIN novo de novo'),
       a.pinMsg ? msg(a.pinMsg.tipo, a.pinMsg.texto) : null,
       h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao', onclick: trocarPinNosAjustes }, 'Trocar PIN')));
@@ -2605,7 +2808,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         h('li', {}, 'Cada aparelho tem o seu registro. O oficial é o computador da conferidora.')));
     const semBackup = !s.ultimoBackup || S.eventos.some(e => e.tipo !== 'backup' && e.em > s.ultimoBackup);
     const apagar = h('section', { class: 'cartao cartao-perigo', id: 'apagar-aparelho' }, h('h3', {}, 'Apagar tudo deste aparelho'),
-      h('p', {}, 'Apaga deste aparelho o registro inteiro, o PIN, as fisios cadastradas e o seu nome. Serve para começar do zero, por exemplo depois de testar com planilhas de exemplo.'),
+      h('p', {}, 'Apaga deste aparelho o registro inteiro, o PIN de todas as pessoas, as fisios cadastradas e o seu nome. Serve para começar do zero, por exemplo depois de testar com planilhas de exemplo.'),
       h('p', {}, h('b', {}, 'Não dá para desfazer.'), ' Os arquivos de backup que você já salvou não são apagados e podem ser restaurados depois.'),
       semBackup ? msg('alerta', h('p', {}, 'Há registros que ainda não estão em nenhum backup. Se quiser guardar, clique em "Salvar backup" antes de apagar.')) : null,
       senha('apagarPin', 'PIN para apagar'),
@@ -2614,7 +2817,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       a.apagarMsg ? msg(a.apagarMsg.tipo, a.apagarMsg.texto) : null,
       h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao botao-perigo', disabled: !!a.apagando, onclick: apagarAparelho }, a.apagando ? 'Conferindo o PIN…' : 'Apagar tudo deste aparelho')));
     return h('div', {}, h('div', { class: 'titulo-tela' }, h('h2', {}, 'Backup e ajustes')),
-      h('div', { class: 'duas-colunas' }, h('div', {}, backup, pin), h('div', {}, fisios, conferidora)), h('div', { style: 'height: 24px' }), privacidade,
+      h('div', { class: 'duas-colunas' }, h('div', {}, backup, pin), h('div', {}, pessoas, fisios, conferidora)), h('div', { style: 'height: 24px' }), privacidade,
       h('div', { style: 'height: 24px' }), apagar);
   }
 
@@ -2631,9 +2834,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return;
     }
     if (JSON.stringify(guardadas) !== JSON.stringify(S.chaves)) {
+      const minha = ch => JSON.stringify(C.pessoasDe(ch).find(p => p.id === S.pessoa) || null);
+      const mudouAMinha = !guardadas || !C.mesmoCofre(guardadas, S.chaves) || minha(guardadas) !== minha(S.chaves);
+      const saiu = guardadas && C.mesmoCofre(guardadas, S.chaves) && minha(guardadas) === 'null';
       S.chaves = guardadas;
-      bloquear(guardadas ? 'O PIN mudou em outra janela do Conferidor. Digite o PIN para continuar.' : 'Tudo deste aparelho foi apagado em outra janela.');
-      return;
+      if (mudouAMinha) {
+        bloquear(!guardadas ? 'Tudo deste aparelho foi apagado em outra janela.' : saiu ? 'O seu acesso foi retirado neste aparelho.' : 'O PIN mudou em outra janela do Conferidor. Digite o PIN para continuar.');
+        return;
+      }
     }
     // o registro ganhou registros em outra janela: recarrega para não escrever por cima deles
     await carregarRegistro();
