@@ -1830,7 +1830,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     try { await fn(); } finally { if (S.trava.ocupado) { S.trava.ocupado = false; if (!S.chave) renderTrava(); } }
   }
 
+  // Uma janela aberta antes de o PIN existir continua em "Criar o PIN". Antes de criar ou restaurar, olha de novo
+  // o aparelho: se já há PIN guardado (criado em outra janela), vai para "Digite o PIN" e não apaga nada.
+  function jaTemPin() {
+    const guardadas = R.lerChaves(armaz);
+    if (!guardadas) return false;
+    S.chaves = guardadas;
+    mostrarTrava('entrar', { tipo: 'info', texto: 'Este aparelho já tem um PIN, criado em outra janela. Digite o PIN para entrar.' });
+    return true;
+  }
   async function criarPin() {
+    if (jaTemPin()) return;
     const f = S.trava.form;
     const problema = C.validarPin(f.pin);
     if (problema) return erroTrava(problema);
@@ -1848,6 +1858,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   async function concluirCriacao() {
     if (!S.trava.form.anotei) return;
+    if (jaTemPin()) return;
     const { chaves, chave } = S.trava.novo;
     armaz.setItem(R.CHAVES.chaves, JSON.stringify(chaves));
     S.chaves = chaves; S.chave = chave; S.eventos = []; S.integro = true; S.ilegivel = false; S.problema = null;
@@ -1900,6 +1911,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return { b, chave, comCodigo, eventos: await R.eventosDoBackup(b, chave) };
   }
   async function restaurarNaTrava() {
+    if (jaTemPin()) return;
     const f = S.trava.form;
     try {
       if (!f.segredo) throw new Error('Digite o PIN do backup ou o código de recuperação.');
@@ -2606,6 +2618,28 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       h('div', { style: 'height: 24px' }), apagar);
   }
 
+  // Outra janela do Conferidor (outra aba, o aplicativo instalado) mexeu no que está guardado neste aparelho.
+  async function mudouEmOutraJanela(e) {
+    if (e.key !== null && e.key !== R.CHAVES.chaves && e.key !== R.CHAVES.dados) return;
+    const guardadas = R.lerChaves(armaz);
+    if (!S.chave) {
+      if (!!guardadas === !!S.chaves) { S.chaves = guardadas; return; }
+      S.chaves = guardadas;
+      mostrarTrava(guardadas ? 'entrar' : 'criar', guardadas
+        ? { tipo: 'info', texto: 'Este aparelho já tem um PIN, criado em outra janela. Digite o PIN para entrar.' }
+        : { tipo: 'info', texto: 'Tudo deste aparelho foi apagado em outra janela. Crie um PIN novo para começar, ou restaure um backup.' });
+      return;
+    }
+    if (JSON.stringify(guardadas) !== JSON.stringify(S.chaves)) {
+      S.chaves = guardadas;
+      bloquear(guardadas ? 'O PIN mudou em outra janela do Conferidor. Digite o PIN para continuar.' : 'Tudo deste aparelho foi apagado em outra janela.');
+      return;
+    }
+    // o registro ganhou registros em outra janela: recarrega para não escrever por cima deles
+    await carregarRegistro();
+    render();
+  }
+
   // ------------------------------------------------------------------ início
   function iniciar() {
     S.chaves = R.lerChaves(armaz);
@@ -2615,6 +2649,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     window.addEventListener('scroll', marcarAtividade, { passive: true });
     document.addEventListener('visibilitychange', verificarInatividade);
     setInterval(verificarInatividade, 5000);
+    window.addEventListener('storage', mudouEmOutraJanela);
     mostrarTrava(S.chaves ? 'entrar' : 'criar');
     // aplicativo instalado (PWA): só com http(s); aberto com dois cliques (file://) funciona sem isso
     if (/^https?:$/.test(location.protocol)) {
