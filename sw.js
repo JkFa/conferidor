@@ -1,6 +1,6 @@
 /* Service worker do Conferidor: guarda só os arquivos da própria aplicação, para abrir sem internet.
    Nunca envia dados. A versão muda a cada build, e a nova substitui a antiga. */
-const VERSAO = 'conferidor-012e0f66560f';
+const VERSAO = 'conferidor-9187110de0e7';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icone-192.png', './icone-512.png'];
 
 self.addEventListener('install', e => {
@@ -9,8 +9,17 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// A página (index.html): com internet, busca a versão mais nova e guarda; sem internet, abre a guardada.
+// Os demais arquivos (ícones, manifesto): primeiro os guardados.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => {
+      if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then(c => c.put('./index.html', copia)); }
+      return r;
+    }).catch(() => caches.match('./index.html')));
+    return;
+  }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
 });

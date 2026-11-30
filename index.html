@@ -265,6 +265,11 @@ details > .dentro { padding: 16px; }
   #impressao-codigo { display: block !important; padding: 40px; color: #000; font-family: var(--fonte); }
   #impressao-codigo .codigo-recuperacao { border-color: #000; color: #000; }
 }
+
+/* tela Criar o PIN: orientação para quem já tem PIN em outro navegador */
+.ja-tem-pin { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--borda); }
+.ja-tem-pin h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.ja-tem-pin p, .ja-tem-pin li { color: var(--texto-suave); }
 </style>
 </head>
 <body>
@@ -1870,7 +1875,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         formulario(() => ocupado(criarPin), campoNome(),
           senha('pin', 'PIN novo'), senha('pin2', 'Digite o PIN de novo'),
           h('button', { type: 'submit', class: 'botao botao-grande botao-largo' }, 'Criar PIN')),
-        h('div', { class: 'botoes' }, link('Restaurar backup neste aparelho', 'restaurar'))];
+        h('div', { class: 'ja-tem-pin' }, h('h3', {}, 'Já tem PIN?'),
+          h('p', {}, 'O PIN fica guardado só no navegador onde foi criado. Este navegador ainda não tem nenhum PIN.'),
+          h('ul', { class: 'lista-simples' },
+            h('li', {}, 'Abra o Conferidor no mesmo computador, navegador e perfil onde você criou o PIN (ou pelo aplicativo instalado nele).'),
+            h('li', {}, 'Para usar aqui o mesmo registro: no aparelho de origem, salve um backup em "Backup e ajustes" e restaure aqui.')),
+          h('div', { class: 'botoes' }, link('Restaurar backup neste aparelho', 'restaurar')))];
     } else if (t.modo === 'codigo') {
       conteudo = [h('h2', {}, 'Anote o código de recuperação'),
         h('p', {}, 'Se você esquecer o PIN, só este código abre o registro de novo. Anote no papel e guarde fora do computador.'),
