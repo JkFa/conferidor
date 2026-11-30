@@ -270,6 +270,40 @@ details > .dentro { padding: 16px; }
 .ja-tem-pin { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--borda); }
 .ja-tem-pin h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .ja-tem-pin p, .ja-tem-pin li { color: var(--texto-suave); }
+
+/* ---------------------------------------------------------------- correção assistida */
+.correcao { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--borda); }
+.correcao > h3 { margin-top: 0; }
+.andamento { margin: 12px 0 20px; }
+.andamento-trilho { height: 14px; border-radius: var(--raio-pilula); background: var(--superficie-2); border: 1px solid var(--borda); overflow: hidden; }
+.andamento-barra { height: 100%; background: linear-gradient(90deg, var(--marca-folha-clara), var(--marca-secundaria) 55%, var(--marca-folha-viva)); transition: width .2s ease; }
+.andamento-texto { font-weight: 800; margin: 8px 0 0; }
+.resolver { border: 1px solid var(--borda); border-left: 6px solid var(--diverge-borda); border-radius: var(--raio); padding: 14px 18px; margin: 14px 0; background: var(--superficie); }
+.resolver.resolvido { border-left-color: var(--bate-borda); }
+.resolver-topo { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.resolver-topo b { font-size: 1.1rem; }
+.decisao { padding: 12px 0 4px; border-top: 1px dashed var(--borda); margin-top: 12px; }
+.decisao-pergunta { margin: 0; font-weight: 800; }
+.decisao-feita { display: block; color: var(--bate); font-weight: 800; margin: 6px 0 0; }
+.decisao-feita small { color: var(--texto-suave); font-weight: 400; }
+.decisao-depois { color: var(--alerta); }
+.botoes-decisao { margin-top: 10px; }
+.botao:has(small) { flex-direction: column; gap: 0; line-height: 1.2; }
+.botao small { display: block; font-weight: 400; font-size: .85rem; }
+.botao-leve { border-color: var(--borda-forte); color: var(--texto-suave); }
+.outro-valor { max-width: 360px; margin-top: 12px; }
+.atalhos { border-top: 1px dashed var(--borda); padding-top: 12px; }
+.ajustes { margin-top: 24px; }
+.lista-ajustes { list-style: none; padding: 0; margin: 0; }
+.ajuste { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center; padding: 12px 0; border-top: 1px dashed var(--borda); }
+.ajuste-texto { flex: 1 1 320px; }
+.repasse-conferido { margin-top: 8px; }
+.gerar { margin-top: 32px; padding-top: 20px; border-top: 2px solid var(--borda); }
+.cartao-gerar { border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px 18px; margin-top: 14px; }
+@media (max-width: 760px) {
+  .resolver { padding: 12px 14px; }
+  .botoes-decisao .botao, .atalhos .botao { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -568,13 +602,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const Cofre = (typeof module !== 'undefined' && module.exports) ? require('./cofre.js') : root.Cofre;
 
   const CHAVES = { chaves: 'conferidor.chaves.v2', dados: 'conferidor.dados.v2', tentativas: 'conferidor.tentativas' };
-  const TIPOS = ['envio', 'conferencia', 'saida', 'correcao', 'fisio_cadastrada', 'apelido', 'conferidora', 'backup', 'restauracao', 'pin_trocado', 'pessoa', 'pessoa_removida', 'responsavel'];
+  const TIPOS = ['envio', 'conferencia', 'saida', 'correcao', 'fisio_cadastrada', 'apelido', 'conferidora', 'backup', 'restauracao', 'pin_trocado', 'pessoa', 'pessoa_removida', 'responsavel', 'decisao', 'planilha_conferida'];
   const CAMPOS_CORRIGIVEIS = { enviadoPor: 'Quem enviou', emailEm: 'Data e hora do e-mail', fisio: 'Fisio', mesRef: 'Mês de referência', unidade: 'Unidade', observacao: 'Observação' };
   const NOME_TIPO = {
     envio: 'Recebimento de planilha', conferencia: 'Conferência', saida: 'Arquivo gerado', correcao: 'Correção',
     fisio_cadastrada: 'Fisio cadastrada', apelido: 'Apelido de fisio', conferidora: 'Nome da conferidora',
     backup: 'Backup salvo', restauracao: 'Backup restaurado', pin_trocado: 'PIN trocado',
     pessoa: 'Pessoa com acesso', pessoa_removida: 'Acesso retirado', responsavel: 'Responsável',
+    decisao: 'Decisão da conferência', planilha_conferida: 'Planilha conferida gerada',
   };
 
   const conteudo = e => JSON.stringify([e.n, e.tipo, e.dados, e.em, e.anterior]);
@@ -607,7 +642,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   // ------------------------------------------------------------ estado derivado
   // Aplica as correções sobre os envios e junta os cadastros.
   function estado(eventos) {
-    const s = { fisios: [], apelidos: {}, conferidora: '', envios: [], conferencias: [], saidas: [], ultimoBackup: null, porN: {}, pessoas: {}, responsaveis: [] };
+    const s = { fisios: [], apelidos: {}, conferidora: '', envios: [], conferencias: [], saidas: [], ultimoBackup: null, porN: {}, pessoas: {}, responsaveis: [], decisoes: [], conferidas: [] };
     for (const e of eventos) {
       s.porN[e.n] = e;
       const d = e.dados;
@@ -624,6 +659,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       else if (e.tipo === 'pessoa') s.pessoas[d.id] = { nome: d.nome, ativa: true, desde: e.em };
       else if (e.tipo === 'pessoa_removida') { if (s.pessoas[d.id]) s.pessoas[d.id].ativa = false; s.responsaveis = s.responsaveis.filter(x => x !== d.id); }
       else if (e.tipo === 'responsavel' && !s.responsaveis.includes(d.id)) s.responsaveis.push(d.id);
+      else if (e.tipo === 'decisao') s.decisoes.push({ ...d, n: e.n, em: e.em });
+      else if (e.tipo === 'planilha_conferida') s.conferidas.push({ ...d, n: e.n, em: e.em });
     }
     return s;
   }
@@ -643,6 +680,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (explicitas.length) return explicitas;
     return idsAtivos.includes('p1') ? ['p1'] : idsAtivos.slice(0, 1);
   }
+
+  // Decisões da correção assistida de uma fisio num mês, ligadas às impressões digitais das planilhas.
+  // Só valem se as planilhas forem as mesmas; a última decisão de cada item vale, e "desfeita" tira a decisão.
+  // Devolve { decisoes: {item: {opcao, valor, quem, em}}, ajustes: {item: {quem, em}}, outraVersao }.
+  function decisoesDe(s, { fisio, mesRef, hashFisio, hashClinica }) {
+    const daFisio = s.decisoes.filter(d => d.fisio === fisio && d.mesRef === mesRef);
+    const valem = daFisio.filter(d => d.hashFisio === hashFisio && d.hashClinica === hashClinica);
+    const decisoes = {}, ajustes = {};
+    for (const d of valem) {
+      const alvo = d.tipo === 'ajuste' ? ajustes : decisoes;
+      if (d.opcao === 'desfeita') { delete alvo[d.item]; continue; }
+      alvo[d.item] = { opcao: d.opcao, valor: d.valor, quem: nomeDaPessoa(s, d.feitoPor) || s.conferidora || '', em: d.em };
+    }
+    // decisões de outra versão das planilhas: não são aplicadas (o sistema avisa)
+    const outraVersao = daFisio.some(d => !(d.hashFisio === hashFisio && d.hashClinica === hashClinica)) && !valem.length;
+    return { decisoes, ajustes, outraVersao };
+  }
+  const juntarImpressoes = lista => [...new Set(lista.filter(Boolean))].sort().join('+');
 
   const fisioDoEnvio = env => env.origem === 'fisio' ? env.fisio : (env.fisios && env.fisios.length === 1 && env.separacao && env.separacao.modo === 'uma' ? env.fisios[0] : '*varias*');
   const chaveVersao = env => [env.origem, norm(fisioDoEnvio(env)), env.mesRef || '', norm(env.unidade)].join('|');
@@ -751,7 +806,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const api = {
     CHAVES, TIPOS, NOME_TIPO, CAMPOS_CORRIGIVEIS, acrescentar, verificar, comecoDe, estado, situacaoDoArquivo, validarEnvio,
     painel, mesesComEnvio, precisaLembrarBackup, salvar, carregar, lerChaves, montarBackup, nomeDoBackup, lerArquivoDeBackup,
-    eventosDoBackup, decidirRestauracao, fisioDoEnvio, nomeDaPessoa, responsaveis, MAX_RESPONSAVEIS,
+    eventosDoBackup, decidirRestauracao, fisioDoEnvio, nomeDaPessoa, responsaveis, MAX_RESPONSAVEIS, decisoesDe, juntarImpressoes,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Registro = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -895,8 +950,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function lerCelula(cel) { return cel ? { v: cel.v, formula: cel.formula } : { v: null, formula: null }; }
 
-  function gradesDoArquivo(XLSX, dados) {
+  // Livro lido uma vez por arquivo (a correção assistida relê o mesmo arquivo a cada decisão).
+  const livrosLidos = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function lerLivro(XLSX, dados) {
     const u8 = dados instanceof Uint8Array ? dados : new Uint8Array(dados);
+    if (livrosLidos && livrosLidos.has(u8)) return livrosLidos.get(u8);
     if (ehArquivoCifrado(u8)) throw erroDeLeitura('senha');
     let wb;
     try {
@@ -907,17 +965,57 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       throw erroDeLeitura('invalido');
     }
     if (!wb || !wb.SheetNames || !wb.SheetNames.length) throw erroDeLeitura('invalido');
-    const d1904 = !!(wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.date1904);
     const ods = ehArquivoOds(u8);
+    if (ods) for (const nome of wb.SheetNames) { const ws = wb.Sheets[nome]; if (ws && ws['!ref']) corrigirOds(XLSX, ws); }
+    const livro = { wb, ods, d1904: !!(wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.date1904) };
+    if (livrosLidos) livrosLidos.set(u8, livro);
+    return livro;
+  }
+
+  // .xls ou .ods convertido em .xlsx (para a planilha conferida), com as datas do .ods sem o fuso.
+  function livroParaXlsx(XLSX, dados) {
+    const { wb, ods } = lerLivro(XLSX, dados);
+    if (ods) for (const nome of wb.SheetNames) {
+      const ws = wb.Sheets[nome];
+      for (const k of Object.keys(ws)) {
+        const cel = ws[k];
+        if (k[0] !== '!' && cel && cel.t === 'n' && cel.z && XLSX.SSF.is_date(cel.z)) cel.v = Math.round(cel.v);
+      }
+    }
+    return XLSX.write(wb, { type: 'array', bookType: 'xlsx', cellDates: false });
+  }
+
+  // Linha r de uma aba com linhas inseridas: [linha original, ou null se é linha nova]. insercoes: [{antesDe, n}] (linhas originais).
+  function linhaOriginal(r, insercoes) {
+    let desloc = 0;
+    for (const x of (insercoes || []).slice().sort((a, b) => a.antesDe - b.antesDe)) {
+      const ini = x.antesDe + desloc;
+      if (r < ini) break;
+      if (r < ini + x.n) return null;
+      desloc += x.n;
+    }
+    return r - desloc;
+  }
+  function linhaFinal(r, insercoes) { return r + (insercoes || []).filter(x => x.antesDe <= r).reduce((s, x) => s + x.n, 0); }
+  // Ajusta as referências de linha de uma fórmula depois de inserir linhas (A1, sem $ na linha ou com).
+  function deslocarFormula(f, insercoes) {
+    if (!f || !(insercoes || []).length) return f;
+    return String(f).replace(/(\$?[A-Z]{1,3}\$?)(\d+)(?![\d(])/g, (t, col, lin) => col + linhaFinal(+lin, insercoes));
+  }
+
+  // sobrepor: { aba: { celulas: { "r,c": {v, formula} | null }, insercoes: [{antesDe, n}] } } — para ler a planilha como ela vai ficar.
+  function gradesDoArquivo(XLSX, dados, sobrepor) {
+    const { wb, ods, d1904 } = lerLivro(XLSX, dados);
     return wb.SheetNames.map(nome => {
       const ws = wb.Sheets[nome];
+      const so = sobrepor && sobrepor[nome];
       if (!ws || !ws['!ref']) return { nome, linhas: 0, colunas: 0, get: () => null };
-      if (ods) corrigirOds(XLSX, ws);
       const rg = XLSX.utils.decode_range(ws['!ref']);
       const escravas = new Set();
       for (const m of ws['!merges'] || [])
         for (let r = m.s.r; r <= m.e.r; r++) for (let c = m.s.c; c <= m.e.c; c++) if (r !== m.s.r || c !== m.s.c) escravas.add(r + ',' + c);
-      const get = (r, c) => { // r e c começam em 1; devolve null para vazia ou escrava
+      const ins = so && so.insercoes || [];
+      const getOriginal = (r, c) => { // r e c começam em 1; devolve null para vazia ou escrava
         if (escravas.has((r - 1) + ',' + (c - 1))) return null;
         const addr = XLSX.utils.encode_cell({ r: r - 1, c: c - 1 });
         const cel = ws[addr];
@@ -935,9 +1033,29 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (v == null && !cel.f) return null;
         return { v, formula: cel.f ? String(cel.f).replace(/^of:=?/i, '') : null, ref: addr };
       };
-      return { nome, linhas: rg.e.r + 1, colunas: rg.e.c + 1, get };
+      if (!so) return { nome, linhas: rg.e.r + 1, colunas: rg.e.c + 1, get: getOriginal };
+      const cels = so.celulas || {};
+      const get = (r, c) => {
+        const k = r + ',' + c;
+        const ref = encodeCel(r, c);
+        if (Object.prototype.hasOwnProperty.call(cels, k)) {
+          const x = cels[k];
+          if (x == null || (x.v == null && !x.formula)) return null;
+          return { v: x.v, formula: x.formula || null, ref };
+        }
+        const r0 = linhaOriginal(r, ins);
+        if (r0 == null) return null;
+        const cel = getOriginal(r0, c);
+        if (!cel) return null;
+        return { v: cel.v, formula: deslocarFormula(cel.formula, ins), ref };
+      };
+      let linhas = rg.e.r + 1 + ins.reduce((s2, x) => s2 + x.n, 0), colunas = rg.e.c + 1;
+      for (const k of Object.keys(cels)) { const [r, c] = k.split(',').map(Number); if (r > linhas) linhas = r; if (c > colunas) colunas = c; }
+      return { nome, linhas, colunas, get };
     });
   }
+  function letraColuna(c) { let s = ''; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
+  function encodeCel(r, c) { return letraColuna(c) + r; }
 
   function erroDeLeitura(tipo) {
     const textos = {
@@ -1015,6 +1133,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       for (let c = 1; c <= Math.min(g.colunas, 40) && !aba.titulo; c++) {
         const { v } = lerCelula(g.get(r, c)); if (typeof v === 'string') aba.titulo = v.replace(/\s+/g, ' ').trim();
       }
+    // a aba "Correções" que a correção assistida põe na planilha conferida não é de atendimentos
+    if (norm(g.nome) === 'correcoes' && norm(aba.titulo).startsWith('planilha conferida')) return aba;
     aba.tipo = tipoDaAba(g.nome, aba.titulo);
     aba.unidade = unidadeDoTitulo(aba.titulo);
     aba.mesNome = mesNoTexto(g.nome);
@@ -1142,6 +1262,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
   }
 
+  // Data completa de uma célula de atendimento, com o mês e o ano da aba (o mesmo que resolverDatas faz).
+  function dataDaCelula(v, mesRef) {
+    const p = interpretarData(v);
+    if (!p || p.invalido) return null;
+    if (p.iso) return p.iso;
+    if (!mesRef) return null;
+    const [ano, mes] = mesRef.split('-').map(Number);
+    return p.dia ? isoDeYMD(ano, p.mes || mes, p.dia) : null;
+  }
+
   // ---------------------------------------------------------------- checagens dentro de cada planilha (seção 5.1)
   // impacto: quanto o erro muda o repasse da planilha (positivo = a planilha paga a mais).
   function checarAba(aba, lado) {
@@ -1177,10 +1307,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
       const efeitoCelula = explicadaPelasCelulas ? sessao : null;
       // 3. célula que não é data
-      for (const inv of ln.invalidos)
+      for (const inv of ln.invalidos) {
         add(ln, 'nao_e_data', `A célula ${inv.ref} tem "${inv.valor}", que não é uma data.${ln.qtd.formula ? ' A fórmula da quantidade conta isso como sessão.' : ' O Excel conta isso como sessão.'}`, efeitoCelula);
+        Object.assign(alertas[alertas.length - 1], { ref: inv.ref, valor: inv.valor });
+      }
       // 4. mesma data duas vezes
-      for (const rep of ln.repetidas) add(ln, 'repetida', `A data ${fmtData(rep)} foi lançada duas vezes.`, efeitoCelula);
+      for (const rep of ln.repetidas) { add(ln, 'repetida', `A data ${fmtData(rep)} foi lançada duas vezes.`, efeitoCelula); alertas[alertas.length - 1].data = rep; }
       // 5. data fora do mês
       for (const f of ln.foraDoMes) add(ln, 'fora_mes', `A data ${fmtData(f)} não é de ${nomeMes(aba.mesRef)}, o mês desta aba.`);
       // 6 e 7. valor total
@@ -1303,7 +1435,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   // opcoes.anoPadrao: ano usado quando a aba só tem dias soltos e nenhum ano no cabeçalho.
   function lerPlanilha(XLSX, dados, lado, opcoes) {
     const op = opcoes || {};
-    const grades = gradesDoArquivo(XLSX, dados);
+    const grades = gradesDoArquivo(XLSX, dados, op.sobrepor);
     const abas = [], avisos = [], alertas = [];
     for (const g of grades) {
       const aba = lerAba(g, op.nomesFisios || []);
@@ -1322,8 +1454,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const e = new Error('Não achei nenhuma aba de atendimentos nesta planilha (uma aba com a coluna "Paciente" e nomes lançados). Confira se é o arquivo certo.');
       e.tipo = 'sem_abas'; throw e;
     }
+    // Mês da conferência: o das abas à vista (o convênio costuma vir do mês anterior); sem aba à vista, o da maioria das datas.
     const cont = {};
-    for (const a of abas) if (a.mesRef) cont[a.mesRef] = (cont[a.mesRef] || 0) + Math.max(1, a.linhas.reduce((s, l) => s + l.datas.length, 0));
+    const contam = abas.some(a => a.mesRef && a.tipo === 'AV') ? abas.filter(a => a.tipo === 'AV') : abas;
+    for (const a of contam) if (a.mesRef) cont[a.mesRef] = (cont[a.mesRef] || 0) + Math.max(1, a.linhas.reduce((s, l) => s + l.datas.length, 0));
     const mesRef = (Object.entries(cont).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0] || [null])[0];
     const unidade = (abas.find(a => a.unidade) || {}).unidade || '';
     // rótulos de fisio achados (casos 2, 3 e 4)
@@ -1456,7 +1590,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       pacientes.sort((a, b) => ORDEM_SITUACAO[a.status] - ORDEM_SITUACAO[b.status] || a.nome.localeCompare(b.nome, 'pt-BR'));
       const v = pacientes.map(p => p.valores);
       pares.push({
-        tipo: af.tipo, tipoNome: TIPO_NOME[af.tipo], mesRef: af.mesRef, abaFisio: af.nome, abaClinica: ac.nome, pacientes,
+        tipo: af.tipo, tipoNome: TIPO_NOME[af.tipo], mesRef: af.mesRef, abaFisio: af.nome, abaClinica: ac.nome, pacientes, objAbaFisio: af, objAbaClinica: ac,
         totais: { pelaFisio: somaValores(v, 'pelaFisio'), pelaClinica: somaValores(v, 'pelaClinica'), confirmado: somaValores(v, 'confirmado'), emDisputa: somaValores(v, 'emDisputa') },
       });
     }
@@ -1739,6 +1873,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (incluirDatasClinica && pac.soClinica.length) itens.push(`Datas que só a clínica lançou: ${textoDatas(pac.soClinica)}.`);
         if (pac.problemas.some(x => ['valor', 'avaliacao', 'pct', 'av_data'].includes(x.tipo))) itens.push('Há diferença nos valores ou na avaliação. A clínica vai conversar com você.');
       }
+      const ficha = info.ficha && info.ficha[`${p.tipo}|${p.mesRef}|${norm(pac.nome)}`];
+      if (ficha && ficha.length) itens.push('Resultado da ficha: ' + ficha.join('; ') + '.');
       if (!itens.length) continue;
       const row = ws.addRow([p.tipoNome, pac.fisio ? pac.fisio.nome : pac.nome, itens.join('\n')]);
       pintar(row, COR.amarelo); n++;
@@ -1754,12 +1890,723 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return wb.xlsx.writeBuffer();
   }
 
+  // O nome do arquivo diz de que lado ele é? ("..._CLINICA_..." ou "...FISIO...") Serve só para avisar de quadro trocado.
+  function ladoPeloNome(nome) {
+    const n = ' ' + norm(String(nome || '').replace(/\.[a-z0-9]+$/i, '')).replace(/\d+/g, ' ') + ' ';
+    const clinica = / clinica /.test(n), fisio = / fisio /.test(n) || / fisioterapeuta /.test(n);
+    if (clinica && !fisio) return 'clinica';
+    if (fisio && !clinica) return 'fisio';
+    return null;
+  }
+
   // ---------------------------------------------------------------- exportação
   const api = {
-    lerPlanilha, checarAba, conferir, gerarCompleta, gerarParaFisio, nomesDosArquivos, SITUACAO, organizacaoDaClinica, apelidosNovos, separarPorRotulo, separarSemIndicacao, semelhanca, sugerirFisio, sugerirFisioPeloArquivo, checarRotulosDaFisio, interpretarData, rotuloDaAba, tipoDaAba, unidadeDoTitulo, limparRotulo, corrigirOds,
+    lerPlanilha, gradesDoArquivo, lerLivro, livroParaXlsx, linhaOriginal, linhaFinal, deslocarFormula, letraColuna, encodeCel, ladoPeloNome, dataDaCelula, checarAba, conferir, gerarCompleta, gerarParaFisio, nomesDosArquivos, SITUACAO, organizacaoDaClinica, apelidosNovos, separarPorRotulo, separarSemIndicacao, semelhanca, sugerirFisio, sugerirFisioPeloArquivo, checarRotulosDaFisio, interpretarData, rotuloDaAba, tipoDaAba, unidadeDoTitulo, limparRotulo, corrigirOds,
     norm, round2, fmtData, fmtDia, nomeMes, brl, pctTxt, plural, numero, percentual, TIPO_NOME, MESES_EXIBIR,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Motor = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* Correção assistida do Conferidor de Atendimentos (docs/CORRECAO_ASSISTIDA.md).
+   1. O que a conferidora decide com a ficha de papel, paciente por paciente.
+   2. Os ajustes automáticos dos erros dentro da planilha (sempre com aprovação).
+   3. O plano de correção: que célula muda, de quê para quê, por quê, quem decidiu e quando.
+   4. A previsão: a planilha lida pelo motor como ela vai ficar (o "repasse conferido" sai daqui).
+   5. A planilha conferida: o arquivo original editado com o ExcelJS, células marcadas e a aba "Correções".
+   6. A conferência do próprio resultado, antes de entregar o arquivo.
+   O sistema nunca decide sozinho qual lado está certo numa divergência. Recebe dados e devolve dados. */
+(function (root) {
+  'use strict';
+  const M = (typeof module !== 'undefined' && module.exports) ? require('./motor.js') : root.Motor;
+  const { norm, round2, fmtDia, fmtData, brl, pctTxt, plural } = M;
+  const L = M.letraColuna;
+
+  // ---------------------------------------------------------------- 1. o que decidir
+  const OP = {
+    aconteceu: { id: 'aconteceu', texto: 'Aconteceu', dica: 'tem assinatura na ficha' },
+    nao: { id: 'nao', texto: 'Não aconteceu' },
+    depois: { id: 'depois', texto: 'Decidir depois', leve: true },
+  };
+  const ROTULO_VALOR = { valor: 'Valor da sessão', avaliacao: 'Valor da avaliação', pct: '% de repasse' };
+  const CAMPO_VALOR = { valor: 'vlr', avaliacao: 'avValor', pct: 'pct' };
+  const fmtValor = (tipo, v) => tipo === 'pct' ? pctTxt(v) : brl(v || 0);
+  const quemLancou = lado => lado === 'fisio' ? 'só a fisio lançou' : 'só a clínica lançou';
+
+  // Itens de decisão de um paciente. O id não muda enquanto as duas planilhas forem as mesmas.
+  function itensDoPaciente(p, pac) {
+    const base = `${p.tipo}|${p.mesRef}|${norm(pac.nome)}`;
+    const itens = [];
+    const add = (tipo, chave, x) => itens.push({ id: `${base}|${tipo}|${chave}`, tipo, paciente: pac.nome, conta: true, ...x });
+    const f = pac.fisio, c = pac.clinica;
+    for (const [lista, lado] of [[pac.soFisio, 'fisio'], [pac.soClinica, 'clinica']])
+      for (const d of lista) add('data', d, { lado, data: d, pergunta: `${fmtDia(d)}: ${quemLancou(lado)}.`, opcoes: [OP.aconteceu, OP.nao, OP.depois] });
+    for (const x of pac.trocas)
+      add('troca', `${x.fisio}>${x.clinica}`, { fisio: x.fisio, clinica: x.clinica,
+        pergunta: `Data diferente: a fisio lançou ${fmtDia(x.fisio)} e a clínica ${fmtDia(x.clinica)}.`,
+        opcoes: [{ id: 'fisio', texto: `Vale ${fmtDia(x.fisio)}` }, { id: 'clinica', texto: `Vale ${fmtDia(x.clinica)}` }, { id: 'nenhuma', texto: 'Nenhuma das duas' }, OP.depois] });
+    if (f && c) {
+      const valor = tipo => {
+        const k = CAMPO_VALOR[tipo];
+        add(tipo, '', { fisio: f[k], clinica: c[k], pergunta: `${ROTULO_VALOR[tipo]} diferente: fisio ${fmtValor(tipo, f[k])}, clínica ${fmtValor(tipo, c[k])}.`,
+          opcoes: [{ id: 'fisio', texto: `Vale o da fisio (${fmtValor(tipo, f[k])})` }, { id: 'clinica', texto: `Vale o da clínica (${fmtValor(tipo, c[k])})` }, { id: 'outro', texto: 'Outro valor' }, OP.depois] });
+      };
+      if ((f.vlr || 0) !== (c.vlr || 0)) valor('valor');
+      if ((f.avValor || 0) !== (c.avValor || 0)) valor('avaliacao');
+      if ((f.pct || 0) !== (c.pct || 0)) valor('pct');
+      if (f.avData !== c.avData) {
+        const t = d => d ? fmtDia(d) : 'vazia';
+        add('av_data', '', { fisio: f.avData, clinica: c.avData, pergunta: `Data da avaliação diferente: fisio ${t(f.avData)}, clínica ${t(c.avData)}.`,
+          opcoes: [{ id: 'fisio', texto: `Vale a da fisio (${t(f.avData)})` }, { id: 'clinica', texto: `Vale a da clínica (${t(c.avData)})` }, OP.depois] });
+      }
+      if (norm(f.nome) !== norm(c.nome))
+        add('nome', '', { conta: false, padrao: 'clinica', fisio: f.nome, clinica: c.nome, pergunta: `Nome escrito diferente: na fisio "${f.nome}", na clínica "${c.nome}".`,
+          opcoes: [{ id: 'fisio', texto: `Usar o nome da fisio (${f.nome})` }, { id: 'clinica', texto: `Usar o nome da clínica (${c.nome})` }] });
+    } else {
+      const g = f || c, lado = f ? 'fisio' : 'clinica';
+      if (g.avValor > 0)
+        add('av_paciente', g.avData || 'sem-data', { lado, data: g.avData, valor: g.avValor,
+          pergunta: `Avaliação${g.avData ? ' de ' + fmtDia(g.avData) : ''} (${brl(g.avValor)}): ${quemLancou(lado)}.`, opcoes: [OP.aconteceu, OP.nao, OP.depois] });
+    }
+    return itens;
+  }
+
+  const decidida = d => !!(d && d.opcao && d.opcao !== 'depois' && d.opcao !== 'desfeita');
+
+  // Pacientes com alguma coisa a resolver, na ordem do resultado.
+  function paraResolver(res) {
+    const lista = [];
+    for (const p of res.pares) for (const pac of p.pacientes) {
+      const itens = itensDoPaciente(p, pac);
+      const soAjustes = !itens.length && pac.status !== 'bate';
+      if (!itens.length && !soAjustes) continue;
+      lista.push({ par: p, pac, itens, soAjustes });
+    }
+    return lista;
+  }
+  function andamento(lista, decisoes) {
+    const itens = lista.flatMap(x => x.itens).filter(i => i.conta);
+    return { total: itens.length, resolvidas: itens.filter(i => decidida(decisoes[i.id])).length };
+  }
+
+  // Texto curto de uma decisão, para mostrar ao lado do paciente.
+  function textoDaDecisao(item, d) {
+    if (!d || d.opcao === 'desfeita') return '';
+    if (d.opcao === 'depois') return 'Deixado para depois';
+    const ficha = ' (conferido na ficha)';
+    switch (item.tipo) {
+      case 'data': return `✓ ${fmtDia(item.data)} ${d.opcao === 'aconteceu' ? 'aconteceu' : 'não aconteceu'}${ficha}`;
+      case 'av_paciente': return `✓ Avaliação${item.data ? ' de ' + fmtDia(item.data) : ''} ${d.opcao === 'aconteceu' ? 'aconteceu' : 'não aconteceu'}${ficha}`;
+      case 'troca': return d.opcao === 'nenhuma' ? `✓ Nem ${fmtDia(item.fisio)} nem ${fmtDia(item.clinica)}${ficha}` : `✓ Vale ${fmtDia(d.opcao === 'fisio' ? item.fisio : item.clinica)}${ficha}`;
+      case 'valor': case 'avaliacao': case 'pct': {
+        const v = d.opcao === 'fisio' ? item.fisio : d.opcao === 'clinica' ? item.clinica : d.valor;
+        return `✓ ${ROTULO_VALOR[item.tipo]}: ${fmtValor(item.tipo, v)} (${d.opcao === 'fisio' ? 'o da fisio' : d.opcao === 'clinica' ? 'o da clínica' : 'outro valor'})`;
+      }
+      case 'av_data': { const v = d.opcao === 'fisio' ? item.fisio : item.clinica; return `✓ Data da avaliação: ${v ? fmtDia(v) : 'vazia'} (${d.opcao === 'fisio' ? 'a da fisio' : 'a da clínica'})`; }
+      case 'nome': return `✓ Nome: ${d.opcao === 'fisio' ? item.fisio : item.clinica}`;
+      default: return '';
+    }
+  }
+
+  // ---------------------------------------------------------------- 2. ajustes automáticos (só da planilha da clínica)
+  const GRUPO = { nao_e_data: 'texto', repetida: 'repetida', qtd: 'qtd', qtd_vazia: 'qtd', total_digitado: 'total', total: 'total', repasse_digitado: 'repasse', repasse: 'repasse', fora_soma: 'fora_soma' };
+  function formulaQtd(aba, r) { const [i, f] = aba.colDatas; return `COUNTA(${L(i)}${r}:${L(f)}${r})`; }
+  function formulaTotal(aba, r) {
+    const c = aba.colunas;
+    return `${c.qtd ? L(c.qtd) + r : formulaQtd(aba, r)}*${L(c.vlr)}${r}` + (c.avValor ? `+${L(c.avValor)}${r}` : '');
+  }
+  function formulaRepasse(aba, r) { const c = aba.colunas; return `${c.total ? L(c.total) + r : '(' + formulaTotal(aba, r) + ')'}*${L(c.pct)}${r}`; }
+
+  function ajustesPropostos(res) {
+    const abas = {};
+    for (const p of res.pares) abas[p.abaClinica] = p.objAbaClinica;
+    const vistos = new Map();
+    for (const a of res.alertasClinica) {
+      const g = GRUPO[a.codigo];
+      if (!g || a.linha == null) continue;
+      const aba = abas[a.aba]; if (!aba) continue;
+      const ln = aba.linhas.find(l => l.linha === a.linha); if (!ln) continue;
+      const col = aba.colunas, r = a.linha;
+      let chave = g, x;
+      if (g === 'texto') {
+        chave += ':' + a.ref;
+        x = { ref: a.ref, valor: a.valor, texto: `Apagar o texto "${a.valor}" da célula ${a.ref}. Ele não é data e contava como sessão.`,
+          motivo: `o texto "${a.valor}" não é data e contava como sessão` };
+      } else if (g === 'repetida') {
+        chave += ':' + a.data;
+        x = { data: a.data, texto: `Apagar a segunda vez que a data ${fmtData(a.data)} foi lançada.`, motivo: `a data ${fmtData(a.data)} estava lançada duas vezes` };
+      } else if (g === 'qtd') {
+        if (!col.qtd) continue;
+        const f = formulaQtd(aba, r), ref = L(col.qtd) + r;
+        x = ln.qtd.valor == null
+          ? { texto: `Pôr a fórmula =${f} na quantidade vazia (${ref}).`, motivo: 'a quantidade estava vazia, com datas lançadas' }
+          : { texto: `Pôr a fórmula =${f} na quantidade (${ref}), no lugar do ${ln.qtd.valor} digitado.`, motivo: 'a quantidade estava digitada e não batia com as datas' };
+      } else if (g === 'total') {
+        if (!col.total || !col.vlr || ln.total.formula) continue;
+        x = { texto: `Voltar a fórmula =${formulaTotal(aba, r)} no valor total (${L(col.total)}${r}), no lugar do ${brl(ln.total.valor)} digitado.`,
+          motivo: 'o valor total estava digitado por cima da fórmula' };
+      } else if (g === 'repasse') {
+        if (!col.repasse || !col.pct || ln.repasse.formula) continue;
+        x = { texto: `Voltar a fórmula =${formulaRepasse(aba, r)} no repasse (${L(col.repasse)}${r}), no lugar do ${brl(ln.repasse.valor)} digitado.`,
+          motivo: 'o repasse estava digitado por cima da fórmula' };
+      } else if (g === 'fora_soma') {
+        if (!aba.totais.some(t => t.de != null)) continue;
+        x = { texto: `Incluir a linha ${r} na soma do total da aba.`, motivo: `a linha ${r} estava fora da soma do total` };
+      }
+      const id = `ajuste|${a.aba}|${r}|${chave}`;
+      if (!vistos.has(id)) vistos.set(id, { id, aba: a.aba, linha: r, paciente: a.paciente, grupo: g, arquivo: aba.arquivo, ...x });
+    }
+    return [...vistos.values()];
+  }
+
+  // ---------------------------------------------------------------- 3. plano de correção de um arquivo
+  const CAMPOS = ['avData', 'avValor', 'paciente', 'vlr', 'pct', 'fisio', 'qtd', 'total', 'repasse'];
+  const TIPO_COLUNA = { avData: 'data', avValor: 'moeda', vlr: 'moeda', total: 'moeda', repasse: 'moeda', pct: 'pct', qtd: 'numero', paciente: 'texto', fisio: 'texto' };
+  const isoDe = d => new Date(d.getTime()).toISOString().slice(0, 10);
+  const valorParaEscrita = v => v instanceof Date ? { data: isoDe(v) } : v;
+  function mesmoValor(a, b) {
+    const k = v => {
+      if (v == null || v === '') return '∅';
+      if (v instanceof Date) return 'd' + isoDe(v);
+      if (typeof v === 'object' && v.data) return 'd' + v.data;
+      if (typeof v === 'object' && v.formula) return 'f' + String(v.formula).replace(/[\s$=]/g, '').toUpperCase();
+      if (typeof v === 'number') return 'n' + Math.round(v * 1e6);
+      const n = M.numero(v); if (n != null) return 'n' + Math.round(n * 1e6);
+      return 's' + String(v).trim();
+    };
+    return k(a) === k(b);
+  }
+  function textoValor(v, tipo) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'object' && v.formula) return `a fórmula =${v.formula}`;
+    if (v instanceof Date) return fmtData(isoDe(v));
+    if (typeof v === 'object' && v.data) return fmtData(v.data);
+    if (typeof v === 'number') return tipo === 'moeda' ? brl(v) : tipo === 'pct' ? pctTxt(v) : String(v).replace('.', ',');
+    return `"${v}"`;
+  }
+
+  function linhaDaGrade(aba, g, r) {
+    const col = aba.colunas, orig = {};
+    for (const k of CAMPOS) if (col[k]) { const c = g ? g.get(r, col[k]) : null; orig[k] = c ? { v: c.v, formula: c.formula } : { v: null, formula: null }; }
+    const entradas = [];
+    if (g) for (let c = aba.colDatas[0]; c <= aba.colDatas[1]; c++) {
+      const x = g.get(r, c);
+      if (x && x.v != null) entradas.push({ c, v: x.v, iso: M.dataDaCelula(x.v, aba.mesRef), ref: x.ref });
+    }
+    return { aba, r, orig, entradasOrig: entradas, entradas: entradas.slice(), datasMudaram: false, motivosDatas: [], campos: {}, formulas: {}, limpar: null, paciente: '', fisio: '' };
+  }
+  const juntarMotivos = lista => {
+    const vistos = [];
+    for (const m of lista) if (m && !vistos.some(v => v.texto === m.texto)) vistos.push(m);
+    const ult = vistos.reduce((a, b) => (!a || (b.em || '') > (a.em || '') ? b : a), null);
+    return { texto: vistos.map(m => m.texto).join('; '), quem: ult ? ult.quem : '', quando: ult ? ult.quando : '', em: ult ? ult.em : '' };
+  };
+
+  // trabalhos: [{ fisio, res, decisoes: {id: {opcao, valor, quem, em}}, ajustes: {id: {quem, em}} }]
+  // op: { lado: 'clinica' | 'fisio', quando: iso => texto }
+  function planejar(XLSX, bytes, plano, trabalhos, op) {
+    op = op || {};
+    const lado = op.lado || 'clinica';
+    const quando = op.quando || (x => x || '');
+    const grades = M.gradesDoArquivo(XLSX, bytes);
+    const gradeDe = nome => grades.find(g => g.nome === nome);
+    const abaDe = nome => plano.abas.find(a => a.nome === nome);
+    const doArquivo = (abaRes, aba) => !!aba && (!abaRes.arquivo || !aba.arquivo || abaRes.arquivo === aba.arquivo);
+    const linhas = new Map(), novas = [], pendencias = [], somas = [];
+    let fisioAtual = '';
+    const estadoDe = (aba, r) => {
+      const k = aba.nome + '|' + r;
+      if (!linhas.has(k)) linhas.set(k, linhaDaGrade(aba, gradeDe(aba.nome), r));
+      const st = linhas.get(k);
+      if (!st.fisioDoTrabalho) st.fisioDoTrabalho = fisioAtual;
+      return st;
+    };
+    const motivo = (d, texto) => ({ texto, quem: d.quem || '', quando: quando(d.em), em: d.em || '' });
+    const mudarCampo = (st, k, v, m) => {
+      if (!st.aba.colunas[k]) return;
+      const atual = st.campos[k] ? st.campos[k].v : st.orig[k].v;
+      if (mesmoValor(atual, v)) return;
+      st.campos[k] = { v, m };
+    };
+    const tirarData = (st, iso, m) => { const n = st.entradas.length; st.entradas = st.entradas.filter(e => e.iso !== iso); if (st.entradas.length !== n) { st.datasMudaram = true; st.motivosDatas.push(m); } };
+    const porData = (st, iso, m) => { st.entradas.push({ iso, nova: true }); st.datasMudaram = true; st.motivosDatas.push(m); };
+
+    // ---- decisões, paciente por paciente
+    for (const t of trabalhos) for (const p of t.res.pares) {
+      const abaRes = lado === 'clinica' ? p.objAbaClinica : p.objAbaFisio;
+      const aba = abaDe(abaRes.nome);
+      if (!doArquivo(abaRes, aba)) continue;
+      fisioAtual = t.fisio;
+      for (const pac of p.pacientes) {
+        const itens = itensDoPaciente(p, pac);
+        if (itens.length) aplicarPaciente(t, p, aba, abaRes, pac, itens);
+      }
+    }
+
+    function aplicarPaciente(t, p, aba, abaRes, pac, itens) {
+      const proprio = lado === 'fisio' ? pac.fisio : pac.clinica, outro = lado === 'fisio' ? pac.clinica : pac.fisio;
+      const lns = proprio ? proprio.linhas.map(r => aba.linhas.find(l => l.linha === r)).filter(Boolean) : [];
+      const dec = id => decidida(t.decisoes[id]) ? t.decisoes[id] : null;
+      const pend = (it, extra) => pendencias.push({ aba: aba.nome, linha: lns[0] ? lns[0].linha : null, paciente: pac.nome, fisio: t.fisio, texto: it.pergunta + (extra || ''),
+        motivo: t.decisoes[it.id] && t.decisoes[it.id].opcao === 'depois' ? 'Deixado para depois' : 'Ainda sem decisão', item: it.id });
+      // linha da clínica dividida entre fisios (caso 5): não dá para corrigir uma parte só
+      const divididas = proprio ? abaRes.linhas.filter(l => proprio.linhas.includes(l.linha) && l.dividida) : [];
+      if (divididas.length) { for (const it of itens) if (it.conta) pend(it, ' A linha da clínica está dividida entre fisios: corrija à mão.'); return; }
+
+      const quer = new Set(pac.datasAmbas), motivosData = {}, valores = {};
+      let avIncluir = null, avMotivo = null;
+      for (const it of itens) {
+        const d = dec(it.id);
+        if (!d && it.conta) pend(it);
+        if (it.tipo === 'data') {
+          if (d) { if (d.opcao === 'aconteceu') quer.add(it.data); motivosData[it.data] = motivo(d, `${fmtDia(it.data)} ${d.opcao === 'aconteceu' ? 'aconteceu' : 'não aconteceu'} (conferido na ficha)`); }
+          else if (it.lado === lado) quer.add(it.data);
+        } else if (it.tipo === 'troca') {
+          const vale = d ? (d.opcao === 'fisio' ? it.fisio : d.opcao === 'clinica' ? it.clinica : null) : (lado === 'fisio' ? it.fisio : it.clinica);
+          if (vale) quer.add(vale);
+          if (d) { const m = motivo(d, vale ? `vale ${fmtDia(vale)} (conferido na ficha)` : `nem ${fmtDia(it.fisio)} nem ${fmtDia(it.clinica)} aconteceram (conferido na ficha)`); motivosData[it.fisio] = m; motivosData[it.clinica] = m; }
+        } else if (CAMPO_VALOR[it.tipo]) {
+          if (!d) continue;
+          const v = d.opcao === 'fisio' ? it.fisio : d.opcao === 'clinica' ? it.clinica : d.valor;
+          valores[CAMPO_VALOR[it.tipo]] = { v, m: motivo(d, `${ROTULO_VALOR[it.tipo].toLowerCase()}: ${d.opcao === 'outro' ? 'outro valor, informado na conferência' : d.opcao === 'fisio' ? 'vale o da fisio' : 'vale o da clínica'}`) };
+        } else if (it.tipo === 'av_data') {
+          if (d) valores.avData = { v: (d.opcao === 'fisio' ? it.fisio : it.clinica) || null, m: motivo(d, `data da avaliação: vale a ${d.opcao === 'fisio' ? 'da fisio' : 'da clínica'} (conferido na ficha)`) };
+        } else if (it.tipo === 'nome') {
+          if (d) valores.paciente = { v: d.opcao === 'fisio' ? it.fisio : it.clinica, m: motivo(d, `nome: vale o ${d.opcao === 'fisio' ? 'da fisio' : 'da clínica'}`) };
+        } else if (it.tipo === 'av_paciente') {
+          if (d) { avIncluir = d.opcao === 'aconteceu'; avMotivo = motivo(d, `avaliação${it.data ? ' de ' + fmtDia(it.data) : ''} ${avIncluir ? 'aconteceu' : 'não aconteceu'} (conferido na ficha)`); }
+        }
+      }
+      const atuais = new Set(proprio ? proprio.datas : []);
+      const tirar = [...atuais].filter(x => !quer.has(x)), por = [...quer].filter(x => !atuais.has(x)).sort();
+      const dataSql = v => v ? { data: v } : null;
+      if (proprio && lns.length) {
+        const lav = lns.find(l => l.avValor > 0 || l.avData) || null;
+        if (!quer.size && (!lav || avIncluir === false)) {
+          const m = juntarMotivos([...Object.values(motivosData), avMotivo]);
+          for (const l of lns) estadoDe(aba, l.linha).limpar = { ...m, texto: m.texto || 'nenhuma sessão aconteceu (conferido na ficha)' };
+          return;
+        }
+        for (const x of tirar) for (const l of lns) if (l.datas.includes(x)) tirarData(estadoDe(aba, l.linha), x, motivosData[x]);
+        const l0 = lns.find(l => l.vlr != null) || lns[0];
+        for (const x of por) porData(estadoDe(aba, l0.linha), x, motivosData[x]);
+        for (const [k, { v, m }] of Object.entries(valores)) {
+          if (k === 'vlr' || k === 'pct') { const alvo = lns.filter(l => l[k] != null); for (const l of (alvo.length ? alvo : [l0])) mudarCampo(estadoDe(aba, l.linha), k, v, m); }
+          else if (k === 'avValor') mudarCampo(estadoDe(aba, (lav || l0).linha), k, v, m);
+          else if (k === 'avData') mudarCampo(estadoDe(aba, (lav || l0).linha), k, dataSql(v), m);
+          else if (k === 'paciente') for (const l of lns) mudarCampo(estadoDe(aba, l.linha), k, v, m);
+        }
+        if (avIncluir === false && lav) { const st = estadoDe(aba, lav.linha); mudarCampo(st, 'avValor', null, avMotivo); mudarCampo(st, 'avData', null, avMotivo); }
+      } else if (!proprio && outro) {
+        const incluirAv = avIncluir === true && outro.avValor > 0;
+        if (!quer.size && !incluirAv) return;
+        const motivos = [...por.map(x => motivosData[x]), incluirAv ? avMotivo : null].filter(Boolean);
+        novas.push({ t, p, aba, abaRes, pac, nome: valores.paciente ? valores.paciente.v : outro.nome, datas: por, vlr: outro.vlr, pct: outro.pct,
+          avValor: incluirAv ? outro.avValor : null, avData: incluirAv ? outro.avData : null, m: juntarMotivos(motivos), linhasOutro: outro.linhas });
+      }
+    }
+
+    // ---- ajustes automáticos aprovados
+    if (lado === 'clinica') for (const t of trabalhos) for (const aj of ajustesPropostos(t.res)) {
+      const a = t.ajustes && t.ajustes[aj.id];
+      if (!a) continue;
+      fisioAtual = t.fisio;
+      const aba = abaDe(aj.aba);
+      if (!doArquivo({ arquivo: aj.arquivo }, aba)) continue;
+      const st = estadoDe(aba, aj.linha), m = { texto: aj.motivo + ' (ajuste automático)', quem: a.quem || '', quando: quando(a.em), em: a.em || '' };
+      if (aj.grupo === 'texto') { const n = st.entradas.length; st.entradas = st.entradas.filter(e => e.ref !== aj.ref); if (n !== st.entradas.length) { st.datasMudaram = true; st.motivosDatas.push(m); } }
+      else if (aj.grupo === 'repetida') { let visto = false; st.entradas = st.entradas.filter(e => { if (e.iso !== aj.data) return true; if (!visto) { visto = true; return true; } return false; }); st.datasMudaram = true; st.motivosDatas.push(m); }
+      else if (aj.grupo === 'qtd') st.formulas.qtd = { f: 'qtd', m };
+      else if (aj.grupo === 'total') st.formulas.total = { f: 'total', m };
+      else if (aj.grupo === 'repasse') st.formulas.repasse = { f: 'repasse', m };
+      else if (aj.grupo === 'fora_soma') somas.push({ aba, linha: aj.linha, m });
+    }
+
+    // ---- pacientes que faltam: primeira linha vazia dentro da soma (ou linha nova antes do total)
+    const insercoes = {}, usadas = new Set();
+    for (const n of novas) {
+      const aba = n.aba, g = gradeDe(aba.nome);
+      const minhas = n.abaRes.linhas.map(l => l.linha);
+      const t = escolherTotal(aba, minhas);
+      let r = linhaVazia(aba, g, t, usadas, linhas);
+      let st;
+      if (r != null) { usadas.add(aba.nome + '|' + r); st = estadoDe(aba, r); }
+      else {
+        const lista = insercoes[aba.nome] = insercoes[aba.nome] || [];
+        // logo depois da última linha da soma (que costuma ser a linha de cima do total)
+        let ins = lista.find(x => x.antesDe === t.ate + 1);
+        if (!ins) { ins = { antesDe: t.ate + 1, n: 0, total: t }; lista.push(ins); }
+        const k = aba.nome + '|+' + ins.antesDe + '#' + ins.n;
+        st = linhaDaGrade(aba, null, null); st.inserida = { ins, k: ins.n }; ins.n++;
+        linhas.set(k, st);
+      }
+      st.nova = n;
+      mudarCampo(st, 'paciente', n.nome, n.m);
+      mudarCampo(st, 'vlr', n.vlr, n.m);
+      mudarCampo(st, 'pct', n.pct, n.m);
+      if (n.avValor) { mudarCampo(st, 'avValor', n.avValor, n.m); mudarCampo(st, 'avData', n.avData ? { data: n.avData } : null, n.m); }
+      if (aba.colunas.fisio) {
+        const deOutra = minhas.map(x => g.get(x, aba.colunas.fisio)).find(c => c && c.v != null);
+        if (deOutra) mudarCampo(st, 'fisio', deOutra.v, n.m);
+      }
+      for (const x of n.datas) porData(st, x, n.m);
+      for (const k of ['qtd', 'total', 'repasse']) if (aba.colunas[k] && !st.orig[k].formula) st.formulas[k] = { f: k, m: n.m };
+    }
+
+    return finalizar({ linhas, insercoes, somas, pendencias, gradeDe, lado });
+  }
+
+  function escolherTotal(aba, minhas) {
+    const com = aba.totais.filter(t => t.de != null);
+    if (!com.length) return null;
+    const dentro = com.find(t => minhas.some(r => r >= t.de && r <= t.ate));
+    return dentro || com[0];
+  }
+  function linhaVazia(aba, g, t, usadas, linhas) {
+    const col = aba.colunas;
+    const ocupadas = new Set(aba.linhas.map(l => l.linha));
+    const ultima = aba.linhas.reduce((m, l) => Math.max(m, l.linha), aba.cabecalho || 1);
+    const [de, ate] = t ? [t.de, t.ate] : [ultima + 1, ultima + 60];
+    for (let r = Math.max(de, (aba.cabecalho || 0) + 1); r <= ate; r++) {
+      if (ocupadas.has(r) || usadas.has(aba.nome + '|' + r) || (linhas.has(aba.nome + '|' + r) && linhas.get(aba.nome + '|' + r).limpar)) continue;
+      if (aba.totais.some(x => x.linha === r)) continue;
+      let vazia = true;
+      for (let c = 1; c <= Math.max(g.colunas, aba.colDatas[1]) && vazia; c++) {
+        const x = g.get(r, c);
+        if (!x || x.v == null || x.formula || c === col.pct) continue;
+        if (typeof x.v === 'string' && !x.v.trim()) continue;
+        vazia = false;
+      }
+      if (vazia) return r;
+    }
+    return null;
+  }
+
+  // Do estado de cada linha às células: valores novos, fórmulas, resultados das fórmulas e a soma do total.
+  function finalizar({ linhas, insercoes, somas, pendencias, gradeDe, lado }) {
+    const celulas = [], sobrepor = {};
+    const insDe = nome => (insercoes[nome] || []).map(x => ({ antesDe: x.antesDe, n: x.n }));
+    const linhaFinalDe = st => st.inserida ? M.linhaFinal(st.inserida.ins.antesDe, insDe(st.aba.nome)) - st.inserida.ins.n + st.inserida.k : M.linhaFinal(st.r, insDe(st.aba.nome));
+    const repassePorLinha = {}; // "aba|linha final" → repasse calculado
+    const escrever = (st, rf, c, valor, era, marcar, m, tipo) => {
+      const ficou = valor && typeof valor === 'object' && valor.formula ? { formula: valor.formula } : valor;
+      celulas.push({ aba: st.aba.nome, linha: rf, col: c, ref: M.encodeCel(rf, c), valor, marcar, tipo,
+        era: textoValor(era, tipo), ficou: textoValor(ficou, tipo), motivo: m ? m.texto : '', quem: m ? m.quem : '', quando: m ? m.quando : '',
+        paciente: st.paciente, fisio: st.fisio });
+    };
+    for (const st of linhas.values()) {
+      if (!st.datasMudaram && !st.limpar && !Object.keys(st.campos).length && !Object.keys(st.formulas).length) continue;
+      const aba = st.aba, col = aba.colunas, rf = linhaFinalDe(st);
+      const nomeOrig = st.orig.paciente ? st.orig.paciente.v : null;
+      st.paciente = (st.campos.paciente ? st.campos.paciente.v : nomeOrig) || nomeOrig || (st.nova ? st.nova.nome : '');
+      st.fisio = st.nova ? st.nova.t.fisio : (st.fisioDoTrabalho || '');
+      if (st.limpar) {
+        for (const k of ['avData', 'avValor', 'paciente', 'vlr', 'fisio']) if (col[k] && st.orig[k].v != null) st.campos[k] = { v: null, m: st.limpar };
+        if (st.entradas.length) { st.entradas = []; st.datasMudaram = true; st.motivosDatas.push(st.limpar); }
+        st.paciente = nomeOrig || '';
+      }
+      // datas
+      const fim = aba.colDatas[1], ini = aba.colDatas[0];
+      let lista = st.entradas;
+      if (st.datasMudaram) {
+        const validas = lista.filter(e => e.iso).sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0), outras = lista.filter(e => !e.iso);
+        lista = [...validas, ...outras];
+        const mData = juntarMotivos(st.motivosDatas);
+        const ultimaOrig = st.entradasOrig.reduce((m, e) => Math.max(m, e.c), ini - 1);
+        const porColuna = {}; for (const e of st.entradasOrig) porColuna[e.c] = e.v;
+        if (ini + lista.length - 1 > fim) pendencias.push({ aba: aba.nome, linha: rf, paciente: st.paciente, fisio: st.fisio, texto: 'As datas não cabem nas colunas de atendimento da linha.', motivo: 'Corrija à mão' });
+        for (let c = ini; c <= Math.max(ultimaOrig, ini + lista.length - 1) && c <= fim; c++) {
+          const e = lista[c - ini];
+          const novo = e ? (e.nova ? { data: e.iso } : valorParaEscrita(e.v)) : null;
+          const antes = porColuna[c] == null ? null : porColuna[c];
+          if (!mesmoValor(antes, novo)) escrever(st, rf, c, novo, antes, true, mData, 'data');
+        }
+      }
+      // campos
+      for (const [k, { v, m }] of Object.entries(st.campos)) escrever(st, rf, col[k], k === 'avData' && typeof v === 'string' ? { data: v } : v, st.orig[k].v, true, m, TIPO_COLUNA[k]);
+      // fórmulas e seus resultados (a planilha guarda o último resultado; o Excel recalcula ao abrir)
+      const final = k => st.campos[k] ? st.campos[k].v : (st.orig[k] ? st.orig[k].v : null);
+      const num = v => { const n = typeof v === 'number' ? v : M.numero(v); return n == null ? 0 : n; };
+      const temF = k => !!(col[k] && (st.formulas[k] || st.orig[k].formula));
+      if (st.datasMudaram && col.qtd && !st.orig.qtd.formula && !st.formulas.qtd) st.formulas.qtd = { f: 'qtd', m: { ...juntarMotivos(st.motivosDatas), texto: 'as datas mudaram: a quantidade passa a ser contada pela fórmula' } };
+      const qtd = temF('qtd') ? lista.length : num(final('qtd'));
+      const total = col.total ? (temF('total') ? qtd * num(final('vlr')) + num(final('avValor')) : num(final('total'))) : qtd * num(final('vlr')) + num(final('avValor'));
+      const repasse = col.repasse ? (temF('repasse') ? total * num(final('pct')) : num(final('repasse'))) : total * num(final('pct'));
+      const resultado = { qtd, total, repasse };
+      for (const k of ['qtd', 'total', 'repasse']) {
+        if (!temF(k)) continue;
+        const nova = st.formulas[k];
+        const texto = nova ? ({ qtd: formulaQtd, total: formulaTotal, repasse: formulaRepasse }[k])(aba, rf) : M.deslocarFormula(st.orig[k].formula, insDe(aba.nome));
+        const antes = st.orig[k].formula ? { formula: st.orig[k].formula } : st.orig[k].v;
+        const marcar = !!nova && !mesmoValor(antes, { formula: texto });
+        escrever(st, rf, col[k], { formula: texto, result: round2(resultado[k] * 10000) / 10000 }, antes, marcar, nova ? nova.m : null, k === 'qtd' ? 'numero' : 'moeda');
+      }
+      repassePorLinha[aba.nome + '|' + rf] = round2(repasse * 10000) / 10000;
+    }
+    // somas do total: resultado novo e, se preciso, o intervalo ampliado (linha nova ou ajuste "fora da soma")
+    const abasTocadas = new Set([...linhas.values()].map(st => st.aba));
+    for (const s of somas) abasTocadas.add(s.aba);
+    for (const aba of abasTocadas) {
+      const g = gradeDe(aba.nome), ins = insDe(aba.nome), col = aba.colunas;
+      if (!col.repasse) continue;
+      for (const t of aba.totais) {
+        if (t.de == null) continue;
+        const cel = g.get(t.linha, col.repasse);
+        if (!cel || !cel.formula) continue;
+        let de = M.linhaFinal(t.de, ins), ate = M.linhaFinal(t.ate, ins);
+        let m = null;
+        const inseridas = (insercoes[aba.nome] || []).find(x => x.antesDe === t.ate + 1);
+        if (inseridas) { ate = M.linhaFinal(t.ate, ins) + inseridas.n; m = { texto: `a soma passa a incluir ${plural(inseridas.n, 'a linha nova', 'as linhas novas')}` }; }
+        for (const s of somas) if (s.aba === aba && t === escolherTotal(aba, [s.linha])) {
+          const lf = M.linhaFinal(s.linha, ins);
+          if (lf < de) de = lf; if (lf > ate) ate = lf; m = m ? { ...s.m, texto: m.texto + '; ' + s.m.texto } : s.m;
+        }
+        let soma = 0;
+        for (let r = de; r <= ate; r++) {
+          const k = aba.nome + '|' + r;
+          if (k in repassePorLinha) { soma += repassePorLinha[k]; continue; }
+          const r0 = M.linhaOriginal(r, ins); if (r0 == null) continue;
+          const x = g.get(r0, col.repasse); soma += x ? (M.numero(x.v) || 0) : 0;
+        }
+        const rf = M.linhaFinal(t.linha, ins);
+        const formulaAntes = M.deslocarFormula(cel.formula, ins);
+        const formula = m ? formulaAntes.replace(/(\$?[A-Z]{1,3})\$?\d+\s*:\s*(\$?[A-Z]{1,3})\$?\d+/, (x, a, b) => `${a}${de}:${b}${ate}`) : formulaAntes;
+        const st = { aba, paciente: 'Total da aba', fisio: '' };
+        escrever(st, rf, col.repasse, { formula, result: round2(soma) }, { formula: cel.formula }, !!m && formula !== cel.formula, m, 'moeda');
+      }
+    }
+    for (const c of celulas) {
+      const so = sobrepor[c.aba] = sobrepor[c.aba] || { celulas: {}, insercoes: insDe(c.aba) };
+      const v = c.valor;
+      so.celulas[c.linha + ',' + c.col] = v == null ? null
+        : typeof v === 'object' && v.formula ? { v: v.result, formula: v.formula }
+          : typeof v === 'object' && v.data ? { v: new Date(v.data + 'T00:00:00Z'), formula: null } : { v, formula: null };
+    }
+    for (const nome of Object.keys(insercoes)) if (!sobrepor[nome]) sobrepor[nome] = { celulas: {}, insercoes: insDe(nome) };
+    const alteradas = celulas.filter(c => c.marcar);
+    return { lado, celulas, alteradas, pendencias, insercoes: Object.fromEntries(Object.keys(insercoes).map(k => [k, insDe(k)])), sobrepor };
+  }
+
+  // ---------------------------------------------------------------- 4. previsão: a planilha como vai ficar, lida pelo motor
+  function prever(XLSX, bytes, lado, plano, opcoesLeitura) {
+    const p = M.lerPlanilha(XLSX, bytes, lado, { ...(opcoesLeitura || {}), sobrepor: plano.sobrepor });
+    return p;
+  }
+
+  // ---------------------------------------------------------------- 5. a planilha conferida (ExcelJS)
+  const AMARELO = 'FFFFF29D', VERMELHO_CLARO = 'FFFDECEB', MARCA = 'FF1A3222', BRANCO = 'FFFFFFFF';
+  const ehFormatoData = f => !!f && /(^|[^"\\])(d|m|y)/i.test(String(f).replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '')) && !/[#0]/.test(String(f).replace(/"[^"]*"/g, ''));
+  const nomeSeguro = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Clinica';
+  function nomeDaConferida(fisios, mesRef, lado) {
+    const quem = lado === 'fisio' ? `${nomeSeguro(fisios[0])}_corrigida` : (fisios.length === 1 ? nomeSeguro(fisios[0]) : 'Clinica');
+    return lado === 'fisio' ? `Planilha_da_fisio_${quem}_${mesRef || 'mes'}.xlsx` : `Planilha_conferida_${quem}_${mesRef || 'mes'}.xlsx`;
+  }
+  function ehXlsxDeVerdade(u8) {
+    if (!(u8[0] === 0x50 && u8[1] === 0x4B)) return false; // não é zip
+    const ini = new TextDecoder('latin1').decode(u8.subarray(0, Math.min(u8.length, 4000)));
+    return !ini.includes('opendocument');
+  }
+  const maiuscula = t => t ? t[0].toUpperCase() + t.slice(1) : '';
+  function nota(c) {
+    return `${c.era == null ? 'Estava vazia' : 'Era ' + c.era}. ${c.ficou == null ? 'Agora vazia' : 'Agora ' + c.ficou}. Motivo: ${c.motivo || 'conferência'}.${c.quem || c.quando ? ' ' + [c.quem, c.quando].filter(Boolean).join(', ') + '.' : ''}`;
+  }
+
+  // info: { fisios, mesRef, hashOriginal, repasses: [{fisio, antes, depois}], conferidoPor, conferidoEm }
+  async function gerarPlanilha(ExcelJS, XLSX, bytes, plano, info) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const wb = new ExcelJS.Workbook();
+    const convertido = !ehXlsxDeVerdade(u8);
+    if (convertido) await wb.xlsx.load(M.livroParaXlsx(XLSX, u8));
+    else await wb.xlsx.load(u8);
+    // nome escondido do filtro do LibreOffice: perderia a aba de origem ao pôr a aba "Correções" na frente
+    try { wb.definedNames.model = wb.definedNames.model.filter(d => !/^_xlnm\._FilterDatabase$/i.test(d.name)); } catch (e) { /* sem nomes */ }
+    const porAba = {};
+    for (const c of plano.celulas) (porAba[c.aba] = porAba[c.aba] || []).push(c);
+    const abasMexidas = new Set([...Object.keys(porAba), ...Object.keys(plano.insercoes || {})]);
+    for (const nome of abasMexidas) {
+      const ws = wb.getWorksheet(nome);
+      if (!ws) throw new Error(`A aba "${nome}" não foi encontrada no arquivo.`);
+      // fórmulas compartilhadas viram fórmulas normais (mexer numa linha não pode estragar as outras)
+      ws.eachRow({ includeEmpty: false }, row => row.eachCell({ includeEmpty: false }, cel => {
+        const v = cel.value;
+        if (v && typeof v === 'object' && (v.sharedFormula || v.shareType)) cel.value = { formula: cel.formula, result: v.result };
+      }));
+      const ins = plano.insercoes[nome] || [];
+      if (ins.length) {
+        for (const x of ins.slice().sort((a, b) => b.antesDe - a.antesDe)) {
+          ws.spliceRows(x.antesDe, 0, ...Array.from({ length: x.n }, () => []));
+          for (let k = 0; k < x.n; k++) {
+            const nova = ws.getRow(x.antesDe + k), cima = ws.getRow(x.antesDe - 1);
+            cima.eachCell({ includeEmpty: true }, (c, n) => { nova.getCell(n).style = JSON.parse(JSON.stringify(c.style || {})); });
+            nova.height = cima.height;
+          }
+        }
+        ws.eachRow({ includeEmpty: false }, row => row.eachCell({ includeEmpty: false }, cel => {
+          const v = cel.value;
+          if (v && typeof v === 'object' && v.formula) cel.value = { formula: M.deslocarFormula(v.formula, ins), result: v.result };
+        }));
+      }
+      for (const c of porAba[nome] || []) {
+        const cel = ws.getCell(c.linha, c.col);
+        cel.style = JSON.parse(JSON.stringify(cel.style || {}));
+        const v = c.valor;
+        if (v && typeof v === 'object' && v.data) {
+          cel.value = new Date(v.data + 'T00:00:00Z');
+          if (!ehFormatoData(cel.numFmt)) {
+            let fmt = null;
+            ws.getRow(c.linha).eachCell(x => { if (!fmt && x.value instanceof Date && ehFormatoData(x.numFmt)) fmt = x.numFmt; });
+            if (!fmt) { const cima = ws.getCell(c.linha - 1, c.col); if (ehFormatoData(cima.numFmt)) fmt = cima.numFmt; }
+            cel.numFmt = fmt || 'dd/mm';
+          }
+        } else if (v && typeof v === 'object' && v.formula) cel.value = { formula: v.formula, result: v.result };
+        else cel.value = v == null ? null : v;
+        if (c.marcar) {
+          cel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AMARELO } };
+          cel.note = nota(c);
+        }
+      }
+    }
+    // aba "Correções", a primeira do arquivo
+    const ws = wb.addWorksheet('Correções');
+    const outras = wb.worksheets.filter(w => w !== ws).sort((a, b) => a.orderNo - b.orderNo);
+    ws.orderNo = 0; outras.forEach((w, i) => { w.orderNo = i + 1; if (w.views && w.views[0]) w.views[0].tabSelected = false; });
+    ws.views = [{ state: 'frozen', ySplit: 0, tabSelected: true }];
+    wb.views = [{ x: 0, y: 0, width: 20000, height: 12000, firstSheet: 0, activeTab: 0, visibility: 'visible' }];
+    ws.columns = [{ width: 18 }, { width: 8 }, { width: 9 }, { width: 26 }, { width: 16 }, { width: 22 }, { width: 22 }, { width: 50 }, { width: 18 }, { width: 18 }];
+    const titulo = ws.addRow([info.titulo || 'Planilha conferida: correções']);
+    titulo.font = { bold: true, size: 14, color: { argb: MARCA } };
+    const resumo = [['Correções feitas', plano.alteradas.length], ['Pendências (não corrigidas)', plano.pendencias.length]];
+    for (const r of info.repasses || []) resumo.push([`Repasse ${r.fisio}: antes`, r.antes, true], [`Repasse ${r.fisio}: depois`, r.depois, true]);
+    resumo.push(['Impressão digital do arquivo original', info.hashOriginal || '']);
+    if (info.conferidoPor || info.conferidoEm) resumo.push(['Conferido por', [info.conferidoPor, info.conferidoEm].filter(Boolean).join(', ')]);
+    if (convertido) resumo.push(['Formato', 'O arquivo original não era .xlsx. A planilha conferida foi salva em .xlsx.']);
+    for (const [rot, v, moeda] of resumo) {
+      const row = ws.addRow([rot, '', '', v]);
+      row.getCell(1).font = { bold: true };
+      ws.mergeCells(row.number, 1, row.number, 3);
+      if (moeda) row.getCell(4).numFmt = '"R$" #,##0.00';
+    }
+    ws.addRow([]);
+    const cab = ws.addRow(['Aba', 'Linha', 'Célula', 'Paciente', 'Fisio', 'Era', 'Ficou', 'Motivo', 'Decidido por', 'Quando']);
+    cab.eachCell(c => { c.font = { bold: true, color: { argb: BRANCO } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: MARCA } }; c.alignment = { vertical: 'middle', wrapText: true }; });
+    cab.height = 22;
+    const linhaTabela = (valores, cor) => {
+      const row = ws.addRow(valores);
+      row.eachCell({ includeEmpty: true }, c => {
+        c.alignment = { vertical: 'top', wrapText: true };
+        if (cor) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cor } };
+        c.border = { bottom: { style: 'thin', color: { argb: 'FFD6DDD8' } } };
+      });
+      return row;
+    };
+    for (const c of plano.alteradas)
+      linhaTabela([c.aba, c.linha, c.ref, c.paciente || '', c.fisio || '', c.era == null ? '(vazia)' : c.era, c.ficou == null ? '(vazia)' : c.ficou, maiuscula(c.motivo), c.quem, c.quando]);
+    for (const p of plano.pendencias) {
+      const row = linhaTabela([p.aba, p.linha || '', '', p.paciente || '', p.fisio || '', p.texto, 'Pendente: não corrigido', p.motivo || '', '', ''], VERMELHO_CLARO);
+      row.font = { color: { argb: 'FFB3261E' } };
+    }
+    if (!plano.alteradas.length && !plano.pendencias.length) linhaTabela(['', '', '', '', '', '', '', 'Nenhuma correção.', '', '']);
+    ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+    wb.calcProperties = { ...(wb.calcProperties || {}), fullCalcOnLoad: true };
+    const saida = await wb.xlsx.writeBuffer();
+    return { bytes: new Uint8Array(saida), convertido };
+  }
+
+  // ---------------------------------------------------------------- 6. conferência do próprio resultado
+  // Compara o arquivo gerado, lido de novo pelo motor, com o que foi decidido e com a previsão.
+  // ctx: { trabalhos, plano (de planejar), conferirDeNovo: planoLido => { fisio: res }, previsto: { fisio: repasse } }
+  function conferirResultado(planoLido, ctx) {
+    const motivos = [];
+    const lado = ctx.lado || 'clinica';
+    const alertasDo = r => lado === 'fisio' ? r.alertasFisio : r.alertasClinica;
+    const grupoDo = x => lado === 'fisio' ? x.fisio : x.clinica;
+    const novos = ctx.conferirDeNovo(planoLido);
+    const ins = ctx.plano.insercoes || {};
+    for (const t of ctx.trabalhos) {
+      const r2 = novos[t.fisio];
+      if (!r2) { motivos.push(`Os atendimentos de ${t.fisio} não foram encontrados na planilha gerada.`); continue; }
+      // 1. ajustes aprovados: o erro não pode continuar lá
+      if (lado === 'clinica') for (const aj of ajustesPropostos(t.res)) {
+        if (!t.ajustes || !t.ajustes[aj.id]) continue;
+        const lf = M.linhaFinal(aj.linha, ins[aj.aba] || []);
+        const ficou = r2.alertasClinica.find(a => a.aba === aj.aba && a.linha === lf && GRUPO[a.codigo] === aj.grupo && (aj.grupo !== 'texto' || a.ref === aj.ref.replace(/\d+$/, String(lf))) && (aj.grupo !== 'repetida' || a.data === aj.data));
+        if (ficou) motivos.push(`O ajuste automático não ficou na planilha: ${ficou.paciente || 'linha ' + lf}, ${ficou.texto}`);
+      }
+      // 1b. nenhum erro novo: toda conta da planilha gerada fecha como na original (data fora do mês só vem de decisão, e a checagem 2 confere)
+      const tinha = new Set(alertasDo(t.res).map(a => `${a.aba}|${norm(a.paciente)}|${a.codigo}`));
+      for (const a of alertasDo(r2)) if (!tinha.has(`${a.aba}|${norm(a.paciente)}|${a.codigo}`) && !['fora_soma', 'total_aba', 'fora_mes'].includes(a.codigo) || a.codigo === 'total_aba' && !tinha.has(`${a.aba}||total_aba`))
+        motivos.push(`A planilha gerada tem um erro que a original não tinha: ${a.paciente ? a.paciente + ', ' : ''}${a.texto}`);
+      // 2. cada decisão aparece como decidido
+      for (const p of t.res.pares) for (const pac of p.pacientes) {
+        const itens = itensDoPaciente(p, pac);
+        if (!itens.length) continue;
+        const p2 = r2.pares.find(x => x.tipo === p.tipo && x.mesRef === p.mesRef);
+        // o lado que não foi corrigido guarda o nome de antes: acha o paciente por ele
+        const achar = () => {
+          if (!p2) return null;
+          const porFisio = () => pac.nomeFisio ? p2.pacientes.find(x => x.nomeFisio && norm(x.nomeFisio) === norm(pac.nomeFisio)) : null;
+          const porClinica = () => pac.nomeClinica ? p2.pacientes.find(x => x.nomeClinica && norm(x.nomeClinica) === norm(pac.nomeClinica)) : null;
+          return (lado === 'fisio' ? (porClinica() || porFisio()) : (porFisio() || porClinica())) || null;
+        };
+        const pac2 = achar(), c2 = pac2 ? grupoDo(pac2) : null;
+        const datas = new Set(c2 ? c2.datas : []);
+        const falha = texto => motivos.push(`${pac.nome}: ${texto}`);
+        for (const it of itens) {
+          const d = t.decisoes[it.id];
+          if (!decidida(d)) continue;
+          if (it.tipo === 'data') { if ((d.opcao === 'aconteceu') !== datas.has(it.data)) falha(`a data ${fmtDia(it.data)} não ficou como decidido.`); }
+          else if (it.tipo === 'troca') {
+            const vale = d.opcao === 'fisio' ? it.fisio : d.opcao === 'clinica' ? it.clinica : null;
+            if (vale && !datas.has(vale)) falha(`a data ${fmtDia(vale)} não ficou na planilha.`);
+            for (const x of [it.fisio, it.clinica]) if (x !== vale && datas.has(x) && !pac.datasAmbas.includes(x)) falha(`a data ${fmtDia(x)} continuou na planilha.`);
+          } else if (CAMPO_VALOR[it.tipo]) {
+            const alvo = d.opcao === 'fisio' ? it.fisio : d.opcao === 'clinica' ? it.clinica : d.valor;
+            const k = CAMPO_VALOR[it.tipo];
+            if (!c2 || Math.abs((c2[k] || 0) - (alvo || 0)) > 0.0001) falha(`${ROTULO_VALOR[it.tipo].toLowerCase()} não ficou como decidido.`);
+          } else if (it.tipo === 'av_data') { const alvo = (d.opcao === 'fisio' ? it.fisio : it.clinica) || null; if (!c2 || (c2.avData || null) !== alvo) falha('a data da avaliação não ficou como decidido.'); }
+          else if (it.tipo === 'nome') { const alvo = d.opcao === 'fisio' ? it.fisio : it.clinica; if (!c2 || norm(c2.nome) !== norm(alvo)) falha('o nome não ficou como decidido.'); }
+          else if (it.tipo === 'av_paciente') { const tem = !!(c2 && c2.avValor > 0); if (tem !== (d.opcao === 'aconteceu')) falha('a avaliação não ficou como decidido.'); }
+        }
+      }
+      // 3. o repasse da planilha gerada é o repasse conferido mostrado na tela
+      const previsto = ctx.previsto[t.fisio], gerado = lado === 'fisio' ? r2.resumo.pelaFisio : r2.resumo.pelaClinica;
+      if (previsto != null && Math.abs(gerado - previsto) > 0.009)
+        motivos.push(`O repasse de ${t.fisio} na planilha gerada (${brl(gerado)}) é diferente do repasse conferido (${brl(previsto)}).`);
+    }
+    return { ok: !motivos.length, motivos, novos };
+  }
+
+  // ---------------------------------------------------------------- 7. o resultado da ficha, para o arquivo da fisio (sem valores)
+  // Devolve { "tipo|mês|paciente": ["16/11: confirmada pela ficha", ...] }.
+  function resultadoDaFicha(res, decisoes, incluirDatasClinica) {
+    const saida = {};
+    for (const p of res.pares) for (const pac of p.pacientes) {
+      const linhas = [];
+      for (const it of itensDoPaciente(p, pac)) {
+        const d = decisoes[it.id];
+        if (!decidida(d)) continue;
+        const sim = d.opcao === 'aconteceu';
+        if (it.tipo === 'data') {
+          if (it.lado === 'fisio') linhas.push(`${fmtDia(it.data)}: ${sim ? 'confirmada pela ficha' : 'não encontrada na ficha'}`);
+          else if (incluirDatasClinica) linhas.push(`${fmtDia(it.data)} (lançada pela clínica): ${sim ? 'confirmada pela ficha' : 'não encontrada na ficha'}`);
+        } else if (it.tipo === 'troca') {
+          linhas.push(`${fmtDia(it.fisio)}: ${d.opcao === 'fisio' ? 'confirmada pela ficha' : 'não encontrada na ficha'}` + (d.opcao === 'clinica' && incluirDatasClinica ? ` (a ficha mostra ${fmtDia(it.clinica)})` : ''));
+        } else if (it.tipo === 'av_paciente') {
+          if (it.lado === 'fisio' || incluirDatasClinica) linhas.push(`Avaliação${it.data ? ' de ' + fmtDia(it.data) : ''}: ${sim ? 'confirmada pela ficha' : 'não encontrada na ficha'}`);
+        } else if (it.tipo === 'av_data' && it.fisio) {
+          linhas.push(`Avaliação de ${fmtDia(it.fisio)}: ${d.opcao === 'fisio' ? 'confirmada pela ficha' : 'não encontrada na ficha'}` + (d.opcao === 'clinica' && incluirDatasClinica && it.clinica ? ` (a ficha mostra ${fmtDia(it.clinica)})` : ''));
+        }
+      }
+      if (linhas.length) saida[`${p.tipo}|${p.mesRef}|${norm(pac.nome)}`] = linhas;
+    }
+    return saida;
+  }
+
+  const api = {
+    resultadoDaFicha, OP, itensDoPaciente, paraResolver, andamento, textoDaDecisao, decidida, ajustesPropostos, planejar, prever, gerarPlanilha, conferirResultado,
+    nomeDaConferida, formulaQtd, formulaTotal, formulaRepasse,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Correcao = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1767,7 +2614,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
    XLSX (SheetJS) e ExcelJS, todos embutidos na página. Nenhuma conexão de rede. */
 (function () {
   'use strict';
-  const M = window.Motor, C = window.Cofre, R = window.Registro;
+  const M = window.Motor, C = window.Cofre, R = window.Registro, K = window.Correcao;
   const INATIVIDADE_MS = 10 * 60 * 1000;
   const ACEITOS = '.xlsx,.xls,.xlsm,.ods';
 
@@ -2158,6 +3005,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     try {
       item.plano = M.lerPlanilha(window.XLSX, item.bytes, item.lado, { nomesFisios: nomesParaBlocos() });
     } catch (e) { item.erro = e.message || 'Não consegui ler esta planilha.'; return; }
+    for (const a of item.plano.abas) a.arquivo = item.id;
+    const peloNome = M.ladoPeloNome(item.nome);
+    item.avisoQuadro = peloNome && peloNome !== item.lado
+      ? (item.lado === 'fisio' ? 'O nome deste arquivo diz que ele é a planilha da clínica, mas ele está no quadro 1 (planilhas das fisios). Se estiver no quadro errado, tire o arquivo e coloque no quadro 2.'
+        : 'O nome deste arquivo diz que ele é a planilha de uma fisio, mas ele está no quadro 2 (planilha da clínica). Se estiver no quadro errado, tire o arquivo e coloque no quadro 1.') : null;
     const mesmos = s.envios.filter(x => x.hash === item.hash);
     item.envio = mesmos.filter(x => x.origem === item.lado).sort((a, b) => b.n - a.n)[0] || null;
     const outro = mesmos.find(x => x.origem !== item.lado);
@@ -2299,6 +3151,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     cartao.append(resumoArquivo(item.plano));
     if (item.plano.avisos.length) cartao.append(msg('alerta', h('ul', { class: 'lista-avisos' }, item.plano.avisos.map(a => h('li', {}, a.texto)))));
     if (item.avisoOutroLado) cartao.append(msg('alerta', item.avisoOutroLado));
+    if (item.avisoQuadro) cartao.append(msg('alerta', item.avisoQuadro));
     if (item.lado === 'clinica') cartao.append(blocoSeparacao(item));
     if (item.envio) {
       const e = item.envio;
@@ -2413,7 +3266,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       mesRef: p0.mesRef, unidade: p0.unidade, rotulos: [], semRotulo: 0, modos: [] };
   }
 
-  async function conferirTudo() {
+  // Junta as planilhas e confere cada fisio. planoDaClinica(item) troca a planilha da clínica lida (a correção usa a "como vai ficar").
+  function montarResultados(planoDaClinica) {
     const s = est();
     const avisos = [], semFisio = [];
     // a planilha mais recente de cada fisio
@@ -2424,15 +3278,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (!porFisio[f] || it.envio.n > porFisio[f].envio.n) porFisio[f] = it;
     }
     const planosFisio = Object.fromEntries(Object.entries(porFisio).map(([f, it]) => [f, it.plano]));
-    const partesClinica = {}; // fisio -> [{plano, envio}]
-    const parteDe = (f, plano, envio) => { (partesClinica[f] = partesClinica[f] || []).push({ plano, envio }); };
+    const partesClinica = {}; // fisio -> [{plano, envio, item}]
+    const parteDe = (f, plano, envio, item) => { (partesClinica[f] = partesClinica[f] || []).push({ plano, envio, item }); };
     for (const it of S.arquivos.clinica) if (it.plano && it.envio) {
+      const plano = planoDaClinica ? planoDaClinica(it) : it.plano;
       const sep = it.envio.separacao || { modo: 'uma', fisios: it.envio.fisios };
-      if (sep.modo === 'uma') { parteDe(sep.fisios[0], it.plano, it.envio); continue; }
+      if (sep.modo === 'uma') { parteDe(sep.fisios[0], plano, it.envio, it); continue; }
       const r = sep.modo === 'sem_indicacao'
-        ? M.separarSemIndicacao(it.plano, planosFisio, s.fisios)
-        : M.separarPorRotulo(it.plano, { mapa: sep.mapa || {}, atribuicoes: sep.atribuicoes || {} });
-      for (const [f, plano] of Object.entries(r.porFisio)) if (plano.abas.length) parteDe(f, plano, it.envio);
+        ? M.separarSemIndicacao(plano, planosFisio, s.fisios)
+        : M.separarPorRotulo(plano, { mapa: sep.mapa || {}, atribuicoes: sep.atribuicoes || {} });
+      for (const [f, pl] of Object.entries(r.porFisio)) if (pl.abas.length) parteDe(f, pl, it.envio, it);
       r.avisos.forEach(a => avisos.push(a.texto));
       semFisio.push(...r.semFisio.map(x => ({ ...x, arquivo: it.nome })));
     }
@@ -2442,9 +3297,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (!partes) { avisos.push(`Não há atendimentos de ${f} na planilha da clínica. Confira a separação no quadro 2.`); continue; }
       const res = M.conferir(it.plano, juntarPlanos(partes.map(p => p.plano)), { nomeFisio: f, fisios: s.fisios, apelidos: s.apelidos });
       const envios = [it.envio, ...partes.map(p => p.envio)].filter((e, i, a) => a.findIndex(x => x.n === e.n) === i);
-      resultados.push({ fisio: f, res, envios, quando: new Date() });
+      resultados.push({ fisio: f, res, envios, itemFisio: it, itensClinica: [...new Set(partes.map(p => p.item))], quando: new Date() });
     }
     for (const f of Object.keys(partesClinica)) if (!porFisio[f]) avisos.push(`A planilha da clínica tem atendimentos de ${f}, mas a planilha de ${f} não foi colocada no quadro 1.`);
+    return { resultados, avisos, semFisio };
+  }
+
+  async function conferirTudo() {
+    const { resultados, avisos, semFisio } = montarResultados();
+    for (const r of resultados) {
+      r.hashFisio = r.itemFisio.hash;
+      r.hashClinica = R.juntarImpressoes(r.itensClinica.map(i => i.hash));
+      r.correcao = { decisoes: {}, ajustes: {}, outraVersao: false, outro: {} };
+      recarregarDecisoes(r, true);
+    }
     try {
       for (const r of resultados) {
         const x = r.res.resumo;
@@ -2452,9 +3318,251 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           resumo: { pacientes: x.pacientes, bate: x.bate, divergentes: x.divergentes, datasParaFicha: x.datasParaFicha, pelaFisio: x.pelaFisio, pelaClinica: x.pelaClinica, confirmado: x.confirmado, emDisputa: x.emDisputa } });
       }
     } catch (e) { avisar('erro', e.message); return; }
-    S.resultado = { resultados, avisos, semFisio, quando: new Date() };
+    S.resultado = { resultados, avisos, semFisio, quando: new Date(), versao: 0, geradas: {} };
     render();
     const alvo = $('#resultado'); if (alvo) alvo.scrollIntoView({ block: 'start' });
+  }
+
+  // ------------------------------------------------------------------ correção assistida
+  function recarregarDecisoes(x, inicio) {
+    const d = R.decisoesDe(est(), { fisio: x.fisio, mesRef: x.res.resumo.mesRef, hashFisio: x.hashFisio, hashClinica: x.hashClinica });
+    x.correcao.decisoes = d.decisoes; x.correcao.ajustes = d.ajustes;
+    if (inicio) x.correcao.outraVersao = d.outraVersao;
+  }
+  const trabalhoDe = x => ({ fisio: x.fisio, res: x.res, decisoes: x.correcao.decisoes, ajustes: x.correcao.ajustes });
+  const quemSou = () => { const s = est(); return R.nomeDaPessoa(s, S.pessoa) || s.conferidora || ''; };
+
+  // A planilha da clínica "como vai ficar", relida pelo motor; o repasse conferido sai daqui. Refeita a cada decisão.
+  function previsao(r) {
+    if (r.prev && r.prev.versao === r.versao) return r.prev;
+    const planos = {}, porArquivo = {};
+    const itens = [...new Set(r.resultados.flatMap(x => x.itensClinica))];
+    for (const item of itens) {
+      const trabalhos = r.resultados.filter(x => x.itensClinica.includes(item)).map(trabalhoDe);
+      try {
+        const plano = K.planejar(window.XLSX, item.bytes, item.plano, trabalhos, { lado: 'clinica', quando: fmtDataHora });
+        const lido = K.prever(window.XLSX, item.bytes, 'clinica', plano, { nomesFisios: nomesParaBlocos() });
+        for (const a of lido.abas) a.arquivo = item.id;
+        planos[item.id] = lido;
+        porArquivo[item.id] = { item, plano, trabalhos };
+      } catch (e) { porArquivo[item.id] = { item, trabalhos, erro: e.message || String(e) }; }
+    }
+    let porFisio = {};
+    try { porFisio = Object.fromEntries(montarResultados(it => planos[it.id] || it.plano).resultados.map(z => [z.fisio, z.res])); } catch (e) { /* fica sem previsão */ }
+    r.prev = { versao: r.versao, planos, porArquivo, porFisio };
+    return r.prev;
+  }
+  const travada = (x, r) => x.itensClinica.some(it => r.geradas[it.id] && r.geradas[it.id].bytes);
+
+  function renderFoco(...chaves) {
+    render();
+    for (const k of chaves) { const el = k && document.querySelector(`[data-foco="${CSS.escape(k)}"]`); if (el) { el.focus({ preventScroll: true }); return; } }
+  }
+  async function decidir(x, it, opcao, valor) {
+    const r = S.resultado;
+    try {
+      const antes = x.correcao.decisoes[it.id];
+      const texto = (opcao === 'desfeita' ? K.textoDaDecisao(it, antes) : K.textoDaDecisao(it, { opcao, valor })).replace(/^✓ /, '');
+      await registrar('decisao', { fisio: x.fisio, mesRef: x.res.resumo.mesRef, paciente: it.paciente, item: it.id, tipo: it.tipo, opcao, valor: valor == null ? undefined : valor,
+        hashFisio: x.hashFisio, hashClinica: x.hashClinica, texto });
+      recarregarDecisoes(x); delete x.correcao.outro[it.id]; r.versao++;
+    } catch (e) { avisar('erro', e.message); return; }
+    renderFoco(opcao === 'desfeita' ? `${it.id}|${it.opcoes[0].id}` : `${it.id}|desfazer`);
+  }
+  async function decidirVarios(x, itens, opcao) {
+    try {
+      for (const it of itens) {
+        if (K.decidida(x.correcao.decisoes[it.id]) && x.correcao.decisoes[it.id].opcao === opcao) continue;
+        await registrar('decisao', { fisio: x.fisio, mesRef: x.res.resumo.mesRef, paciente: it.paciente, item: it.id, tipo: it.tipo, opcao,
+          hashFisio: x.hashFisio, hashClinica: x.hashClinica, texto: K.textoDaDecisao(it, { opcao }).replace(/^✓ /, '') });
+      }
+      recarregarDecisoes(x); S.resultado.versao++;
+    } catch (e) { avisar('erro', e.message); return; }
+    render();
+  }
+  async function aprovarAjustes(x, lista, opcao) {
+    try {
+      for (const a of lista) await registrar('decisao', { fisio: x.fisio, mesRef: x.res.resumo.mesRef, paciente: a.paciente, item: a.id, tipo: 'ajuste', opcao: opcao || 'aplicar',
+        hashFisio: x.hashFisio, hashClinica: x.hashClinica, texto: a.texto });
+      recarregarDecisoes(x); S.resultado.versao++;
+    } catch (e) { avisar('erro', e.message); return; }
+    renderFoco(lista.length === 1 ? `${lista[0].id}|${opcao === 'desfeita' ? 'aplicar' : 'desfazer'}` : null);
+  }
+
+  const barraDeAndamento = a => h('div', { class: 'andamento' },
+    h('div', { class: 'andamento-trilho', role: 'progressbar', 'aria-label': 'Divergências resolvidas', 'aria-valuemin': '0', 'aria-valuemax': String(a.total), 'aria-valuenow': String(a.resolvidas) },
+      h('div', { class: 'andamento-barra', style: `width: ${a.total ? Math.round(100 * a.resolvidas / a.total) : 100}%` })),
+    h('p', { class: 'andamento-texto' }, `${a.resolvidas} de ${a.total} ${a.total === 1 ? 'divergência resolvida' : 'divergências resolvidas'}`));
+
+  function linhaDecisao(x, it, travado) {
+    const d = x.correcao.decisoes[it.id];
+    const feita = !!d && d.opcao !== 'desfeita';
+    const bloco = [h('p', { class: 'decisao-pergunta' }, it.pergunta)];
+    if (feita) {
+      bloco.push(h('p', { class: 'decisao-feita' + (d.opcao === 'depois' ? ' decisao-depois' : '') }, K.textoDaDecisao(it, d),
+        d.quem || d.em ? h('small', {}, ` · ${[d.quem, fmtDataHora(d.em)].filter(Boolean).join(', ')}`) : null));
+      if (!travado) bloco.push(h('div', { class: 'botoes botoes-decisao' }, h('button', { type: 'button', class: 'botao-link', 'data-foco': `${it.id}|desfazer`, onclick: () => decidir(x, it, 'desfeita') }, 'Desfazer')));
+      return h('div', { class: 'decisao decisao-ok', 'data-item': it.id }, bloco);
+    }
+    if (it.tipo === 'nome') bloco.push(h('p', { class: 'dica' }, 'Enquanto você não escolher, fica o nome da clínica.'));
+    const outro = x.correcao.outro[it.id];
+    bloco.push(h('div', { class: 'botoes botoes-decisao' }, it.opcoes.map(o => h('button', {
+      type: 'button', class: 'botao botao-secundario' + (o.leve ? ' botao-leve' : ''), disabled: travado || registroBloqueado(), 'data-foco': `${it.id}|${o.id}`,
+      onclick: () => { if (o.id === 'outro') { x.correcao.outro[it.id] = { valor: '' }; renderFoco(`${it.id}|outro-valor`); } else decidir(x, it, o.id); },
+    }, o.texto, o.dica ? h('small', {}, o.dica) : null))));
+    if (outro) {
+      const ehPct = it.tipo === 'pct';
+      const caixa = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', value: outro.valor, 'data-foco': `${it.id}|outro-valor`, oninput: e => { outro.valor = e.target.value; } });
+      bloco.push(h('div', { class: 'outro-valor' }, campo(ehPct ? 'Outro % de repasse (ex.: 42)' : 'Outro valor, em reais (ex.: 92,50)', caixa),
+        outro.erro ? msg('erro', outro.erro) : null,
+        h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao', onclick: () => {
+          const v = ehPct ? M.percentual(outro.valor) : M.numero(String(outro.valor).replace(/^\s*R\$\s*/i, ''));
+          if (v == null || v < 0) { outro.erro = 'Digite um número.'; renderFoco(`${it.id}|outro-valor`); return; }
+          decidir(x, it, 'outro', v);
+        } }, 'Usar este valor'), h('button', { type: 'button', class: 'botao-link', onclick: () => { delete x.correcao.outro[it.id]; render(); } }, 'Cancelar'))));
+    }
+    return h('div', { class: 'decisao', 'data-item': it.id }, bloco);
+  }
+
+  function cartaoResolver(x, z, travado) {
+    const { pac, itens, par } = z, c = x.correcao;
+    const dosAjustes = z.soAjustes ? K.ajustesPropostos(x.res).filter(a => normal(a.paciente) === normal(pac.nomeClinica || pac.nome)) : [];
+    const resolvido = z.soAjustes ? dosAjustes.length > 0 && dosAjustes.every(a => c.ajustes[a.id]) : itens.filter(i => i.conta).every(i => K.decidida(c.decisoes[i.id]));
+    const corpo = [h('div', { class: 'resolver-topo' }, h('span', { class: 'rotulo-pequeno' }, 'Resolver'), h('b', {}, pac.nome), pilulaSituacao(pac.status),
+      h('span', { class: 'dica' }, `${par.tipoNome}, ${M.nomeMes(par.mesRef)}`))];
+    if (z.soAjustes) {
+      const daClinica = x.res.alertasClinica.some(a => normal(a.paciente) === normal(pac.nomeClinica || pac.nome));
+      corpo.push(h('p', { class: 'dica' }, daClinica ? 'As datas e os valores batem. A diferença vem de erros dentro da planilha da clínica: veja os ajustes automáticos abaixo.'
+        : 'As datas e os valores batem. A diferença vem de erros dentro da planilha da fisio: a planilha da clínica não muda.'));
+    }
+    for (const it of itens) corpo.push(linhaDecisao(x, it, travado));
+    const deDatas = itens.filter(i => i.tipo === 'data' || i.tipo === 'av_paciente');
+    if ((pac.status === 'so_fisio' || pac.status === 'so_clinica') && deDatas.length > 1 && !travado && !registroBloqueado())
+      corpo.push(h('div', { class: 'botoes atalhos' }, h('span', { class: 'dica' }, 'Para todas as datas deste paciente:'),
+        h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => decidirVarios(x, deDatas, 'aconteceu') }, 'Todas aconteceram'),
+        h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => decidirVarios(x, deDatas, 'nao') }, 'Nenhuma aconteceu')));
+    return h('article', { class: 'resolver' + (resolvido ? ' resolvido' : ''), 'data-paciente': pac.nome }, corpo);
+  }
+
+  function blocoAjustes(x, ajustes, travado) {
+    const c = x.correcao, faltam = ajustes.filter(a => !c.ajustes[a.id]);
+    return h('div', { class: 'ajustes' }, h('h4', {}, `Ajustes automáticos na planilha da clínica (${ajustes.length})`),
+      h('p', { class: 'dica' }, 'Estes erros estão dentro da planilha da clínica e não precisam da ficha. Confira cada um e aprove, um por um ou todos de uma vez.'),
+      h('ul', { class: 'lista-ajustes' }, ajustes.map(a => {
+        const ok = c.ajustes[a.id];
+        return h('li', { class: 'ajuste' + (ok ? ' ajuste-ok' : ''), 'data-ajuste': a.id },
+          h('div', { class: 'ajuste-texto' }, h('b', {}, a.paciente || `Linha ${a.linha}`), h('span', { class: 'dica' }, ` ${a.aba}, linha ${a.linha}`), h('br'), a.texto,
+            ok ? h('span', { class: 'decisao-feita' }, `✓ Aprovado`, h('small', {}, ` · ${[ok.quem, fmtDataHora(ok.em)].filter(Boolean).join(', ')}`)) : null),
+          travado ? null : ok
+            ? h('button', { type: 'button', class: 'botao-link', 'data-foco': `${a.id}|desfazer`, onclick: () => aprovarAjustes(x, [a], 'desfeita') }, 'Desfazer')
+            : h('button', { type: 'button', class: 'botao botao-secundario', disabled: registroBloqueado(), 'data-foco': `${a.id}|aplicar`, onclick: () => aprovarAjustes(x, [a]) }, 'Aplicar'));
+      })),
+      faltam.length > 1 && !travado ? h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao botao-acao', disabled: registroBloqueado(), onclick: () => aprovarAjustes(x, faltam) }, 'Aplicar todos os ajustes automáticos')) : null);
+  }
+
+  function blocoResolver(x, r) {
+    const c = x.correcao, travado = travada(x, r);
+    const lista = K.paraResolver(x.res), and = K.andamento(lista, c.decisoes), ajustes = K.ajustesPropostos(x.res);
+    const prev = previsao(r), res2 = prev.porFisio[x.fisio];
+    const partes = [h('h3', {}, 'Resolver com a ficha'),
+      h('p', { class: 'dica' }, 'Olhe a ficha de papel nas datas apontadas e marque o que vale. A decisão é sempre sua: o sistema só leva para a planilha da clínica o que você marcar.')];
+    if (c.outraVersao) partes.push(msg('alerta', 'Há decisões guardadas de outra versão destas planilhas. Como um dos arquivos mudou, elas não foram aplicadas. Decida de novo.'));
+    if (travado) partes.push(msg('info', 'A planilha conferida já foi gerada com estas decisões. Para mudar alguma, clique em "Mudar as decisões", mais abaixo.'));
+    if (and.total) partes.push(barraDeAndamento(and));
+    else if (!ajustes.length && !lista.length) partes.push(msg('ok', '✓ Nada para resolver: as planilhas batem.'));
+    for (const z of lista) partes.push(cartaoResolver(x, z, travado));
+    if (ajustes.length) partes.push(blocoAjustes(x, ajustes, travado));
+    if (res2) {
+      const pend = and.total - and.resolvidas;
+      partes.push(h('h4', {}, 'Repasse conferido'),
+        h('div', { class: 'numeros numeros-valores repasse-conferido', 'aria-label': 'Repasse conferido' },
+          numero('bate', 'Repasse conferido', brl(res2.resumo.pelaClinica), 'com as decisões e os ajustes'),
+          numero('marca', 'Antes, pela planilha da clínica', brl(x.res.resumo.pelaClinica)),
+          numero(pend ? 'alerta' : 'bate', 'Pendências', String(pend), pend ? 'ainda sem decisão' : 'nenhuma')),
+        pend ? msg('alerta', `${M.plural(pend, 'divergência ficou pendente', 'divergências ficaram pendentes')}. O que está pendente fica como está na planilha da clínica: o que só a fisio lançou não entra no repasse.`) : null);
+    }
+    return h('div', { class: 'correcao', 'data-fisio': x.fisio }, partes);
+  }
+
+  function blocoGerar(r) {
+    const prev = previsao(r);
+    const infos = Object.values(prev.porArquivo);
+    if (!infos.length) return null;
+    return h('section', { class: 'gerar', 'aria-label': 'Planilha conferida' }, h('h3', {}, 'Planilha conferida'),
+      h('p', { class: 'dica' }, 'É a planilha da clínica com as suas decisões e os ajustes aprovados, no mesmo modelo. Cada célula corrigida sai em amarelo, com um comentário, e a aba "Correções" explica tudo.'),
+      infos.map(info => cartaoGerar(r, info)));
+  }
+  function cartaoGerar(r, info) {
+    const item = info.item, xs = r.resultados.filter(x => x.itensClinica.includes(item)), g = r.geradas[item.id];
+    const partes = [h('p', {}, h('b', {}, item.nome), ` · ${xs.map(x => x.fisio).join(', ')}`)];
+    if (info.erro) { partes.push(msg('erro', 'Não consegui preparar as correções deste arquivo: ' + info.erro)); return h('article', { class: 'cartao-gerar' }, partes); }
+    if (g && g.erro) partes.push(msg('erro', h('p', {}, h('b', {}, 'Não consegui gerar a planilha conferida com segurança.'), ' O arquivo não foi entregue. Motivo:'), h('ul', { class: 'lista-avisos' }, g.motivos.map(m => h('li', {}, m)))));
+    if (g && g.bytes) {
+      partes.push(msg('ok', `✓ Planilha conferida pronta: ${M.plural(g.correcoes, 'correção', 'correções')}, ${M.plural(g.pendencias, 'pendência', 'pendências')}. O sistema conferiu o arquivo de novo antes de entregar.`));
+      if (g.convertido) partes.push(msg('info', 'A planilha conferida foi salva em .xlsx (o arquivo original não era .xlsx).'));
+      partes.push(h('div', { class: 'numeros numeros-valores' }, g.repasses.map(x => numero('bate', `Repasse conferido · ${x.fisio}`, brl(x.depois), `antes ${brl(x.antes)}`))));
+      partes.push(h('div', { class: 'botoes' },
+        h('button', { type: 'button', class: 'botao', onclick: () => baixar(g.nome, g.bytes, XLSX_MIME) }, 'Baixar planilha conferida'),
+        g.daFisio.map(f => h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => baixar(f.nome, f.bytes, XLSX_MIME) }, `Baixar planilha da fisio corrigida (${f.fisio})`)),
+        h('button', { type: 'button', class: 'botao-link', onclick: () => { delete r.geradas[item.id]; render(); } }, 'Mudar as decisões')));
+      return h('article', { class: 'cartao-gerar', 'data-arquivo-clinica': item.nome }, partes);
+    }
+    const pend = info.plano.pendencias.length;
+    for (const x of xs) {
+      const op = x.opcoes || (x.opcoes = { datasClinica: false });
+      partes.push(h('label', { class: 'opcao' }, h('input', { type: 'checkbox', checked: !!op.fisioCorrigida, onchange: e => { op.fisioCorrigida = e.target.checked; } }),
+        h('span', {}, `Gerar também a planilha da fisio corrigida (${x.fisio})`, h('small', { class: 'dica' }, 'Deixe desmarcado até a clínica confirmar que ela pode ser enviada para a fisio.'))));
+    }
+    if (pend) partes.push(msg('alerta', `Ainda há ${M.plural(pend, 'pendência', 'pendências')}. Elas saem em vermelho na aba "Correções", sem correção.`));
+    partes.push(h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao botao-grande', disabled: registroBloqueado(), onclick: e => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = 'Gerando e conferindo…'; gerarConferida(r, info); } }, 'Gerar planilha conferida')));
+    return h('article', { class: 'cartao-gerar', 'data-arquivo-clinica': item.nome }, partes);
+  }
+
+  async function gerarConferida(r, info) {
+    const item = info.item;
+    const xs = r.resultados.filter(x => x.itensClinica.includes(item));
+    try {
+      const prev = previsao(r);
+      const quem = quemSou(), agora = fmtDataHora(new Date());
+      const mesRef = xs[0].res.resumo.mesRef;
+      const repasses = xs.map(x => ({ fisio: x.fisio, antes: x.res.resumo.pelaClinica, depois: prev.porFisio[x.fisio].resumo.pelaClinica }));
+      const out = await K.gerarPlanilha(window.ExcelJS, window.XLSX, item.bytes, info.plano, { fisios: xs.map(x => x.fisio), mesRef, hashOriginal: item.hash, repasses, conferidoPor: quem, conferidoEm: agora });
+      // conferência do próprio resultado: relê o arquivo gerado com o motor
+      const lido = M.lerPlanilha(window.XLSX, out.bytes, 'clinica', { nomesFisios: nomesParaBlocos() });
+      for (const a of lido.abas) a.arquivo = item.id;
+      const deNovo = pl => Object.fromEntries(montarResultados(it => it === item ? pl : (prev.planos[it.id] || it.plano)).resultados.map(z => [z.fisio, z.res]));
+      const chk = K.conferirResultado(lido, { trabalhos: info.trabalhos, plano: info.plano, conferirDeNovo: deNovo, previsto: Object.fromEntries(repasses.map(x => [x.fisio, x.depois])) });
+      if (!chk.ok) { r.geradas[item.id] = { erro: true, motivos: chk.motivos }; render(); return; }
+      const daFisio = [];
+      for (const x of xs) if (x.opcoes && x.opcoes.fisioCorrigida) {
+        const f = await gerarDaFisio(x, prev, quem, agora);
+        if (f.erro) { r.geradas[item.id] = { erro: true, motivos: f.motivos.map(m => `Planilha da fisio ${x.fisio}: ${m}`) }; render(); return; }
+        daFisio.push(f);
+      }
+      const nome = K.nomeDaConferida(xs.map(x => x.fisio), mesRef, 'clinica');
+      await registrar('planilha_conferida', { lado: 'clinica', fisios: xs.map(x => x.fisio), mesRef, arquivo: nome, hashOriginal: item.hash, hashGerado: await C.impressaoDigital(out.bytes),
+        correcoes: info.plano.alteradas.length, pendencias: info.plano.pendencias.length, repasse: repasses });
+      for (const f of daFisio) await registrar('planilha_conferida', { lado: 'fisio', fisios: [f.fisio], mesRef, arquivo: f.nome, hashOriginal: f.hashOriginal, hashGerado: await C.impressaoDigital(f.bytes),
+        correcoes: f.correcoes, pendencias: f.pendencias });
+      r.geradas[item.id] = { bytes: out.bytes, nome, convertido: out.convertido, repasses, correcoes: info.plano.alteradas.length, pendencias: info.plano.pendencias.length, daFisio };
+    } catch (e) { r.geradas[item.id] = { erro: true, motivos: [e.message || String(e)] }; }
+    render();
+    const alvo = document.querySelector(`[data-arquivo-clinica="${CSS.escape(item.nome)}"]`); if (alvo) alvo.scrollIntoView({ block: 'center' });
+  }
+
+  // Planilha da fisio corrigida (opcional): as mesmas decisões levadas para o arquivo dela. Sem ajustes automáticos.
+  async function gerarDaFisio(x, prev, quem, agora) {
+    const it = x.itemFisio, trab = trabalhoDe(x);
+    const plano = K.planejar(window.XLSX, it.bytes, it.plano, [trab], { lado: 'fisio', quando: fmtDataHora });
+    const clin = prev.porFisio[x.fisio];
+    const clinPrevista = { lado: 'clinica', abas: clin.pares.map(p => p.objAbaClinica), alertas: clin.alertasClinica, avisos: [], mesRef: clin.resumo.mesRef, unidade: clin.resumo.unidade };
+    const previstaFisio = M.conferir(K.prever(window.XLSX, it.bytes, 'fisio', plano, { nomesFisios: nomesParaBlocos() }), clinPrevista, {});
+    const out = await K.gerarPlanilha(window.ExcelJS, window.XLSX, it.bytes, plano, { fisios: [x.fisio], mesRef: x.res.resumo.mesRef, hashOriginal: it.hash,
+      repasses: [{ fisio: x.fisio, antes: x.res.resumo.pelaFisio, depois: previstaFisio.resumo.pelaFisio }], conferidoPor: quem, conferidoEm: agora });
+    const lido = M.lerPlanilha(window.XLSX, out.bytes, 'fisio', { nomesFisios: nomesParaBlocos() });
+    const chk = K.conferirResultado(lido, { lado: 'fisio', trabalhos: [trab], plano, conferirDeNovo: pl => ({ [x.fisio]: M.conferir(pl, clinPrevista, {}) }), previsto: { [x.fisio]: previstaFisio.resumo.pelaFisio } });
+    if (!chk.ok) return { erro: true, motivos: chk.motivos };
+    return { fisio: x.fisio, bytes: out.bytes, nome: K.nomeDaConferida([x.fisio], x.res.resumo.mesRef, 'fisio'), hashOriginal: it.hash, correcoes: plano.alteradas.length, pendencias: plano.pendencias.length };
   }
 
   // ------------------------------------------------------------------ resultado
@@ -2483,6 +3591,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           h('div', { class: 'dentro' }, resultadoFisio(x, r))));
     } else if (r.resultados.length) partes.push(resultadoFisio(r.resultados[0], r));
     if (r.semFisio.length) partes.push(secaoSemFisio(r.semFisio));
+    if (r.resultados.length) partes.push(blocoGerar(r));
     return h('section', { class: 'cartao resultado', 'aria-label': 'Resultado da conferência', style: 'margin-top: 24px' }, partes);
   }
 
@@ -2521,6 +3630,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       erros.map(a => h('tr', { class: 'linha-alerta' }, h('td', {}, a.lado === 'fisio' ? 'Fisio' : 'Clínica'), h('td', {}, a.aba), h('td', { class: 'num' }, a.linha || '—'),
         h('td', {}, a.paciente || '—'), h('td', {}, h('span', { 'aria-hidden': 'true' }, '! '), a.texto), h('td', { class: 'num' }, a.impacto == null ? '—' : (a.impacto > 0 ? '+' : '') + brl(a.impacto)))),
       { class: 'tabela-erros', 'aria-label': 'Erros dentro das planilhas' }));
+    if (x.correcao) partes.push(blocoResolver(x, r));
     // downloads
     const opcoes = x.opcoes || (x.opcoes = { datasClinica: false });
     partes.push(h('h4', {}, 'Baixar'),
@@ -2529,7 +3639,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => baixarSaida(x, r, 'para_fisio') }, 'Baixar arquivo para a fisio')),
       h('label', { class: 'opcao' }, h('input', { type: 'checkbox', checked: opcoes.datasClinica, onchange: e => { opcoes.datasClinica = e.target.checked; } }),
         h('span', {}, 'Incluir no arquivo da fisio as datas que só a clínica lançou')),
-      h('p', { class: 'dica' }, 'A conferência completa fica só com você. O arquivo para a fisio tem só os pacientes dela e as datas a confirmar, sem valores.'));
+      h('p', { class: 'dica' }, 'A conferência completa fica só com você. O arquivo para a fisio tem só os pacientes dela e as datas a confirmar, sem valores. Depois das suas decisões, ele mostra também o resultado da ficha.'));
     return h('div', { class: 'resultado-fisio', 'data-fisio': x.fisio }, partes);
   }
 
@@ -2547,7 +3657,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const s = est();
       const nomes = M.nomesDosArquivos(x.fisio, x.res.resumo.mesRef);
       const envios = x.envios.map(e => ({ ...e, emailEmTexto: fmtDataHora(e.emailEm), registradoEmTexto: fmtDataHora(e.registradoEm) }));
-      const info = { fisio: x.fisio, conferidoEm: fmtDataHora(x.quando), conferidora: s.conferidora, envios, semFisio: r.semFisio };
+      const info = { fisio: x.fisio, conferidoEm: fmtDataHora(x.quando), conferidora: s.conferidora, envios, semFisio: r.semFisio,
+        ficha: x.correcao ? K.resultadoDaFicha(x.res, x.correcao.decisoes, !!(x.opcoes && x.opcoes.datasClinica)) : null };
       const bytes = tipo === 'completa' ? await M.gerarCompleta(window.ExcelJS, x.res, info) : await M.gerarParaFisio(window.ExcelJS, x.res, info, !!(x.opcoes && x.opcoes.datasClinica));
       const nome = tipo === 'completa' ? nomes.completa : nomes.paraFisio;
       if (!registroBloqueado()) await registrar('saida', { fisio: x.fisio, mesRef: x.res.resumo.mesRef, tipo, arquivo: nome, datasClinica: tipo === 'para_fisio' ? !!(x.opcoes && x.opcoes.datasClinica) : undefined });
@@ -2592,6 +3703,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       case 'pessoa': return d.autorizadaPor ? `${d.nome} passou a ter acesso, com PIN próprio. Autorizada por ${R.nomeDaPessoa(s, d.autorizadaPor)}.` : `${d.nome} criou o primeiro PIN deste aparelho.`;
       case 'pessoa_removida': return `${d.nome} não tem mais acesso neste aparelho.`;
       case 'responsavel': return `${d.nome} é responsável: pode tirar acessos e escolher a outra responsável.`;
+      case 'decisao': {
+        const qual = d.tipo === 'ajuste' ? 'Ajuste automático' : 'Decisão';
+        return d.opcao === 'desfeita' ? `${qual} desfeito${d.tipo === 'ajuste' ? '' : 'a'} (${d.fisio}, ${M.nomeMes(d.mesRef)}): ${d.paciente ? d.paciente + ' — ' : ''}${d.texto || ''}.`
+          : `${qual}${d.tipo === 'ajuste' ? ' aprovado' : ''} (${d.fisio}, ${M.nomeMes(d.mesRef)}): ${d.paciente ? d.paciente + ' — ' : ''}${d.texto || ''}${/[.)]$/.test(d.texto || '') ? '' : '.'}`;
+      }
+      case 'planilha_conferida': return `${d.lado === 'fisio' ? 'Planilha da fisio corrigida' : 'Planilha conferida'} gerada (${(d.fisios || []).join(', ')}, ${M.nomeMes(d.mesRef)}): ${d.arquivo}. ${M.plural(d.correcoes, 'correção', 'correções')}, ${M.plural(d.pendencias, 'pendência', 'pendências')}.`
+        + (d.repasse || []).map(r => ` Repasse de ${r.fisio}: antes ${brl(r.antes)}, depois ${brl(r.depois)}.`).join('');
       default: return e.tipo;
     }
   }
