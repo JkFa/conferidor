@@ -264,10 +264,57 @@ details > .dentro { padding: 16px; }
 }
 
 /* ---------------------------------------------------------------- impressão do código de recuperação */
+/* calendário do paciente */
+.so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ver-calendario { margin-top: 8px; font-weight: 400; color: var(--texto); }
+.ver-calendario > summary { cursor: pointer; color: var(--marca-acao); font-weight: 700; width: max-content; }
+.calendario { margin-top: 8px; }
+.cal-grade { border-collapse: separate; border-spacing: 3px; width: auto; min-width: 0; }
+.cal-grade th { background: none; color: var(--texto-suave); font-size: .8rem; font-weight: 700; padding: 2px; text-align: center; text-transform: none; letter-spacing: 0; }
+.cal-grade td { width: 46px; height: 42px; padding: 3px; vertical-align: top; text-align: left; border: 1px solid var(--borda); border-radius: 6px; position: relative; }
+.cal-grade td.cal-dia { background: var(--superficie); }
+.cal-grade td.cal-vazio { border: none; background: none; }
+.cal-num { display: block; font-weight: 800; font-size: .9rem; line-height: 1.1; }
+.cal-quem { display: block; font-size: .66rem; font-weight: 700; line-height: 1.1; }
+.cal-ambas { background: var(--bate-fundo) !important; border-color: var(--bate-borda) !important; color: #08553d; }
+.cal-fisio { background: var(--alerta-fundo) !important; border-color: var(--alerta-borda) !important; color: var(--alerta); }
+.cal-clinica { background: #e7f0fa !important; border-color: #9dbfe3 !important; color: #1c4f80; }
+td.cal-folga { box-shadow: inset 0 -4px 0 #8a8f8c; }
+td.cal-folga .cal-num { text-decoration: underline; }
+.cal-legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0; padding: 0; font-size: .85rem; color: var(--texto-suave); }
+.cal-legenda li { display: flex; align-items: center; gap: 6px; }
+.cal-amostra { display: inline-block; width: 16px; height: 14px; border-radius: 3px; border: 1px solid var(--borda); background: var(--superficie); }
+.cal-amostra.cal-folga { box-shadow: inset 0 -4px 0 #8a8f8c; }
+.cal-fora { margin-top: 4px; }
+
+/* resposta padrão da clínica */
+.padrao { margin: 12px 0; padding: 12px 14px; border: 1px dashed var(--borda-forte); border-radius: var(--raio-botao); background: var(--superficie-2); }
+.padrao-aberto { border-style: solid; border-color: var(--marca-secundaria); }
+.padrao h4 { margin: 0 0 6px; }
+.lista-padrao { margin: 8px 0; padding-left: 1.2em; max-height: 340px; overflow: auto; }
+.lista-padrao li + li { margin-top: 4px; }
+.padrao-resposta { font-weight: 800; color: var(--marca-acao); }
+
+/* fechamento do mês */
+.fechamento { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--borda); }
+.fechamento-titulo { margin: 0 0 4px; }
+tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--superficie-2); }
+.assinaturas { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: 28px; }
+.assinaturas p { margin: 0; }
+.impressao-marca { font-size: .85rem; color: #444; margin: 0 0 4px; }
+
 @media print {
   body > *:not(#impressao-codigo) { display: none !important; }
   #impressao-codigo { display: block !important; padding: 40px; color: #000; font-family: var(--fonte); }
   #impressao-codigo .codigo-recuperacao { border-color: #000; color: #000; }
+  #impressao-codigo .impressao-fechamento { font-size: 11pt; }
+  #impressao-codigo table { border-collapse: collapse; width: 100%; }
+  #impressao-codigo th, #impressao-codigo td { border: 1px solid #999; padding: 4px 6px; color: #000; background: none !important; text-align: left; }
+  #impressao-codigo th { white-space: normal; font-size: 8.5pt; letter-spacing: 0; color: #000; }
+  #impressao-codigo .num { text-align: right; }
+  #impressao-codigo .tabela-rolagem { overflow: visible; }
+  #impressao-codigo .msg { border: 1px solid #999; padding: 6px 8px; }
+  #impressao-codigo .dica { color: #333; }
 }
 
 /* tela Criar o PIN: orientação para quem já tem PIN em outro navegador */
@@ -327,7 +374,7 @@ details > .dentro { padding: 16px; }
     <img class="trava-logo" src="data:image/png;base64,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" alt="Funcional — Fisioterapia, Osteopatia e Pilates" width="198" height="78">
     <p class="trava-app">Conferidor de Atendimentos</p>
     <div id="trava-cartao" class="cartao trava-cartao"></div>
-    <p class="trava-rodape">Funciona só neste aparelho. Nenhuma planilha sai daqui.<br><span class="versao" data-versao>versão f7a03a · 30/11/2026</span></p>
+    <p class="trava-rodape">Funciona só neste aparelho. Nenhuma planilha sai daqui.<br><span class="versao" data-versao>versão a8e648 · 30/11/2026</span></p>
   </div>
 </section>
 
@@ -352,7 +399,7 @@ details > .dentro { padding: 16px; }
   </nav>
   <div id="avisos-fixos" class="miolo avisos-fixos"></div>
   <main id="tela" class="miolo" tabindex="-1"></main>
-  <footer class="rodape miolo">Funcional — Fisioterapia, Osteopatia e Pilates · Conferidor de Atendimentos · funciona sem internet, só neste aparelho. · <span class="versao" data-versao>versão f7a03a · 30/11/2026</span></footer>
+  <footer class="rodape miolo">Funcional — Fisioterapia, Osteopatia e Pilates · Conferidor de Atendimentos · funciona sem internet, só neste aparelho. · <span class="versao" data-versao>versão a8e648 · 30/11/2026</span></footer>
 </div>
 
 <div id="impressao-codigo" class="so-impressao" aria-hidden="true"></div>
@@ -916,6 +963,54 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     if ((m = s.match(/^(\d{1,2})$/)) && +m[1] >= 1 && +m[1] <= 31) return { dia: +m[1], forma: 'dia' };
     return { invalido: true };
+  }
+
+  // ---------------------------------------------------------------- domingos e feriados
+  // Feriados nacionais, Sexta-feira Santa e Corpus Christi (feriado em muitas cidades de MG).
+  // Os feriados só da cidade não entram: a lista não foi confirmada com a clínica (docs/DECISOES.md).
+  function pascoa(ano) {
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return Date.UTC(ano, mes - 1, dia) / DIA_MS;
+  }
+  const feriadosCache = {};
+  function feriadosDoAno(ano) {
+    if (feriadosCache[ano]) return feriadosCache[ano];
+    const f = {};
+    const fixo = (m, d, nome) => { f[isoDeYMD(ano, m, d)] = nome; };
+    fixo(1, 1, 'Confraternização Universal'); fixo(4, 21, 'Tiradentes'); fixo(5, 1, 'Dia do Trabalho'); fixo(9, 7, 'Independência do Brasil');
+    fixo(10, 12, 'Nossa Senhora Aparecida'); fixo(11, 2, 'Finados'); fixo(11, 15, 'Proclamação da República'); fixo(12, 25, 'Natal');
+    if (ano >= 2024) fixo(11, 20, 'Dia da Consciência Negra');
+    const p = pascoa(ano);
+    f[isoDeDias(p - 2)] = 'Sexta-feira Santa';
+    f[isoDeDias(p + 60)] = 'Corpus Christi (feriado em muitas cidades)';
+    return (feriadosCache[ano] = f);
+  }
+  const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  const diaDaSemana = iso => new Date(Date.parse(iso)).getUTCDay();
+  // Domingo ou feriado? Devolve o motivo, ou null.
+  function diaSemExpediente(iso) {
+    const feriado = feriadosDoAno(+iso.slice(0, 4))[iso];
+    if (feriado) return `Feriado: ${feriado}`;
+    return diaDaSemana(iso) === 0 ? 'Domingo' : null;
+  }
+
+  // Grade do mês de um paciente: semanas de domingo a sábado, cada dia com quem lançou a data.
+  function calendarioDoPaciente(pac, mesRef) {
+    const daFisio = new Set(pac.fisio ? pac.fisio.datas : []), daClinica = new Set(pac.clinica ? pac.clinica.datas : []);
+    const quem = iso => daFisio.has(iso) && daClinica.has(iso) ? 'ambas' : daFisio.has(iso) ? 'fisio' : daClinica.has(iso) ? 'clinica' : null;
+    const [ano, mes] = mesRef.split('-').map(Number);
+    const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+    const semanas = []; let semana = new Array(diaDaSemana(isoDeYMD(ano, mes, 1))).fill(null);
+    for (let d = 1; d <= ultimo; d++) {
+      const iso = isoDeYMD(ano, mes, d);
+      semana.push({ dia: d, iso, quem: quem(iso), semExpediente: diaSemExpediente(iso) });
+      if (semana.length === 7) { semanas.push(semana); semana = []; }
+    }
+    if (semana.length) { while (semana.length < 7) semana.push(null); semanas.push(semana); }
+    const fora = [...new Set([...daFisio, ...daClinica])].filter(iso => iso.slice(0, 7) !== mesRef).sort().map(iso => ({ iso, quem: quem(iso) }));
+    return { mesRef, semanas, fora };
   }
 
   // ---------------------------------------------------------------- arquivo → grades
@@ -1633,13 +1728,26 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     for (const s of semPar)
       avisos.push({ lado: s.lado, aba: s.aba, texto: `A aba "${s.aba}" (${TIPO_NOME[s.tipo]}, ${nomeMes(s.mesRef)}) da planilha ${s.lado === 'fisio' ? 'da fisio' : 'da clínica'} não tem aba do mesmo tipo e mês na outra planilha, e ficou fora da comparação.` });
     for (const p of pares) for (const pac of p.pacientes) for (const t of pac.avisos) avisos.push({ lado: 'ambos', aba: p.abaFisio, texto: t });
+    // sessões lançadas em domingo ou feriado (só para conferir; não muda nada sozinho)
+    const diasSemExpediente = [];
+    for (const p of pares) for (const pac of p.pacientes) {
+      const daFisio = new Set(pac.fisio ? pac.fisio.datas : []), daClinica = new Set(pac.clinica ? pac.clinica.datas : []);
+      for (const iso of [...new Set([...daFisio, ...daClinica])].sort()) {
+        const motivo = diaSemExpediente(iso);
+        if (!motivo) continue;
+        const lancadaPor = daFisio.has(iso) && daClinica.has(iso) ? 'as duas planilhas' : daFisio.has(iso) ? 'só a fisio' : 'só a clínica';
+        diasSemExpediente.push({ tipo: p.tipo, tipoNome: p.tipoNome, paciente: pac.nome, data: iso, diaSemana: DIAS_SEMANA[diaDaSemana(iso)], motivo, lancadaPor, ordem: pares.indexOf(p) });
+      }
+    }
+    diasSemExpediente.sort((a, b) => a.ordem - b.ordem || (a.data < b.data ? -1 : a.data > b.data ? 1 : a.paciente.localeCompare(b.paciente, 'pt-BR')));
+    for (const x of diasSemExpediente) delete x.ordem;
 
     const alertasFisio = planFisio.alertas.slice();
     if (op.nomeFisio) alertasFisio.push(...checarRotulosDaFisio(planFisio, op.nomeFisio, op.fisios || [], op.apelidos || {}));
     const todos = pares.flatMap(p => p.pacientes);
     const v = todos.map(p => p.valores);
     return {
-      pares, semPar, avisos, alertasFisio, alertasClinica: planClinica.alertas.slice(),
+      pares, semPar, avisos, alertasFisio, alertasClinica: planClinica.alertas.slice(), diasSemExpediente,
       resumo: {
         pacientes: todos.length,
         bate: todos.filter(p => p.status === 'bate').length,
@@ -1648,6 +1756,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         datasIguais: todos.reduce((s, p) => s + p.datasAmbas.length, 0),
         datasFisio: todos.reduce((s, p) => s + (p.fisio ? p.fisio.datas.length : 0), 0),
         datasClinica: todos.reduce((s, p) => s + (p.clinica ? p.clinica.datas.length : 0), 0),
+        diasSemExpediente: diasSemExpediente.length,
         pelaFisio: somaValores(v, 'pelaFisio'), pelaClinica: somaValores(v, 'pelaClinica'),
         confirmado: somaValores(v, 'confirmado'), emDisputa: somaValores(v, 'emDisputa'),
         mesRef: planFisio.mesRef || planClinica.mesRef, unidade: planFisio.unidade || planClinica.unidade,
@@ -1799,7 +1908,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       ['Conferido em', info.conferidoEm || ''], ['Conferido por', info.conferidora || '—'], [],
       ['Pacientes', s.pacientes], ['Pacientes sem divergência', s.bate], ['Pacientes com divergência', s.divergentes],
       ['Datas conferidas', s.datasIguais + s.datasParaFicha], ['Datas iguais nas duas planilhas', s.datasIguais],
-      ['Datas a conferir', s.datasParaFicha], ['Datas lidas na planilha da fisio', s.datasFisio], ['Datas lidas na planilha da clínica', s.datasClinica], []];
+      ['Datas a conferir', s.datasParaFicha], ['Datas lidas na planilha da fisio', s.datasFisio], ['Datas lidas na planilha da clínica', s.datasClinica], ['Sessões em domingo ou feriado', s.diasSemExpediente || 0], []];
     for (const l of linhas) { const row = r.addRow(l); if (l.length) row.getCell(1).font = { bold: true }; }
     for (const [rot, v, cor] of [['Repasse pela planilha da fisio', s.pelaFisio], ['Repasse pela planilha da clínica', s.pelaClinica],
       ['Confirmado pelas duas', s.confirmado, COR.verde], ['Em disputa', s.emDisputa, COR.vermelho]]) {
@@ -1847,6 +1956,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       pintar(row, COR.amarelo); row.getCell(6).numFmt = MOEDA;
     }
     if (e.rowCount === 1) pintar(e.addRow(['', '', '', '', 'Nenhum erro dentro das planilhas.']), COR.verde);
+
+    // Sessões em domingo ou feriado (só para conferir)
+    const df = wb.addWorksheet('Domingos e feriados');
+    cabecalho(df, [['Tipo', 12], ['Paciente', 28], ['Data', 12], ['Dia', 10], ['Por quê', 44], ['Lançada por', 18]]);
+    for (const x of res.diasSemExpediente || []) pintar(df.addRow([TIPO_NOME[x.tipo], x.paciente, fmtData(x.data), x.diaSemana, x.motivo, x.lancadaPor]), COR.amarelo);
+    if (df.rowCount === 1) pintar(df.addRow(['', 'Nenhuma sessão lançada em domingo ou feriado.']), COR.verde);
 
     // Sem fisio identificada (planilha da clínica com várias fisios)
     if (info.semFisio && info.semFisio.length) {
@@ -1934,6 +2049,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   // ---------------------------------------------------------------- exportação
   const api = {
+    feriadosDoAno, diaSemExpediente, calendarioDoPaciente, DIAS_SEMANA,
     lerPlanilha, gradesDoArquivo, lerLivro, livroParaXlsx, linhaOriginal, linhaFinal, deslocarFormula, letraColuna, encodeCel, ladoPeloNome, dataDaCelula, checarAba, conferir, gerarCompleta, gerarParaFisio, nomesDosArquivos, SITUACAO, organizacaoDaClinica, apelidosNovos, separarPorRotulo, separarSemIndicacao, semelhanca, sugerirFisio, sugerirFisioPeloArquivo, checarRotulosDaFisio, interpretarData, rotuloDaAba, tipoDaAba, unidadeDoTitulo, limparRotulo, corrigirOds,
     norm, round2, fmtData, fmtDia, nomeMes, brl, pctTxt, plural, numero, percentual, TIPO_NOME, MESES_EXIBIR,
   };
@@ -2020,6 +2136,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function andamento(lista, decisoes) {
     const itens = lista.flatMap(x => x.itens).filter(i => i.conta);
     return { total: itens.length, resolvidas: itens.filter(i => decidida(decisoes[i.id])).length };
+  }
+
+  // Resposta padrão de cada divergência: a planilha da clínica é o padrão.
+  // Só a fisio lançou → não aconteceu; só a clínica lançou → aconteceu; data, valor, % e avaliação diferentes → o da clínica.
+  function respostaPadrao(item) {
+    switch (item.tipo) {
+      case 'data': case 'av_paciente': return item.lado === 'clinica' ? 'aconteceu' : 'nao';
+      case 'troca': case 'valor': case 'avaliacao': case 'pct': case 'av_data': return 'clinica';
+      default: return null; // nome: não conta, e já fica o da clínica
+    }
+  }
+  // O que a resposta padrão marcaria: só o que ainda não tem resposta. O que foi deixado para depois fica como está.
+  function padraoParaFaltantes(lista, decisoes) {
+    return lista.flatMap(x => x.itens)
+      .filter(i => i.conta && !decisoes[i.id] && respostaPadrao(i))
+      .map(i => ({ item: i, opcao: respostaPadrao(i) }));
   }
 
   // Texto curto de uma decisão, para mostrar ao lado do paciente.
@@ -2636,7 +2768,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   const api = {
-    resultadoDaFicha, OP, itensDoPaciente, paraResolver, andamento, textoDaDecisao, decidida, ajustesPropostos, planejar, prever, gerarPlanilha, conferirResultado,
+    resultadoDaFicha, OP, itensDoPaciente, respostaPadrao, padraoParaFaltantes, paraResolver, andamento, textoDaDecisao, decidida, ajustesPropostos, planejar, prever, gerarPlanilha, conferirResultado,
     nomeDaConferida, formulaQtd, formulaTotal, formulaRepasse,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Correcao = api;
@@ -3477,6 +3609,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       corpo.push(h('p', { class: 'dica' }, daClinica ? 'As datas e os valores batem. A diferença vem de erros dentro da planilha da clínica: veja os ajustes automáticos abaixo.'
         : 'As datas e os valores batem. A diferença vem de erros dentro da planilha da fisio: a planilha da clínica não muda.'));
     }
+    if (pac.datasAmbas.length + pac.datasParaFicha.length) corpo.push(verNoCalendario(pac, par.mesRef));
     for (const it of itens) corpo.push(linhaDecisao(x, it, travado));
     const deDatas = itens.filter(i => i.tipo === 'data' || i.tipo === 'av_paciente');
     if ((pac.status === 'so_fisio' || pac.status === 'so_clinica') && deDatas.length > 1 && !travado && !registroBloqueado())
@@ -3502,6 +3635,35 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       faltam.length > 1 && !travado ? h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao botao-acao', disabled: registroBloqueado(), onclick: () => aprovarAjustes(x, faltam) }, 'Aplicar todos os ajustes automáticos')) : null);
   }
 
+  // Resposta padrão da clínica nas divergências que ainda não têm resposta: primeiro a lista, depois a confirmação.
+  const semSufixo = t => t.replace(/^✓ /, '').replace(' (decidido na conferência)', '');
+  function blocoPadrao(x, faltam) {
+    const c = x.correcao;
+    if (!c.padraoAberto)
+      return h('div', { class: 'padrao' },
+        h('p', { class: 'dica' }, `${M.plural(faltam.length, 'divergência ainda está', 'divergências ainda estão')} sem resposta. Se você concorda com a planilha da clínica, pode marcar de uma vez. Antes, o Conferidor mostra a lista.`),
+        h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao botao-secundario', disabled: registroBloqueado(), 'data-foco': `padrao|${x.fisio}`,
+          onclick: () => { c.padraoAberto = true; renderFoco(`padrao-confirmar|${x.fisio}`); } }, 'Usar a resposta padrão da clínica nas que faltam')));
+    return h('div', { class: 'padrao padrao-aberto', role: 'group', 'aria-label': 'Resposta padrão da clínica' },
+      h('h4', {}, `Resposta padrão da clínica (${faltam.length})`),
+      h('p', { class: 'dica' }, 'Confira a lista. Cada resposta fica com o seu nome, como se você clicasse uma por uma, e dá para desfazer qualquer uma depois. O que você deixou para depois e os ajustes automáticos ficam como estão.'),
+      h('ul', { class: 'lista-padrao' }, faltam.map(({ item, opcao }) => h('li', {}, h('b', {}, item.paciente), ` — ${item.pergunta} `,
+        h('span', { class: 'padrao-resposta' }, `→ ${semSufixo(K.textoDaDecisao(item, { opcao }))}`)))),
+      h('div', { class: 'botoes' },
+        h('button', { type: 'button', class: 'botao botao-acao', disabled: registroBloqueado(), 'data-foco': `padrao-confirmar|${x.fisio}`, onclick: () => aplicarPadrao(x, faltam) },
+          `Confirmar e marcar ${M.plural(faltam.length, 'resposta', 'respostas')}`),
+        h('button', { type: 'button', class: 'botao-link', onclick: () => { c.padraoAberto = false; renderFoco(`padrao|${x.fisio}`); } }, 'Cancelar')));
+  }
+  async function aplicarPadrao(x, faltam) {
+    try {
+      for (const { item, opcao } of faltam)
+        await registrar('decisao', { fisio: x.fisio, mesRef: x.res.resumo.mesRef, paciente: item.paciente, item: item.id, tipo: item.tipo, opcao, padrao: true,
+          hashFisio: x.hashFisio, hashClinica: x.hashClinica, texto: semSufixo(K.textoDaDecisao(item, { opcao })) + ' (resposta padrão da clínica)' });
+      recarregarDecisoes(x); x.correcao.padraoAberto = false; S.resultado.versao++;
+    } catch (e) { avisar('erro', e.message); return; }
+    render();
+  }
+
   function blocoResolver(x, r) {
     const c = x.correcao, travado = travada(x, r);
     const lista = K.paraResolver(x.res), and = K.andamento(lista, c.decisoes), ajustes = K.ajustesPropostos(x.res);
@@ -3511,6 +3673,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (c.outraVersao) partes.push(msg('alerta', 'Há decisões guardadas de outra versão destas planilhas. Como um dos arquivos mudou, elas não foram aplicadas. Decida de novo.'));
     if (travado) partes.push(msg('info', 'A planilha conferida já foi gerada com estas decisões. Para mudar alguma, clique em "Mudar as decisões", mais abaixo.'));
     if (and.total) partes.push(barraDeAndamento(and));
+    const faltam = K.padraoParaFaltantes(lista, c.decisoes);
+    if (faltam.length && !travado) partes.push(blocoPadrao(x, faltam));
     else if (!ajustes.length && !lista.length) partes.push(msg('ok', '✓ Nada para resolver: as planilhas batem.'));
     for (const z of lista) partes.push(cartaoResolver(x, z, travado));
     if (ajustes.length) partes.push(blocoAjustes(x, ajustes, travado));
@@ -3633,8 +3797,91 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           h('div', { class: 'dentro' }, resultadoFisio(x, r))));
     } else if (r.resultados.length) partes.push(resultadoFisio(r.resultados[0], r));
     if (r.semFisio.length) partes.push(secaoSemFisio(r.semFisio));
-    if (r.resultados.length) partes.push(blocoGerar(r));
+    if (r.resultados.length) partes.push(blocoGerar(r), blocoFechamento(r));
     return h('section', { class: 'cartao resultado', 'aria-label': 'Resultado da conferência', style: 'margin-top: 24px' }, partes);
+  }
+
+  // Calendário do mês de um paciente: cada dia diz quem lançou a sessão.
+  const QUEM_CAL = { ambas: 'as duas', fisio: 'só fisio', clinica: 'só clínica' };
+  const QUEM_LONGO = { ambas: 'lançada nas duas planilhas', fisio: 'só a fisio lançou', clinica: 'só a clínica lançou' };
+  function calendario(pac, mesRef) {
+    const cal = M.calendarioDoPaciente(pac, mesRef);
+    const dia = d => {
+      if (!d) return h('td', { class: 'cal-vazio' });
+      const desc = `${M.fmtDia(d.iso)}: ${d.quem ? QUEM_LONGO[d.quem] : 'sem sessão'}${d.semExpediente ? ` (${d.semExpediente.toLowerCase()})` : ''}`;
+      return h('td', { class: ['cal-dia', d.quem ? 'cal-' + d.quem : '', d.semExpediente ? 'cal-folga' : ''].filter(Boolean).join(' '), title: desc, 'data-dia': d.iso },
+        h('span', { class: 'cal-num', 'aria-hidden': 'true' }, d.dia), d.quem ? h('span', { class: 'cal-quem', 'aria-hidden': 'true' }, QUEM_CAL[d.quem]) : null,
+        h('span', { class: 'so-leitor' }, desc));
+    };
+    const item = (cls, texto) => h('li', {}, h('span', { class: 'cal-amostra ' + cls, 'aria-hidden': 'true' }), texto);
+    return h('div', { class: 'calendario', 'data-calendario': pac.nome },
+      h('table', { class: 'cal-grade', 'aria-label': `Datas de ${pac.nome} em ${M.nomeMes(mesRef)}` },
+        h('thead', {}, h('tr', {}, ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(t => h('th', { scope: 'col' }, t)))),
+        h('tbody', {}, cal.semanas.map(sem => h('tr', {}, sem.map(dia))))),
+      cal.fora.length ? h('p', { class: 'dica cal-fora' }, 'Fora do mês: ' + cal.fora.map(x => `${M.fmtData(x.iso)} (${QUEM_LONGO[x.quem]})`).join(', ') + '.') : null,
+      h('ul', { class: 'cal-legenda' }, item('cal-ambas', 'nas duas planilhas'), item('cal-fisio', 'só a fisio'), item('cal-clinica', 'só a clínica'), item('cal-folga', 'domingo ou feriado')));
+  }
+  const verNoCalendario = (pac, mesRef) => mesRef ? h('details', { class: 'ver-calendario' }, h('summary', {}, 'Ver no calendário'), calendario(pac, mesRef)) : null;
+
+  // Sessões lançadas em domingo ou feriado: só para conferir.
+  function secaoSemExpediente(lista) {
+    const partes = [h('h4', {}, `Sessões em domingo ou feriado (${lista.length})`)];
+    if (!lista.length) { partes.push(msg('ok', '✓ Nenhuma sessão lançada em domingo ou feriado.')); return partes; }
+    partes.push(h('p', { class: 'dica' }, 'A clínica costuma não atender nesses dias. Confira se a data foi digitada certo. Esta lista não muda nada sozinha. Os feriados só da cidade não estão na conta.'),
+      tabela(['Paciente', 'Tipo', 'Data', 'Por quê', 'Lançada por'], lista.map(f => h('tr', { class: 'linha-alerta' },
+        h('td', {}, f.paciente), h('td', {}, f.tipoNome), h('td', {}, `${M.fmtDia(f.data)} (${f.diaSemana})`), h('td', {}, f.motivo), h('td', {}, f.lancadaPor))),
+      { class: 'tabela-folgas', 'aria-label': 'Sessões em domingo ou feriado' }));
+    return partes;
+  }
+
+  // Fechamento do mês: uma página para quem faz o pagamento, para imprimir ou salvar em PDF.
+  function dadosDoFechamento(r) {
+    const prev = previsao(r);
+    const linhas = r.resultados.map(x => {
+      const s = x.res.resumo, lista = K.paraResolver(x.res);
+      const pendentes = lista.flatMap(z => z.itens).filter(i => i.conta && !K.decidida(x.correcao.decisoes[i.id]));
+      const depois = prev.porFisio[x.fisio];
+      return { fisio: x.fisio, pacientes: s.pacientes, pelaFisio: s.pelaFisio, pelaClinica: s.pelaClinica,
+        conferido: depois ? depois.resumo.pelaClinica : s.pelaClinica, pendentes, folgas: s.diasSemExpediente || 0,
+        gerada: x.itensClinica.some(it => r.geradas[it.id] && r.geradas[it.id].bytes) };
+    });
+    const soma = k => M.round2(linhas.reduce((t, l) => t + l[k], 0));
+    const s0 = r.resultados[0].res.resumo;
+    return { mesRef: s0.mesRef, unidade: s0.unidade, linhas, total: { pelaFisio: soma('pelaFisio'), pelaClinica: soma('pelaClinica'), conferido: soma('conferido') },
+      pendentes: linhas.reduce((t, l) => t + l.pendentes.length, 0), quem: quemSou(), em: fmtDataHora(new Date()) };
+  }
+  function conteudoDoFechamento(d) {
+    return [
+      h('h3', { class: 'fechamento-titulo' }, `Fechamento de ${M.nomeMes(d.mesRef)}${d.unidade ? ' — ' + d.unidade : ''}`),
+      h('p', { class: 'dica' }, `Conferido por ${d.quem || '—'} em ${d.em}. Repasse conferido = planilha da clínica com as decisões e os ajustes aprovados.`),
+      tabela(['Fisio', { t: 'Pacientes', cls: 'num' }, { t: 'Pela fisio', cls: 'num' }, { t: 'Pela clínica (antes)', cls: 'num' }, { t: 'Repasse conferido', cls: 'num' },
+        { t: 'Pendências', cls: 'num' }, 'Planilha conferida'],
+      [...d.linhas.map(l => h('tr', { class: l.pendentes.length ? 'linha-alerta' : 'linha-bate' },
+        h('td', {}, h('b', {}, l.fisio)), h('td', { class: 'num' }, l.pacientes), h('td', { class: 'num' }, brl(l.pelaFisio)), h('td', { class: 'num' }, brl(l.pelaClinica)),
+        h('td', { class: 'num' }, h('b', {}, brl(l.conferido))), h('td', { class: 'num' }, l.pendentes.length), h('td', {}, l.gerada ? 'gerada' : 'ainda não gerada'))),
+      d.linhas.length > 1 ? h('tr', { class: 'linha-total' }, h('td', {}, h('b', {}, 'Total')), h('td'), h('td', { class: 'num' }, brl(d.total.pelaFisio)),
+        h('td', { class: 'num' }, brl(d.total.pelaClinica)), h('td', { class: 'num' }, h('b', {}, brl(d.total.conferido))), h('td', { class: 'num' }, d.pendentes), h('td')) : null],
+      { class: 'tabela-fechamento', 'aria-label': 'Fechamento por fisio' }),
+      d.pendentes
+        ? h('div', {}, h('h4', {}, `Pendências (${d.pendentes})`), h('p', { class: 'dica' }, 'Ficaram como estão na planilha da clínica: o que só a fisio lançou não entra no repasse.'),
+          h('ul', { class: 'lista-avisos' }, d.linhas.flatMap(l => l.pendentes.map(i => h('li', {}, `${d.linhas.length > 1 ? l.fisio + ' · ' : ''}${i.paciente} — ${i.pergunta}`)))))
+        : msg('ok', '✓ Nenhuma pendência: todas as divergências têm resposta.'),
+      d.linhas.some(l => l.folgas) ? h('p', { class: 'dica' }, `Sessões em domingo ou feriado: ${d.linhas.filter(l => l.folgas).map(l => `${l.fisio} ${l.folgas}`).join(', ')}. Veja a lista no resultado.`) : null,
+      h('div', { class: 'assinaturas' }, h('p', {}, 'Conferido por: ______________________________'), h('p', {}, 'Aprovado por: ______________________________')),
+    ];
+  }
+  function blocoFechamento(r) {
+    const [titulo, ...resto] = conteudoDoFechamento(dadosDoFechamento(r));
+    return h('section', { class: 'fechamento', 'aria-label': 'Fechamento do mês' }, titulo,
+      h('p', { class: 'dica' }, 'Para quem faz o pagamento: o repasse conferido de cada fisio e o que ficou pendente. Imprima ou salve em PDF depois de resolver as divergências.'),
+      resto,
+      h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao', onclick: () => imprimirFechamento(r) }, 'Imprimir ou salvar em PDF')));
+  }
+  function imprimirFechamento(r) {
+    const alvo = $('#impressao-codigo');
+    alvo.replaceChildren(h('div', { class: 'impressao-fechamento' }, h('p', { class: 'impressao-marca' }, 'Conferidor de Atendimentos'), conteudoDoFechamento(dadosDoFechamento(r))));
+    window.addEventListener('afterprint', () => alvo.replaceChildren(), { once: true });
+    window.print();
   }
 
   // Mostra que as datas foram lidas e comparadas, mesmo quando todas batem.
@@ -3642,7 +3889,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const total = s.datasIguais + s.datasParaFicha;
     const texto = `Datas conferidas: ${M.plural(total, 'data', 'datas')} de ${M.plural(s.pacientes, 'paciente', 'pacientes')}. ` +
       `Iguais nas duas planilhas: ${s.datasIguais}. Diferentes: ${s.datasParaFicha}. ` +
-      `(Lidas na planilha da fisio: ${s.datasFisio}. Na da clínica: ${s.datasClinica}.)`;
+      `(Lidas na planilha da fisio: ${s.datasFisio}. Na da clínica: ${s.datasClinica}.)` +
+      (s.diasSemExpediente ? ` Em domingo ou feriado: ${s.diasSemExpediente}.` : '');
     return h('p', { class: 'resumo-datas ' + (s.datasParaFicha ? 'resumo-datas-alerta' : 'resumo-datas-ok'), 'data-resumo-datas': '' }, h('span', { 'aria-hidden': 'true' }, s.datasParaFicha ? '! ' : '✓ '), texto);
   }
 
@@ -3666,7 +3914,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           h('td', {}, h('b', {}, pac.nome), h('br'), pilulaSituacao(pac.status)),
           h('td', {}, h('ul', {}, pac.problemas.map(q => h('li', {}, q.texto)))),
           h('td', { class: 'datas-ficha' }, pac.datasParaFicha.length ? pac.datasParaFicha.map(M.fmtDia).join(', ')
-            : pac.datasAmbas.length ? h('span', { class: 'datas-iguais' }, `✓ ${M.plural(pac.datasAmbas.length, 'data igual', 'datas iguais')} nas duas planilhas`) : '—'),
+            : pac.datasAmbas.length ? h('span', { class: 'datas-iguais' }, `✓ ${M.plural(pac.datasAmbas.length, 'data igual', 'datas iguais')} nas duas planilhas`) : '—',
+            verNoCalendario(pac, p.mesRef)),
           h('td', { class: 'num' }, brl(pac.valores.pelaFisio)), h('td', { class: 'num' }, brl(pac.valores.pelaClinica)), h('td', { class: 'num' }, brl(pac.valores.emDisputa)))),
         { class: 'tabela-divergencias', 'aria-label': `Divergências ${p.tipoNome}` }));
     }
@@ -3684,6 +3933,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       erros.map(a => h('tr', { class: 'linha-alerta' }, h('td', {}, a.lado === 'fisio' ? 'Fisio' : 'Clínica'), h('td', {}, a.aba), h('td', { class: 'num' }, a.linha || '—'),
         h('td', {}, a.paciente || '—'), h('td', {}, h('span', { 'aria-hidden': 'true' }, '! '), a.texto), h('td', { class: 'num' }, a.impacto == null ? '—' : (a.impacto > 0 ? '+' : '') + brl(a.impacto)))),
       { class: 'tabela-erros', 'aria-label': 'Erros dentro das planilhas' }));
+    partes.push(...secaoSemExpediente(res.diasSemExpediente || []));
     if (x.correcao) partes.push(blocoResolver(x, r));
     // downloads
     const opcoes = x.opcoes || (x.opcoes = { datasClinica: false });
