@@ -215,6 +215,26 @@ td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: t
 tr.linha-diverge td { background: var(--diverge-fundo); }
 tr.linha-bate td { background: var(--bate-fundo); }
 tr.linha-alerta td { background: var(--alerta-fundo); }
+/* conferir de novo */
+.de-novo { margin-top: 24px; }
+.botoes.linha-de-novo { margin-bottom: 20px; }
+.antes-agora { background: var(--bate-fundo); border: 1px solid var(--bate-borda); border-radius: var(--raio-botao); padding: 12px 16px; margin: 12px 0; }
+.antes-agora p { margin: 0 0 4px; }
+.antes-agora-numeros { font-size: 1.3rem; font-weight: 800; }
+.antes-agora ul { margin: 0 0 8px; padding-left: 1.2em; }
+/* onde corrigir: linha de largura inteira embaixo do paciente */
+tr.linha-diverge:has(+ tr.linha-onde) td { border-bottom: 0; }
+tr.linha-onde td { background: var(--diverge-fundo); padding-top: 0; }
+.onde { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-botao); padding: 8px 14px; }
+.onde p { margin: 0; }
+.onde-curta { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.onde ul { list-style: none; padding: 0; }
+.onde li, .onde-erro { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.onde-erro { margin-top: 6px; font-size: .95em; }
+.botao-copiar { padding: 6px 4px; min-height: 40px; }
+.onde-fisio { color: var(--texto-suave); }
+.onde-aviso:empty { display: none; }
+.onde-aviso { font-weight: 700; color: var(--bate); }
 td ul { margin: 0; padding-left: 1.1em; }
 td li + li { margin-top: 2px; }
 .datas-ficha { font-weight: 800; color: #5c4400; }
@@ -381,7 +401,7 @@ tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--
     <img class="trava-logo" src="data:image/png;base64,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" alt="Funcional — Fisioterapia, Osteopatia e Pilates" width="198" height="78">
     <p class="trava-app">Conferidor de Atendimentos</p>
     <div id="trava-cartao" class="cartao trava-cartao"></div>
-    <p class="trava-rodape">Funciona só neste aparelho. Nenhuma planilha sai daqui.<br><span class="versao" data-versao>versão 7b5bc6 · 03/12/2026</span><br><button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></p>
+    <p class="trava-rodape">Funciona só neste aparelho. Nenhuma planilha sai daqui.<br><span class="versao" data-versao>versão abb8cf · 03/12/2026</span><br><button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></p>
   </div>
 </section>
 
@@ -406,7 +426,7 @@ tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--
   </nav>
   <div id="avisos-fixos" class="miolo avisos-fixos"></div>
   <main id="tela" class="miolo" tabindex="-1"></main>
-  <footer class="rodape miolo">Funcional — Fisioterapia, Osteopatia e Pilates · Conferidor de Atendimentos · funciona sem internet, só neste aparelho. · <span class="versao" data-versao>versão 7b5bc6 · 03/12/2026</span> · <button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></footer>
+  <footer class="rodape miolo">Funcional — Fisioterapia, Osteopatia e Pilates · Conferidor de Atendimentos · funciona sem internet, só neste aparelho. · <span class="versao" data-versao>versão abb8cf · 03/12/2026</span> · <button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></footer>
 </div>
 
 <div id="impressao-codigo" class="so-impressao" aria-hidden="true"></div>
@@ -3352,17 +3372,392 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const api = {
     formatacaoDoOds, formatacaoDoXls, xmlParaArvore,
     resultadoDaFicha, opcaoDeTodas, OP, itensDoPaciente, respostaPadrao, padraoParaFaltantes, paraResolver, andamento, textoDaDecisao, decidida, ajustesPropostos, planejar, prever, gerarPlanilha, conferirResultado,
-    nomeDaConferida, formulaQtd, formulaTotal, formulaRepasse,
+    nomeDaConferida, formulaQtd, formulaTotal, formulaRepasse, escolherTotal, linhaVazia,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Correcao = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* Onde corrigir: de cada divergência e de cada erro, a célula da planilha que precisa mudar.
+   - A planilha da clínica é o padrão: uma divergência só aponta célula quando a resposta muda a planilha da clínica.
+   - Erros dentro da planilha da clínica sempre apontam a célula.
+   - Erros na planilha da fisio mostram a célula, mas quem corrige é a fisio.
+   Só lê as planilhas. Recebe dados e devolve dados. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const M = node ? require('./motor.js') : root.Motor;
+  const K = node ? require('./correcao.js') : root.Correcao;
+  const { fmtDia, fmtData, brl, pctTxt, plural } = M;
+  const L = M.letraColuna;
+
+  const CAMPO = { vlr: 'valor da sessão', avValor: 'valor da avaliação', avData: 'data da avaliação', pct: '%', paciente: 'nome do paciente', qtd: 'quantidade', total: 'valor total', repasse: 'repasse', fisio: 'fisio' };
+  const COLUNA_DO_ITEM = { valor: 'vlr', avaliacao: 'avValor', pct: 'pct', av_data: 'avData', nome: 'paciente' };
+  const COLUNA_DO_ALERTA = { sem_nome: 'paciente', sem_valor: 'vlr', sem_pct: 'pct', qtd: 'qtd', qtd_vazia: 'qtd', total: 'total', total_digitado: 'total', repasse: 'repasse', repasse_digitado: 'repasse', duplicado: 'paciente' };
+
+  // 'AV NOVEMBRO'!D7, como o Excel espera em "Ir para"
+  const endereco = (aba, ref) => `'${String(aba).replace(/'/g, "''")}'!${ref}`;
+  // a fórmula como se digita no Excel em português
+  const emPortugues = f => '=' + String(f).replace(/^=/, '').replace(/\bCOUNTA\(/gi, 'CONT.VALORES(').replace(/\bSUM\(/gi, 'SOMA(').replace(/,/g, ';');
+
+  function textoDaCelula(x, k) {
+    if (!x || x.v == null || x.v === '') return 'vazia';
+    const n = M.numero(x.v);
+    if (x.v instanceof Date) return fmtData(x.v.toISOString().slice(0, 10));
+    if (k === 'pct') return pctTxt(M.percentual(x.v));
+    if (['vlr', 'avValor', 'total', 'repasse'].includes(k) && n != null) return brl(n);
+    return String(x.v);
+  }
+
+  // item: { id, nome, bytes, plano }. As células são lidas uma vez e ficam só na memória, junto do arquivo.
+  function fonte(XLSX, item) {
+    if (!item.grades) item.grades = M.gradesDoArquivo(XLSX, item.bytes);
+    return { id: item.id, nome: item.nome, plano: item.plano, grades: item.grades };
+  }
+
+  // fontes: { fisio: [fonte], clinica: [fonte] }; decisoes: as da correção assistida
+  function montar(fontes, res, decisoes) {
+    const usadas = new Set(), semLinhas = new Map(); // linhas e células vazias já indicadas para outra coisa
+    const achar = (lado, abaRes) => {
+      for (const f of fontes[lado]) {
+        if (abaRes.arquivo && f.id && abaRes.arquivo !== f.id) continue;
+        const aba = f.plano.abas.find(a => a.nome === abaRes.nome);
+        if (aba) return { lado, f, aba, g: f.grades.find(x => x.nome === aba.nome) };
+      }
+      return null;
+    };
+    const lugar = (o, r, c, x) => ({ lado: o.lado, arquivo: o.f.nome, aba: o.aba.nome, ref: r && c ? M.encodeCel(r, c) : null,
+      endereco: r && c ? endereco(o.aba.nome, M.encodeCel(r, c)) : null, campo: '', fazer: '', como: '', deve: '', paciente: '', ...x });
+    const noCampo = (o, r, k, x) => lugar(o, r, o.aba.colunas[k], { campo: CAMPO[k], como: o.aba.colunas[k] ? textoDaCelula(o.g.get(r, o.aba.colunas[k]), k) : '', ...x });
+    const celulasDeData = (o, r) => {
+      const l = [];
+      for (let c = o.aba.colDatas[0]; c <= o.aba.colDatas[1]; c++) { const x = o.g.get(r, c); l.push({ r, c, v: x ? x.v : null, vazia: !x || x.v == null || (typeof x.v === 'string' && !x.v.trim()) }); }
+      return l;
+    };
+    const chaveCel = (o, x) => `${o.f.nome}|${o.aba.nome}|${x.r},${x.c}`;
+
+    // ---- uma divergência respondida de um jeito que muda a planilha da clínica
+    function doPaciente(p, pac) {
+      const o = achar('clinica', p.objAbaClinica), itens = K.itensDoPaciente(p, pac);
+      const saida = { mudar: [], fica: false };
+      if (!o) return saida;
+      const linhas = pac.clinica ? pac.clinica.linhas : [];
+      const lns = linhas.map(r => o.aba.linhas.find(l => l.linha === r)).filter(Boolean);
+      const todas = linhas.flatMap(r => celulasDeData(o, r));
+      const com = (x, extra) => saida.mudar.push({ ...x, paciente: pac.nome, ...extra });
+      const naData = (iso, deve, fazer) => {
+        const x = todas.filter(y => !usadas.has(chaveCel(o, y)) && M.dataDaCelula(y.v, o.aba.mesRef) === iso).pop();
+        if (x) usadas.add(chaveCel(o, x));
+        com(lugar(o, x && x.r, x && x.c, { campo: `data ${fmtDia(iso)}`, fazer, como: fmtData(iso), deve }));
+      };
+      const noX = () => {
+        const x = todas.filter(y => !usadas.has(chaveCel(o, y)) && M.ehSemData(y.v)).pop();
+        if (!x) { com(lugar(o, null, null, { campo: 'sessão a mais', fazer: 'Apague uma sessão desta linha. Confira qual.' })); return; }
+        usadas.add(chaveCel(o, x));
+        com(lugar(o, x.r, x.c, { campo: 'sessão com x', fazer: 'Apague este "x".', como: 'x', deve: 'vazia' }));
+      };
+      const naVazia = (texto, deve) => {
+        const x = todas.find(y => y.vazia && !usadas.has(chaveCel(o, y)));
+        if (!x) { com(lugar(o, null, null, { campo: texto, fazer: `Falta lançar ${texto}, mas as células de data da linha ${linhas[0]} estão cheias.`, como: '', deve })); return; }
+        usadas.add(chaveCel(o, x));
+        com(lugar(o, x.r, x.c, { campo: `lançar ${texto} aqui`, fazer: `Lance ${texto} aqui.`, como: 'vazia', deve }));
+      };
+      // nada aconteceu: o paciente sai da planilha da clínica (as fórmulas da linha ficam)
+      const doPac = itens.filter(i => i.conta);
+      if (!pac.fisio && doPac.length && doPac.every(i => ['nao', 'n0'].includes((decisoes[i.id] || {}).opcao))) {
+        for (const l of lns) com(noCampo(o, l.linha, 'paciente', { campo: `linha ${l.linha}`, deve: 'linha vazia', fazer: `Nenhuma sessão aconteceu. Apague o nome, os valores e as datas da linha ${l.linha}. Deixe as fórmulas.` }));
+        return saida;
+      }
+      const novo = []; // o que entra na linha nova de quem não está na planilha da clínica
+      for (const it of itens) {
+        const d = K.decidida(decisoes[it.id]) ? decisoes[it.id] : null;
+        const padrao = it.tipo === 'nome' ? 'clinica' : K.respostaPadrao(it);
+        if (!d || d.opcao === padrao) { if (it.conta) saida.fica = true; continue; }
+        const aConta = it.tipo === 'vezes' ? +d.opcao.slice(1) : null;
+        if (!pac.clinica) {
+          if (it.tipo === 'data') novo.push(fmtDia(it.data));
+          else if (it.tipo === 'vezes') novo.push(`${fmtDia(it.data)} (${plural(aConta, 'sessão', 'sessões')})`);
+          else if (it.tipo === 'x_paciente') novo.push(plural(it.n, 'sessão com x', 'sessões com x'));
+          else if (it.tipo === 'av_paciente') novo.push(`avaliação${it.data ? ' de ' + fmtDia(it.data) : ''} (${brl(it.valor)})`);
+          continue;
+        }
+        switch (it.tipo) {
+          case 'data':
+            if (it.lado === 'fisio') naVazia(fmtDia(it.data), fmtData(it.data));
+            else naData(it.data, 'vazia', `Apague a data ${fmtDia(it.data)}.`);
+            break;
+          case 'vezes':
+            for (let n = it.clinica; n < aConta; n++) naVazia(fmtDia(it.data), fmtData(it.data));
+            for (let n = aConta; n < it.clinica; n++) naData(it.data, 'vazia', `Apague a data ${fmtDia(it.data)}${aConta ? ' que está a mais' : ''}.`);
+            break;
+          case 'troca':
+            if (d.opcao === 'fisio') naData(it.clinica, fmtData(it.fisio), `Troque ${fmtDia(it.clinica)} por ${fmtDia(it.fisio)}.`);
+            else naData(it.clinica, 'vazia', `Apague a data ${fmtDia(it.clinica)}.`);
+            break;
+          case 'qtd_x':
+            for (let n = it.clinica; n < it.fisio; n++) naVazia('mais uma sessão', 'a data da sessão, ou x');
+            for (let n = it.fisio; n < it.clinica; n++) noX();
+            break;
+          case 'x_paciente': for (let n = 0; n < it.n; n++) noX(); break;
+          case 'av_paciente': {
+            const l = lns.find(y => y.avValor > 0 || y.avData) || lns[0];
+            for (const k of ['avValor', 'avData']) if (o.aba.colunas[k] && l) com(noCampo(o, l.linha, k, { fazer: 'Apague: a avaliação não aconteceu.', deve: 'vazia' }));
+            break;
+          }
+          default: {
+            const k = COLUNA_DO_ITEM[it.tipo], v = d.opcao === 'fisio' ? it.fisio : d.valor;
+            const deve = k === 'pct' ? pctTxt(v) : k === 'avData' ? (v ? fmtData(v) : 'vazia') : k === 'paciente' ? v : brl(v || 0);
+            const lav = lns.find(y => y.avValor > 0 || y.avData) || lns[0];
+            const alvo = k === 'avValor' || k === 'avData' ? [lav] : k === 'paciente' ? lns : lns.filter(l => l[k] != null);
+            for (const l of (alvo.length ? alvo : lns.slice(0, 1)).filter(Boolean))
+              com(noCampo(o, l.linha, k, { fazer: `Mude ${k === 'pct' ? 'o %' : k === 'avData' ? 'a data da avaliação' : k === 'paciente' ? 'o nome' : 'o ' + CAMPO[k]} para ${deve}.`, deve }));
+          }
+        }
+      }
+      if (novo.length) {
+        const minhas = p.objAbaClinica.linhas.map(l => l.linha);
+        const t = K.escolherTotal(o.aba, minhas);
+        const chave = o.f.nome + '|' + o.aba.nome;
+        if (!semLinhas.has(chave)) semLinhas.set(chave, new Set());
+        const r = K.linhaVazia(o.aba, o.g, t, semLinhas.get(chave), new Map());
+        if (r != null) semLinhas.get(chave).add(o.aba.nome + '|' + r);
+        com(lugar(o, r, o.aba.colunas.paciente, { campo: 'linha nova', como: 'vazia', deve: `${pac.nome}: ${novo.join(', ')}${pac.fisio.vlr ? `; ${brl(pac.fisio.vlr)} por sessão` : ''}`,
+          fazer: `O paciente não está na planilha da clínica. Inclua uma linha nova.${r == null ? ' Não há linha vazia dentro da soma do total: insira uma antes da linha do total.' : ''}` }));
+      }
+      return saida;
+    }
+
+    // ---- um erro dentro de uma planilha
+    function doAlerta(a) {
+      const lado = a.lado === 'fisio' ? 'fisio' : 'clinica';
+      let o = null;
+      for (const f of fontes[lado]) for (const aba of f.plano.abas) {
+        if (o || aba.nome !== a.aba) continue;
+        if (a.linha != null && !aba.linhas.some(l => l.linha === a.linha && (l.paciente || '') === (a.paciente || ''))) continue;
+        o = { lado, f, aba, g: f.grades.find(x => x.nome === aba.nome) };
+      }
+      if (!o) return null;
+      const col = o.aba.colunas, r = a.linha, base = { paciente: a.paciente || '', fazer: a.texto };
+      const formula = f => { try { return emPortugues(f()); } catch (e) { return ''; } };
+      const somaQueInclui = t => `=SOMA(${L(col.repasse)}${Math.min(t.de, r == null ? t.de : r)}:${L(col.repasse)}${Math.max(t.ate, r == null ? t.ate : r)})`;
+      if (a.codigo === 'nao_e_data') return lugar(o, null, null, { ...base, ref: a.ref, endereco: endereco(a.aba, a.ref), campo: 'não é uma data', como: a.valor, deve: 'vazia, ou a data da sessão' });
+      if (a.codigo === 'fora_mes') {
+        const x = celulasDeData(o, r).find(y => { const iso = M.dataDaCelula(y.v, o.aba.mesRef); return iso && a.texto.includes(fmtData(iso)); });
+        return x ? lugar(o, x.r, x.c, { ...base, campo: 'data de outro mês', como: fmtData(M.dataDaCelula(x.v, o.aba.mesRef)) }) : null;
+      }
+      if (a.codigo === 'fora_soma' || a.codigo === 'total_aba') {
+        const t = a.codigo === 'total_aba' ? o.aba.totais.find(y => a.texto.includes(`na linha ${y.linha} `)) : (y => y.find(t => t.linha > r) || y[y.length - 1])(o.aba.totais.filter(t => t.de != null));
+        if (!t || !col.repasse) return null;
+        const cel = o.g.get(t.linha, col.repasse), deve = t.de != null ? somaQueInclui(t) : '';
+        const como = cel && cel.formula ? emPortugues(cel.formula) : textoDaCelula(cel, 'repasse');
+        return lugar(o, t.linha, col.repasse, { ...base, campo: 'soma do total', como, deve: deve === como ? '' : deve });
+      }
+      const k = COLUNA_DO_ALERTA[a.codigo] || (a.lado === 'fisio' && col.fisio ? 'fisio' : 'paciente');
+      if (!col[k] || r == null) return null;
+      const deve = k === 'qtd' ? formula(() => K.formulaQtd(o.aba, r)) : k === 'total' ? formula(() => K.formulaTotal(o.aba, r)) : k === 'repasse' ? formula(() => K.formulaRepasse(o.aba, r)) : '';
+      return noCampo(o, r, k, { ...base, deve });
+    }
+
+    const alertas = new Map([...res.alertasFisio, ...res.alertasClinica].map(a => [a, doAlerta(a)]));
+    const pacientes = new Map();
+    for (const p of res.pares) for (const pac of p.pacientes) {
+      if (pac.status === 'bate') continue;
+      const x = doPaciente(p, pac);
+      const meus = (lista, aba, lado) => lado ? juntar(lista.filter(a => a.aba === aba && lado.linhas.includes(a.linha)).map(a => alertas.get(a)).filter(Boolean)) : [];
+      const jaDito = new Set(x.mudar.map(chave));
+      x.erros = [...meus(res.alertasClinica, p.abaClinica, pac.clinica), ...meus(res.alertasFisio, p.abaFisio, pac.fisio)].filter(e => !jaDito.has(chave(e)));
+      pacientes.set(pac, x);
+    }
+    // sessões com "x" na planilha da fisio: quem põe a data é ela
+    const semData = [];
+    for (const s of res.semDataDaFisio || []) {
+      const o = achar('fisio', { nome: s.aba });
+      if (o) for (const x of celulasDeData(o, s.linha).filter(y => M.ehSemData(y.v)))
+        semData.push(lugar(o, x.r, x.c, { paciente: s.paciente, campo: 'sessão com x', fazer: 'Sessão marcada com x. Coloque a data.', como: 'x', deve: 'a data da sessão' }));
+    }
+    const doLado = lado => juntar([...alertas].filter(([a, x]) => x && x.lado === lado).map(([, x]) => x));
+    const naTela = res.pares.flatMap(p => p.pacientes).flatMap(pac => pacientes.has(pac) ? pacientes.get(pac).mudar : []);
+    const ditos = new Set(naTela.map(chave));
+    return { pacientes, alertas, clinica: [...naTela, ...doLado('clinica').filter(e => !ditos.has(chave(e)))], fisio: [...doLado('fisio'), ...semData] };
+  }
+
+  const chave = x => `${x.lado}|${x.arquivo}|${x.aba}|${x.ref}`;
+  // Dois erros na mesma célula (digitado por cima da fórmula e conta errada) viram uma linha só.
+  function juntar(lista) {
+    const vistos = new Map();
+    for (const x of lista) {
+      const k = `${x.arquivo}|${x.aba}|${x.ref}`, y = vistos.get(k);
+      if (!y || !x.ref) vistos.set(x.ref ? k : k + vistos.size, { ...x });
+      else if (!y.fazer.includes(x.fazer)) y.fazer += ' ' + x.fazer;
+    }
+    return [...vistos.values()];
+  }
+
+  // ---------------------------------------------------------------- lista para corrigir (Excel)
+  const MARCA = 'FF1A3222', BRANCO = 'FFFFFFFF', AMARELO = 'FFFFF4D6';
+  const nomeSeguro = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Fisio';
+  const nomeDaLista = (fisio, mesRef) => `Lista_para_corrigir_${nomeSeguro(fisio)}_${mesRef || 'mes'}.xlsx`;
+  // Nome do arquivo como o Excel grava num link: espaços e sinais viram código, e os acentos ficam.
+  const nomeNoLink = n => String(n).replace(/[%#"<>[\]^`{} ]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+
+  // m: o que montar() devolve. Arquivo novo: não é cópia das planilhas e não altera nenhuma.
+  async function gerarLista(ExcelJS, XLSX, m, info) {
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Conferidor de Atendimentos';
+    const folha = (nome, avisos, colunas, linhas, vazio) => {
+      const ws = wb.addWorksheet(nome);
+      ws.columns = colunas.map(([, width]) => ({ width }));
+      avisos.forEach((t, i) => {
+        ws.mergeCells(i + 1, 1, i + 1, colunas.length);
+        const c = ws.getCell(i + 1, 1);
+        c.value = t; c.font = { name: 'Calibri', bold: i === 0, size: i === 0 ? 13 : 11 }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AMARELO } };
+        c.alignment = { vertical: 'middle', wrapText: true }; ws.getRow(i + 1).height = 30;
+      });
+      const cab = ws.getRow(avisos.length + 1);
+      colunas.forEach(([t], i) => { const c = cab.getCell(i + 1); c.value = t; c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: BRANCO } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: MARCA } }; c.alignment = { vertical: 'middle', wrapText: true }; });
+      cab.height = 28;
+      (linhas.length ? linhas : [[vazio]]).forEach(l => ws.addRow(l).eachCell(c => { c.alignment = { vertical: 'top', wrapText: true }; }));
+      ws.views = [{ state: 'frozen', ySplit: avisos.length + 1 }];
+      ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+      return ws;
+    };
+    const dados = x => [x.paciente || '—', x.aba, x.ref || '—', x.fazer, x.como, x.deve];
+    const arquivos = [...new Set(m.clinica.map(x => x.arquivo))];
+    const avisos = ['Salve esta lista na mesma pasta da planilha da clínica. Os links só funcionam assim.',
+      'Se o Excel mostrar uma faixa amarela no alto, clique em "Habilitar Edição" antes de usar os links.'];
+    const ws = folha('Lista para corrigir', avisos,
+      [['Paciente', 26], ['Aba', 18], ['Célula', 9], ['O que corrigir', 52], ['Como está', 20], ['Como deve ficar', 30], ['Ir para a célula', 18]],
+      m.clinica.map(dados), 'Nada para corrigir na planilha da clínica.');
+    const locais = {};
+    m.clinica.forEach((x, i) => {
+      if (!x.ref) return;
+      const c = ws.getCell(avisos.length + 2 + i, 7);
+      c.value = { text: `Abrir ${x.ref}${arquivos.length > 1 ? ` (${x.arquivo})` : ''}`, hyperlink: nomeNoLink(x.arquivo) };
+      c.font = { name: 'Calibri', size: 11, underline: true, color: { argb: 'FF0B5CAD' } }; c.alignment = { vertical: 'top', wrapText: true };
+      locais[c.address] = x.endereco;
+    });
+    folha('Para a fisio corrigir', [`Erros na planilha de ${info.fisio}. Quem corrige é a fisio.`,
+      'Não mande esta lista para a fisio: a outra aba tem dados da clínica. Use "Baixar arquivo para a fisio".'],
+      [['Paciente', 26], ['Aba', 18], ['Célula', 9], ['O que corrigir', 52], ['Como está', 20], ['Como deve ficar', 30]], m.fisio.map(dados), 'Nenhum erro na planilha da fisio.');
+    return porLocais(XLSX, new Uint8Array(await wb.xlsx.writeBuffer()), locais);
+  }
+  // O Excel guarda o link em duas partes: o arquivo (que o ExcelJS grava) e a célula dentro dele (location), posta aqui.
+  function porLocais(XLSX, bytes, locais) {
+    if (!Object.keys(locais).length) return bytes;
+    const xml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const zip = XLSX.CFB.read(bytes, { type: 'array' }), e = XLSX.CFB.find(zip, '/xl/worksheets/sheet1.xml');
+    let n = 0;
+    const texto = new TextDecoder('utf-8').decode(new Uint8Array(e.content)).replace(/<hyperlink ref="([A-Z]+\d+)"([^>]*?)\/>/g, (t, ref, resto) => locais[ref] ? (n++, `<hyperlink ref="${ref}"${resto} location="${xml(locais[ref])}"/>`) : t);
+    if (n !== Object.keys(locais).length) throw new Error('os links da lista não saíram certos');
+    e.content = new TextEncoder().encode(texto); e.size = e.content.length;
+    return new Uint8Array(XLSX.CFB.write(zip, { type: 'array', fileType: 'zip', compression: true }));
+  }
+
+  // ---------------------------------------------------------------- antes e agora ("Conferir de novo")
+  // O que há para resolver numa conferência: as divergências e os erros dentro da planilha da clínica.
+  function problemas(res, fisio, comNome) {
+    const de = t => (comNome ? `${fisio} — ` : '') + t, vistos = {};
+    const divergencias = K.paraResolver(res).flatMap(x => x.itens).filter(i => i.conta).map(i => ({ fisio, id: `${fisio}|${i.id}`, texto: de(`${i.paciente}: ${i.pergunta}`) }));
+    const erros = res.alertasClinica.map(a => {
+      const k = `${fisio}|${a.aba}|${M.norm(a.paciente)}|${a.codigo}`; vistos[k] = (vistos[k] || 0) + 1;
+      return { fisio, id: `${k}|${vistos[k]}`, texto: de(`${a.paciente || a.aba}: ${a.texto}`) };
+    });
+    return { divergencias, erros };
+  }
+  // antes pode ter só o total (conferência feita em outro dia: as planilhas não ficam guardadas)
+  // fisios: as que foram conferidas agora; o que era de outra fisio não entra na conta
+  function comparar(antes, agora, fisios) {
+    const sairam = (a, b) => (a || []).filter(x => !b.some(y => y.id === x.id)).map(x => x.texto);
+    const temLista = !!(antes && antes.divergencias);
+    if (temLista) antes = { divergencias: antes.divergencias.filter(x => fisios.includes(x.fisio)), erros: antes.erros.filter(x => fisios.includes(x.fisio)) };
+    return {
+      antes: temLista ? antes.divergencias.length : antes && antes.total != null ? antes.total : null, agora: agora.divergencias.length,
+      errosAntes: temLista ? antes.erros.length : null, errosAgora: agora.erros.length,
+      resolvidas: temLista ? [...sairam(antes.divergencias, agora.divergencias), ...sairam(antes.erros, agora.erros)] : [],
+      novas: temLista ? [...sairam(agora.divergencias, antes.divergencias), ...sairam(agora.erros, antes.erros)] : [],
+    };
+  }
+
+  const api = { problemas, comparar, fonte, montar, endereco, emPortugues, gerarLista, nomeDaLista };
+  if (node) module.exports = api; else root.Onde = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* O acesso aos arquivos que a conferidora colocou (File System Access, do Chrome), para "Conferir de novo".
+   Guarda só o acesso de leitura (o Chrome guarda nele o nome e o local do arquivo). Nada do que está na planilha.
+   A chave é a impressão digital do arquivo: o registro, protegido pelo PIN, é quem sabe de qual fisio e de que mês ele é. */
+(function (root) {
+  'use strict';
+  const BANCO = 'conferidor-arquivos', LOJA = 'acessos';
+  const temApi = () => typeof root.showOpenFilePicker === 'function';
+
+  function abrir() {
+    return new Promise((ok, erro) => {
+      const q = root.indexedDB.open(BANCO, 1);
+      q.onupgradeneeded = () => q.result.createObjectStore(LOJA);
+      q.onsuccess = () => ok(q.result);
+      q.onerror = () => erro(q.error);
+    });
+  }
+  async function usar(modo, f) {
+    const db = await abrir();
+    try {
+      return await new Promise((ok, erro) => {
+        const t = db.transaction(LOJA, modo), q = f(t.objectStore(LOJA));
+        t.oncomplete = () => ok(q && q.result);
+        t.onerror = t.onabort = () => erro(t.error);
+      });
+    } finally { db.close(); }
+  }
+  // Sem onde guardar (janela anônima, por exemplo), o botão só pede para escolher os arquivos.
+  const calado = p => p.catch(() => null);
+  const guardar = (hash, acesso) => calado(usar('readwrite', l => l.put(acesso, hash)));
+  const pegar = hash => calado(usar('readonly', l => l.get(hash)));
+  const tirar = hash => calado(usar('readwrite', l => l.delete(hash)));
+  const apagarTudo = () => new Promise(ok => {
+    try { const q = root.indexedDB.deleteDatabase(BANCO); q.onsuccess = q.onerror = q.onblocked = () => ok(); } catch (e) { ok(); }
+  });
+
+  // Lê o arquivo de novo, só com permissão de leitura. situacao: lido | sem_acesso | negado | sumiu | ilegivel
+  async function ler(acesso) {
+    if (!acesso) return { situacao: 'sem_acesso' };
+    try {
+      let p = await acesso.queryPermission({ mode: 'read' });
+      if (p !== 'granted') p = await acesso.requestPermission({ mode: 'read' });
+      if (p !== 'granted') return { situacao: 'negado' };
+      const arq = await acesso.getFile();
+      return { situacao: 'lido', nome: arq.name, bytes: new Uint8Array(await arq.arrayBuffer()), acesso };
+    } catch (e) {
+      return { situacao: e && e.name === 'NotFoundError' ? 'sumiu' : e && ['SecurityError', 'NotAllowedError'].includes(e.name) ? 'negado' : 'ilegivel' };
+    }
+  }
+
+  const TIPOS = [{ description: 'Planilhas', accept: {
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'],
+    'application/vnd.ms-excel.sheet.macroenabled.12': ['.xlsm'], 'application/vnd.oasis.opendocument.spreadsheet': ['.ods'] } }];
+  // A janela de escolher arquivos do Chrome. Devolve [] se a pessoa cancelou.
+  async function escolher() {
+    let acessos;
+    try { acessos = await root.showOpenFilePicker({ multiple: true, types: TIPOS }); }
+    catch (e) { if (e && e.name === 'AbortError') return []; throw e; }
+    return Promise.all(acessos.map(async acesso => ({ arquivo: await acesso.getFile(), acesso })));
+  }
+  // Arquivos soltos na página. Os acessos precisam ser pedidos na hora, antes de qualquer espera.
+  function soltos(dt) {
+    const arquivos = [...dt.files];
+    const itens = [...(dt.items || [])].filter(i => i.kind === 'file');
+    const pedidos = itens.map(i => { try { return i.getAsFileSystemHandle ? i.getAsFileSystemHandle().catch(() => null) : null; } catch (e) { return null; } });
+    return Promise.all(pedidos).then(hs => arquivos.map(arquivo => ({ arquivo, acesso: hs.find(x => x && x.kind === 'file' && x.name === arquivo.name) || null })));
+  }
+
+  root.Acesso = { temApi, guardar, pegar, tirar, apagarTudo, ler, escolher, soltos };
+})(window);
 
 </script>
 <script>/* Interface do Conferidor de Atendimentos. Usa Motor (motor.js), Cofre (cofre.js), Registro (registro.js),
    XLSX (SheetJS) e ExcelJS, todos embutidos na página. Nenhuma conexão de rede. */
 (function () {
   'use strict';
-  const M = window.Motor, C = window.Cofre, R = window.Registro, K = window.Correcao;
+  const M = window.Motor, C = window.Cofre, R = window.Registro, K = window.Correcao, O = window.Onde, A = window.Acesso;
   const INATIVIDADE_MS = 10 * 60 * 1000;
   const ACEITOS = '.xlsx,.xls,.xlsm,.ods';
 
@@ -3429,7 +3824,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     chave: null, chaves: null, pessoa: null, eventos: [], integro: true, problema: null, ilegivel: false,
     tela: 'conferir', arquivos: { fisio: [], clinica: [] }, resultado: null,
     trava: { modo: 'entrar', msg: null, form: {} }, ultimaAtividade: Date.now(),
-    mesPainel: null, correcao: { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }, ajustes: {}, avisoTela: null,
+    mesPainel: null, deNovo: null, correcao: { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }, ajustes: {}, avisoTela: null,
   };
   const est = () => R.estado(S.eventos);
   const registroBloqueado = () => S.ilegivel || !S.integro;
@@ -3454,7 +3849,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     renderTrava();
   }
   function bloquear(motivo) {
-    S.chave = null; S.pessoa = null; S.eventos = []; S.arquivos = { fisio: [], clinica: [] }; S.resultado = null;
+    S.chave = null; S.pessoa = null; S.eventos = []; S.arquivos = { fisio: [], clinica: [] }; S.resultado = null; S.deNovo = null;
     S.ajustes = {}; S.correcao = { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }; S.avisoTela = null;
     $('#tela').replaceChildren(); $('#avisos-fixos').replaceChildren(); $('#impressao-codigo').replaceChildren();
     mostrarTrava(S.chaves ? 'entrar' : 'inicio', motivo ? { tipo: 'info', texto: motivo } : null);
@@ -3751,12 +4146,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function avisar(tipo, texto) { S.avisoTela = { tipo, texto }; renderAvisosFixos(); window.scrollTo({ top: 0 }); }
 
   // ------------------------------------------------------------------ arquivos
+  // lista: [{ arquivo, acesso }] (o acesso só existe no Chrome e no Edge)
   async function adicionarArquivos(lado, lista) {
     const novos = [], deixados = [];
-    for (const arq of lista) {
+    for (const { arquivo: arq, acesso } of lista) {
       const auxiliar = M.arquivoAuxiliar(arq.name);
       if (auxiliar) { deixados.push(auxiliar); continue; }
-      const item = { id: novoId('arq'), nome: arq.name.normalize('NFC'), lado, form: {}, erro: null, plano: null };
+      const item = { id: novoId('arq'), nome: arq.name.normalize('NFC'), lado, acesso: acesso || null, form: {}, erro: null, plano: null };
       try {
         item.bytes = new Uint8Array(await arq.arrayBuffer());
         item.hash = await C.impressaoDigital(item.bytes);
@@ -3765,7 +4161,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     if (deixados.length) S.avisoTela = { tipo: 'info', texto: deixados.join(' ') };
     for (const item of novos) { if (!item.erro) prepararItem(item); S.arquivos[lado].push(item); }
-    S.resultado = null;
+    S.resultado = null; S.deNovo = null;
     render();
   }
   function nomesParaBlocos() { const s = est(); return [...s.fisios, ...Object.keys(s.apelidos)]; }
@@ -3781,6 +4177,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         : 'O nome deste arquivo diz que ele é a planilha de uma fisio, mas ele está no quadro 2 (planilha da clínica). Se estiver no quadro errado, tire o arquivo e coloque no quadro 1.') : null;
     const mesmos = s.envios.filter(x => x.hash === item.hash);
     item.envio = mesmos.filter(x => x.origem === item.lado).sort((a, b) => b.n - a.n)[0] || null;
+    guardarAcesso(item);
     const outro = mesmos.find(x => x.origem !== item.lado);
     item.avisoOutroLado = outro ? `Este mesmo arquivo já foi registrado como planilha ${outro.origem === 'fisio' ? `da fisio ${outro.fisio}` : 'da clínica'} (registro nº ${outro.n}). Confira se colocou no quadro certo.` : null;
     const sugerida = M.sugerirFisioPeloArquivo(item.nome, s.fisios, s.apelidos) || '';
@@ -3798,6 +4195,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
     }
   }
+  // Só depois do recebimento registrado, para o acesso ficar ligado à fisio e ao mês pelo registro.
+  function guardarAcesso(item) { if (item.acesso && item.envio) A.guardar(item.hash, item.acesso); }
   function tirarArquivo(lado, id) {
     S.arquivos[lado] = S.arquivos[lado].filter(x => x.id !== id);
     S.resultado = null;
@@ -3842,6 +4241,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
       const ultimo = S.eventos[S.eventos.length - 1];
       item.envio = est().envios.find(x => x.hash === item.hash && x.origem === item.lado && x.n <= ultimo.n && x.versao === d.versao) || null;
+      guardarAcesso(item);
       S.resultado = null;
     } catch (e) { item.msg = { tipo: 'erro', texto: e.message }; }
     render();
@@ -3855,16 +4255,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   // ------------------------------------------------------------------ tela Conferir
+  // Botão de escolher e área de soltar. receber([{ arquivo, acesso }])
+  function zonaDeArquivos(lado, rotulo, receber) {
+    const entregar = lista => { if (lista.length) receber(lista); };
+    const input = h('input', { type: 'file', accept: ACEITOS, multiple: true, id: 'entrada-' + lado, class: 'visualmente-oculto', hidden: true,
+      onchange: e => { const fs = [...e.target.files]; e.target.value = ''; entregar(fs.map(arquivo => ({ arquivo, acesso: null }))); } });
+    const escolher = async () => {
+      if (!A.temApi()) { input.click(); return; }
+      let lista;
+      try { lista = await A.escolher(); } catch (e) { input.click(); return; }
+      entregar(lista);
+    };
+    const zona = h('div', { class: 'soltar', 'data-lado': lado }, h('button', { type: 'button', class: 'botao botao-acao', onclick: escolher }, rotulo),
+      h('p', {}, 'Ou arraste os arquivos para cá. Aceita .xlsx, .xls, .xlsm e .ods.'), input);
+    zona.addEventListener('dragover', e => { e.preventDefault(); zona.classList.add('arrastando'); });
+    zona.addEventListener('dragleave', () => zona.classList.remove('arrastando'));
+    zona.addEventListener('drop', e => { e.preventDefault(); zona.classList.remove('arrastando'); A.soltos(e.dataTransfer).then(entregar); });
+    return zona;
+  }
   function telaConferir() {
     const quadro = (lado, numero, titulo, texto) => {
-      const input = h('input', { type: 'file', accept: ACEITOS, multiple: true, id: 'entrada-' + lado, class: 'visualmente-oculto', hidden: true,
-        onchange: e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) adicionarArquivos(lado, fs); } });
-      const zona = h('div', { class: 'soltar', 'data-lado': lado },
-        h('button', { type: 'button', class: 'botao botao-acao', onclick: () => input.click() }, lado === 'fisio' ? 'Escolher planilhas das fisios' : 'Escolher planilha da clínica'),
-        h('p', {}, 'Ou arraste os arquivos para cá. Aceita .xlsx, .xls, .xlsm e .ods.'), input);
-      zona.addEventListener('dragover', e => { e.preventDefault(); zona.classList.add('arrastando'); });
-      zona.addEventListener('dragleave', () => zona.classList.remove('arrastando'));
-      zona.addEventListener('drop', e => { e.preventDefault(); zona.classList.remove('arrastando'); const fs = [...e.dataTransfer.files]; if (fs.length) adicionarArquivos(lado, fs); });
+      const zona = zonaDeArquivos(lado, lado === 'fisio' ? 'Escolher planilhas das fisios' : 'Escolher planilha da clínica', lista => adicionarArquivos(lado, lista));
       return h('section', { class: 'cartao quadro', 'aria-label': titulo, 'data-quadro': lado },
         h('h3', {}, h('span', { class: 'numero-quadro', 'aria-hidden': 'true' }, numero), titulo),
         h('p', { class: 'dica' }, texto), zona,
@@ -3880,6 +4291,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       h('div', { class: 'area-conferir' },
         h('button', { type: 'button', id: 'btn-conferir', class: 'botao botao-grande', disabled: !ec.pode, onclick: conferirTudo }, ec.rotulo),
         h('p', { 'aria-live': 'polite' }, ec.texto)),
+      blocoDeNovo('conferir'),
       S.resultado ? telaResultado(S.resultado) : null);
   }
 
@@ -3912,6 +4324,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       } }, 'Cadastrar fisio'), h('button', { type: 'button', class: 'botao-link', onclick: () => { item.cadastrando = null; render(); } }, 'Cancelar')));
   }
 
+  const chegou = e => e.chegada === 'corrigida' ? `corrigida na clínica por ${e.enviadoPor} em ${fmtDataHora(e.emailEm)}` : `enviada por ${e.enviadoPor} · e-mail de ${fmtDataHora(e.emailEm)}`;
   function cartaoArquivo(item) {
     const topo = h('div', { class: 'arquivo-topo' }, h('span', { class: 'arquivo-nome' }, item.nome),
       h('button', { type: 'button', class: 'botao-x', 'aria-label': `Tirar ${item.nome}`, title: 'Tirar este arquivo', onclick: () => tirarArquivo(item.lado, item.id) }, '× Tirar'));
@@ -3926,7 +4339,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const e = item.envio;
       cartao.append(h('div', { class: 'registrado', role: 'status' }, h('span', { 'aria-hidden': 'true' }, '✓'),
         h('div', {}, `Recebimento registrado — versão ${e.versao}`,
-          h('small', {}, `${e.origem === 'fisio' ? `Fisio: ${e.fisio} · ` : ''}enviada por ${e.enviadoPor} · e-mail de ${fmtDataHora(e.emailEm)} · registrada em ${fmtDataHora(e.registradoEm)}`))));
+          h('small', {}, `${e.origem === 'fisio' ? `Fisio: ${e.fisio} · ` : ''}${chegou(e)} · registrada em ${fmtDataHora(e.registradoEm)}`))));
       return cartao;
     }
     cartao.append(formularioRecebimento(item));
@@ -4084,12 +4497,181 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       for (const r of resultados) {
         const x = r.res.resumo;
         await registrar('conferencia', { fisio: r.fisio, mesRef: x.mesRef, unidade: x.unidade, envios: r.envios.map(e => e.n),
-          resumo: { pacientes: x.pacientes, bate: x.bate, divergentes: x.divergentes, datasParaFicha: x.datasParaFicha, pelaFisio: x.pelaFisio, pelaClinica: x.pelaClinica, confirmado: x.confirmado, emDisputa: x.emDisputa } });
+          resumo: { pacientes: x.pacientes, bate: x.bate, divergentes: x.divergentes, datasParaFicha: x.datasParaFicha, pelaFisio: x.pelaFisio, pelaClinica: x.pelaClinica, confirmado: x.confirmado, emDisputa: x.emDisputa, divergencias: O.problemas(r.res, '').divergencias.length } });
       }
     } catch (e) { avisar('erro', e.message); return; }
     S.resultado = { resultados, avisos, semFisio, quando: new Date(), versao: 0, geradas: {} };
     render();
     const alvo = $('#resultado'); if (alvo) alvo.scrollIntoView({ block: 'start' });
+  }
+
+  // ------------------------------------------------------------------ conferir de novo
+  // alvo: { lado, nome, hash, envio, item (se a planilha está na tela), opcional }
+  const itensDoResultado = r => [...new Set(r.resultados.flatMap(x => [x.itemFisio, ...x.itensClinica]))];
+  const alvosDoResultado = r => itensDoResultado(r).map(item => ({ lado: item.lado, nome: item.nome, hash: item.hash, envio: item.envio, item }));
+  function alvosDoPainel(l, linhas) {
+    const s = est();
+    const usados = l.conferencia ? s.envios.filter(e => e.origem === 'clinica' && (l.conferencia.envios || []).includes(e.n)) : [];
+    const clinica = usados.length > 1 ? usados : [l.envioClinica];
+    // a planilha com várias fisios é conferida com todas elas
+    const varias = clinica.some(e => e.separacao && e.separacao.modo !== 'uma');
+    const fisio = varias ? linhas.filter(x => x.envioFisio && x.envioClinica && clinica.some(c => c.n === x.envioClinica.n)).map(x => x.envioFisio) : [l.envioFisio];
+    return [...fisio, ...clinica].map(e => ({ lado: e.origem, nome: e.arquivo, hash: e.hash, envio: e, item: S.arquivos[e.origem].find(i => i.hash === e.hash && i.plano) || null,
+      opcional: e.origem === 'fisio' && e.fisio !== l.fisio }));
+  }
+  const problemasDoResultado = r => {
+    const varias = r.resultados.length > 1, ps = r.resultados.map(x => O.problemas(x.res, x.fisio, varias));
+    return { divergencias: ps.flatMap(p => p.divergencias), erros: ps.flatMap(p => p.erros) };
+  };
+
+  // op: { antes: {total}, sempre: confere mesmo sem mudança (versão registrada que ainda não foi conferida) }
+  async function conferirDeNovo(onde, alvos, op) {
+    const dn = S.deNovo = { onde, alvos, lendo: true, ...(op || {}) };
+    if (!dn.antes && S.resultado && alvos.every(a => a.item)) dn.antes = problemasDoResultado(S.resultado);
+    if (!A.temApi()) { dn.lendo = false; dn.escolher = alvos.map(a => ({ alvo: a, por: 'sem_acesso' })); render(); abrirEscolha(); return; }
+    render();
+    for (const a of alvos) {
+      a.lido = await A.ler((a.item && a.item.acesso) || await A.pegar(a.hash));
+      if (a.lido.bytes) a.lido.hash = await C.impressaoDigital(a.lido.bytes);
+    }
+    if (S.deNovo !== dn || !S.chave) return;
+    await seguirDeNovo(dn);
+  }
+  const abrirEscolha = () => { const i = $('#entrada-denovo'); if (i) i.click(); };
+
+  async function seguirDeNovo(dn) {
+    dn.lendo = false; dn.escolher = null; dn.msg = null;
+    dn.alvos = dn.alvos.filter(a => a.lido.situacao === 'lido' || !a.opcional);
+    const nomes = sit => dn.alvos.filter(a => a.lido.situacao === sit).map(a => `"${a.nome}"`).join(' e ');
+    if (nomes('negado')) dn.msg = { tipo: 'alerta', texto: `O navegador não liberou a leitura de ${nomes('negado')}. Clique em "Conferir de novo" e escolha Permitir.` };
+    else if (nomes('ilegivel')) dn.msg = { tipo: 'alerta', texto: `Não consegui ler ${nomes('ilegivel')}. Salve e feche a planilha no Excel e clique em "Conferir de novo".` };
+    else if (nomes('sumiu') || nomes('sem_acesso')) dn.escolher = dn.alvos.filter(a => a.lido.situacao !== 'lido').map(a => ({ alvo: a, por: a.lido.situacao }));
+    if (dn.msg || dn.escolher) { render(); return; }
+    const mudou = a => a.lido.hash !== a.hash;
+    if (!dn.alvos.some(mudou) && !dn.sempre) {
+      dn.msg = { tipo: 'info', texto: 'As planilhas não mudaram desde a última conferência. Se você corrigiu no Excel, salve a planilha e clique de novo.' };
+      render(); return;
+    }
+    dn.fisioMudou = dn.alvos.filter(a => a.lado === 'fisio' && mudou(a));
+    if (dn.fisioMudou.length) { render(); return; }
+    await aplicarDeNovo(dn);
+  }
+
+  // Arquivos escolhidos à mão: cada um volta para o lugar dele, pelo conteúdo, pelo nome ou pelo que sobrou.
+  async function receberDeNovo(dn, lista) {
+    const faltam = dn.escolher.map(x => x.alvo), lidos = [];
+    for (const { arquivo, acesso } of lista) {
+      try { const bytes = new Uint8Array(await arquivo.arrayBuffer()); lidos.push({ situacao: 'lido', nome: arquivo.name.normalize('NFC'), bytes, acesso, hash: await C.impressaoDigital(bytes) }); }
+      catch (e) { lidos.push({ situacao: 'ilegivel', nome: arquivo.name }); }
+    }
+    if (S.deNovo !== dn || !S.chave) return;
+    const pares = new Map(), livres = () => faltam.filter(a => !pares.has(a)), soltos = () => lidos.filter(l => ![...pares.values()].includes(l));
+    const casar = regra => { for (const l of soltos()) { const c = livres().filter(a => regra(a, l)); if (c.length === 1) pares.set(c[0], l); } };
+    casar((a, l) => a.hash === l.hash);
+    casar((a, l) => a.nome === l.nome);
+    casar((a, l) => M.ladoPeloNome(l.nome) === a.lado);
+    if (soltos().length === 1 && livres().length === 1) pares.set(livres()[0], soltos()[0]);
+    if (soltos().length) {
+      dn.msg = { tipo: 'alerta', texto: `Não sei de quem é ${soltos().map(l => `"${l.nome}"`).join(' e ')}. Escolha as planilhas com o mesmo nome de antes.` };
+      render(); return;
+    }
+    for (const [a, l] of pares) a.lido = l;
+    // a que não foi escolhida e continua na tela vale como está
+    for (const a of livres()) a.lido = a.item && a.item.bytes && !(a.lido && a.lido.situacao === 'sumiu') ? { situacao: 'lido', nome: a.nome, bytes: a.item.bytes, hash: a.hash, acesso: a.item.acesso } : a.lido || { situacao: 'sem_acesso' };
+    await seguirDeNovo(dn);
+  }
+
+  function itemDeNovo(a) {
+    const l = a.lido;
+    if (a.item && l.hash === a.hash) { if (l.acesso) { a.item.acesso = l.acesso; guardarAcesso(a.item); } return a.item; }
+    const item = { id: novoId('arq'), nome: (l.nome || a.nome).normalize('NFC'), lado: a.lado, acesso: l.acesso || null, form: {}, erro: null, plano: null, bytes: l.bytes, hash: l.hash };
+    prepararItem(item);
+    if (item.erro) throw new Error(`"${item.nome}": ${item.erro}`);
+    return item;
+  }
+  // A planilha corrigida na clínica entra como versão nova, sem perguntar a data do e-mail.
+  async function registrarCorrigida(item, a) {
+    const sep = a.envio.separacao;
+    if (sep) item.sep = { modo: sep.modo, fisioUnica: sep.modo === 'uma' ? (sep.fisios || [])[0] : '', mapa: { ...item.sep.mapa, ...(sep.mapa || {}) }, atribuicoes: { ...(sep.atribuicoes || {}) } };
+    item.form = { enviadoPor: quemSou() || 'Clínica', emailEm: localISO(new Date()), observacao: '' };
+    const d = { ...dadosDoEnvio(item), chegada: 'corrigida' };
+    const problema = R.validarEnvio(d, Date.now());
+    if (problema) throw new Error(problema);
+    d.versao = R.situacaoDoArquivo(S.eventos, d).versao;
+    await registrar('envio', d);
+    item.envio = est().envios.filter(e => e.hash === item.hash && e.origem === 'clinica').sort((x, y) => y.n - x.n)[0];
+    guardarAcesso(item);
+    if (a.hash !== item.hash) A.tirar(a.hash); // o arquivo é o mesmo: o acesso antigo não leva mais à versão antiga
+  }
+  async function aplicarDeNovo(dn) {
+    try {
+      const itens = dn.alvos.map(a => itemDeNovo(a)); // lê todas antes de registrar qualquer coisa
+      for (const [i, a] of dn.alvos.entries()) if (a.lado === 'clinica' && a.lido.hash !== a.hash) await registrarCorrigida(itens[i], a);
+      trocarItens(dn, itens);
+      S.tela = 'conferir'; S.resultado = null; S.deNovo = null;
+      await conferirTudo();
+      if (S.resultado) { S.resultado.comparacao = O.comparar(dn.antes, problemasDoResultado(S.resultado), S.resultado.resultados.map(x => x.fisio)); irPara('conferir'); const t = $('#resultado'); if (t) t.scrollIntoView({ block: 'start' }); }
+    } catch (e) { S.deNovo = dn; dn.fisioMudou = null; dn.msg = { tipo: 'erro', texto: `Não consegui conferir de novo. ${e.message}` }; render(); }
+  }
+  // As planilhas lidas agora tomam o lugar das antigas. Pelo painel, ficam só as da conferência pedida e o que ainda não foi registrado.
+  function trocarItens(dn, itens) {
+    for (const lado of ['fisio', 'clinica']) {
+      const novos = itens.filter(i => i.lado === lado), lidos = dn.alvos.map(a => a.item);
+      const ficam = S.arquivos[lado].filter(i => !novos.includes(i) && !lidos.includes(i) && (dn.onde === 'conferir' || !i.envio));
+      S.arquivos[lado] = [...novos, ...ficam];
+    }
+  }
+  // A fisio mudou no computador: registra o recebimento como sempre, com a data do e-mail.
+  async function registrarFisioNova(dn) {
+    try {
+      const itens = dn.alvos.map(a => itemDeNovo(a));
+      for (const [i, a] of dn.alvos.entries()) {
+        if (a.lido.hash === a.hash) continue;
+        if (a.lado === 'clinica') await registrarCorrigida(itens[i], a);
+        else if (!itens[i].envio) itens[i].form = { fisio: a.envio.fisio, enviadoPor: a.envio.enviadoPor, emailEm: '', observacao: '' };
+      }
+      trocarItens(dn, itens);
+      S.resultado = null; S.deNovo = null;
+      S.avisoTela = { tipo: 'info', texto: 'Registre o recebimento da planilha nova da fisio, com a data e a hora do e-mail, e clique em Conferir.' };
+      irPara('conferir'); window.scrollTo({ top: 0 });
+    } catch (e) { dn.fisioMudou = null; dn.msg = { tipo: 'erro', texto: `Não consegui ler a planilha nova. ${e.message}` }; render(); }
+  }
+  // Cancelar: a planilha da fisio que vale é a registrada. Se a da clínica também mudou, confere com ela.
+  async function cancelarFisioNova(dn) {
+    const clinicaMudou = dn.alvos.some(a => a.lado === 'clinica' && a.lido.hash !== a.hash);
+    if (!clinicaMudou || dn.fisioMudou.some(a => !a.item)) { S.deNovo = null; render(); return; }
+    for (const a of dn.fisioMudou) a.lido = { situacao: 'lido', nome: a.nome, bytes: a.item.bytes, hash: a.hash, acesso: null };
+    await aplicarDeNovo(dn);
+  }
+
+  function blocoDeNovo(onde) {
+    const dn = S.deNovo;
+    if (!dn || dn.onde !== onde) return null;
+    const partes = [];
+    if (dn.lendo) partes.push(msg('info', 'Lendo as planilhas de novo…'));
+    if (dn.msg) partes.push(msg(dn.msg.tipo, dn.msg.texto));
+    if (dn.fisioMudou && dn.fisioMudou.length) partes.push(msg('alerta', h('p', {}, h('b', {}, dn.fisioMudou.length > 1 ? `As planilhas de ${dn.fisioMudou.map(a => a.envio.fisio).join(' e ')} mudaram neste computador. ` : 'A planilha da fisio mudou neste computador. '),
+      'Uma versão nova da fisio deve chegar por e-mail.'),
+      h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao', onclick: () => registrarFisioNova(dn) }, 'Registrar o recebimento'),
+        h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => cancelarFisioNova(dn) }, 'Cancelar'))));
+    if (dn.escolher) {
+      const sumiram = dn.escolher.filter(x => x.por === 'sumiu');
+      partes.push(h('h3', {}, 'Conferir de novo'),
+        sumiram.length ? msg('alerta', `Não achei ${sumiram.map(x => `"${x.alvo.nome}"`).join(' e ')}. O arquivo sumiu ou mudou de nome. Escolha o arquivo de novo.`) : null,
+        h('p', {}, dn.escolher.length > 1 ? 'Escolha as planilhas de uma vez, ou arraste todas juntas:' : 'Escolha a planilha:'),
+        h('ul', {}, dn.escolher.map(x => h('li', {}, `${x.alvo.lado === 'fisio' ? `Planilha de ${x.alvo.envio.fisio}` : 'Planilha da clínica'}: ${x.alvo.nome}`))),
+        zonaDeArquivos('denovo', dn.escolher.length > 1 ? 'Escolher as planilhas' : 'Escolher a planilha', lista => receberDeNovo(dn, lista)),
+        h('button', { type: 'button', class: 'botao-link', onclick: () => { S.deNovo = null; render(); } }, 'Cancelar'));
+    }
+    return h('section', { class: 'cartao de-novo', 'aria-label': 'Conferir de novo', 'aria-live': 'polite' }, partes);
+  }
+  function resumoAntesAgora(c) {
+    const n = q => M.plural(q, 'divergência', 'divergências');
+    return h('div', { class: 'antes-agora', role: 'status' },
+      h('p', { class: 'antes-agora-numeros' }, c.antes != null ? `Antes: ${n(c.antes)}. Agora: ${c.agora}.` : `Agora: ${n(c.agora)}.`),
+      c.errosAntes ? h('p', {}, `Erros na planilha da clínica. Antes: ${c.errosAntes}. Agora: ${c.errosAgora}.`) : null,
+      c.resolvidas.length ? [h('p', {}, h('b', {}, `Resolvidas (${c.resolvidas.length})`)), h('ul', {}, c.resolvidas.map(t => h('li', {}, t)))] : null,
+      c.novas.length ? [h('p', {}, h('b', {}, `Apareceram agora (${c.novas.length})`)), h('ul', {}, c.novas.map(t => h('li', {}, t)))] : null);
   }
 
   // ------------------------------------------------------------------ correção assistida
@@ -4379,6 +4961,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function telaResultado(r) {
     const varias = r.resultados.length > 1;
     const partes = [h('h2', { id: 'resultado', tabindex: '-1' }, varias ? `Resultado: ${r.resultados.length} fisios` : 'Resultado')];
+    if (r.comparacao) partes.push(resumoAntesAgora(r.comparacao));
+    if (r.resultados.length) partes.push(h('div', { class: 'botoes linha-de-novo' }, h('button', { type: 'button', class: 'botao botao-secundario', disabled: registroBloqueado() || !!(S.deNovo && S.deNovo.lendo),
+      onclick: () => conferirDeNovo('conferir', alvosDoResultado(r)) }, 'Conferir de novo'), h('p', { class: 'dica' }, 'Corrigiu a planilha da clínica no Excel? Salve e clique aqui.')));
     if (r.avisos.length) partes.push(msg('alerta', h('ul', { class: 'lista-avisos' }, r.avisos.map(a => h('li', {}, a)))));
     if (!r.resultados.length) partes.push(msg('erro', 'Nenhuma fisio pôde ser conferida. Veja os avisos acima.'));
     if (varias) {
@@ -4510,6 +5095,52 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return h('p', { class: 'resumo-datas ' + (s.datasParaFicha ? 'resumo-datas-alerta' : 'resumo-datas-ok'), 'data-resumo-datas': '' }, h('span', { 'aria-hidden': 'true' }, s.datasParaFicha ? '! ' : '✓ '), texto);
   }
 
+  // ---- onde corrigir: a célula de cada problema
+  function ondeDe(x, r) {
+    if (x.onde && x.onde.versao === r.versao) return x.onde;
+    try {
+      const fontes = { fisio: [O.fonte(window.XLSX, x.itemFisio)], clinica: x.itensClinica.map(i => O.fonte(window.XLSX, i)) };
+      x.onde = { versao: r.versao, ...O.montar(fontes, x.res, x.correcao ? x.correcao.decisoes : {}) };
+    } catch (e) { x.onde = { versao: r.versao, erro: e, pacientes: new Map(), alertas: new Map(), clinica: [], fisio: [] }; }
+    return x.onde;
+  }
+  const DICA_CELULA = 'conferidor.dica_celula'; // só diz se a dica do Excel já apareceu
+  async function copiarCelula(botao, endereco) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(endereco); ok = true; } catch (e) {
+      const t = h('textarea', { class: 'visualmente-oculto', readonly: true }); t.value = endereco;
+      document.body.append(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { /* fica sem copiar */ }
+      t.remove(); botao.focus({ preventScroll: true });
+    }
+    const caixa = botao.closest('li, .onde-erro'), aviso = caixa.querySelector('.onde-aviso');
+    aviso.textContent = ok ? '✓ Copiada.' : `Não consegui copiar. Digite no Excel: ${endereco}`;
+    if (ok && !armaz.getItem(DICA_CELULA)) {
+      aviso.textContent += ' No Excel, aperte Ctrl+G, cole e aperte Enter.';
+      try { armaz.setItem(DICA_CELULA, '1'); } catch (e) { /* a dica aparece de novo */ }
+    }
+  }
+  function linhaOnde(l, comFazer, curta) {
+    const daFisio = l.lado === 'fisio';
+    return [h('span', {}, curta ? 'Onde corrigir:' : `Planilha ${daFisio ? 'da fisio' : 'da clínica'} · aba ${l.aba}`, l.ref ? [curta ? ' célula ' : ' · célula ', h('b', {}, l.ref)] : null, ` (${l.campo})`),
+      comFazer && !/^lançar/.test(l.campo) ? h('span', {}, l.fazer) : null,
+      daFisio ? h('span', { class: 'onde-fisio' }, 'A fisio corrige. Isto vai no arquivo para a fisio.')
+        : l.ref ? h('button', { type: 'button', class: 'botao-link botao-copiar', 'aria-label': `Copiar célula ${l.ref}`, onclick: e => copiarCelula(e.currentTarget, l.endereco) }, 'Copiar célula') : null,
+      h('span', { class: 'onde-aviso', role: 'status' })];
+  }
+  function areaOnde(onde, pac) {
+    const x = onde.pacientes.get(pac);
+    if (!x) return null; // sem as células, melhor não dizer nada do que dizer que está certo
+    const linhas = [...x.mudar, ...x.erros];
+    return h('div', { class: 'onde' + (linhas.length ? '' : ' onde-curta'), 'data-onde': pac.nome }, h('b', { class: 'onde-titulo' }, 'Onde corrigir'),
+      linhas.length ? h('ul', {}, linhas.map(l => h('li', {}, linhaOnde(l, x.mudar.includes(l))))) : null,
+      x.fica || !linhas.length ? h('p', {}, linhas.length ? 'O resto fica como está na clínica.' : 'Fica como está na clínica.') : null);
+  }
+  function ondeDoErro(onde, a) {
+    const l = onde.alertas.get(a);
+    return l ? h('div', { class: 'onde-erro' }, linhaOnde(l, false, true)) : null;
+  }
+
   function resultadoFisio(x, r) {
     const res = x.res, s = res.resumo;
     const partes = [h('h3', {}, `${x.fisio} — ${M.nomeMes(s.mesRef)}${s.unidade ? ' — ' + s.unidade : ''}`)];
@@ -4521,18 +5152,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       numero('bate', 'Confirmado', brl(s.confirmado), 'pelas duas planilhas'), numero('diverge', 'Em disputa', brl(s.emDisputa), 'depende das suas decisões')));
     partes.push(resumoDasDatas(s));
     if (res.avisos.length) partes.push(h('div', {}, h('h4', {}, 'Avisos'), msg('alerta', h('ul', { class: 'lista-avisos' }, res.avisos.map(a => h('li', {}, a.texto))))));
+    const onde = ondeDe(x, r);
     for (const p of res.pares) {
       const div = p.pacientes.filter(x2 => x2.status !== 'bate');
       partes.push(h('h4', {}, `Divergências — ${p.tipoNome}, ${M.nomeMes(p.mesRef)}`), h('p', { class: 'dica' }, `Aba da fisio: "${p.abaFisio}". Aba da clínica: "${p.abaClinica}".`));
       if (!div.length) partes.push(msg('ok', '✓ Nenhuma divergência nesta aba.'));
       else partes.push(tabela(['Paciente', 'O que não bate', 'Datas a conferir', { t: 'Repasse da fisio', cls: 'num' }, { t: 'Repasse da clínica', cls: 'num' }, { t: 'Em disputa', cls: 'num' }],
-        div.map(pac => h('tr', { class: 'linha-diverge' },
+        div.flatMap(pac => [h('tr', { class: 'linha-diverge' },
           h('td', {}, h('b', {}, pac.nome), h('br'), pilulaSituacao(pac.status)),
           h('td', {}, h('ul', {}, pac.problemas.map(q => h('li', {}, q.texto)))),
           h('td', { class: 'datas-ficha' }, pac.datasParaFicha.length ? pac.datasParaFicha.map(M.fmtDia).join(', ')
             : pac.datasAmbas.length ? h('span', { class: 'datas-iguais' }, `✓ ${M.plural(pac.datasAmbas.length, 'data igual', 'datas iguais')} nas duas planilhas`) : '—',
             verNoCalendario(pac, p.mesRef)),
-          h('td', { class: 'num' }, brl(pac.valores.pelaFisio)), h('td', { class: 'num' }, brl(pac.valores.pelaClinica)), h('td', { class: 'num' }, brl(pac.valores.emDisputa)))),
+          h('td', { class: 'num' }, brl(pac.valores.pelaFisio)), h('td', { class: 'num' }, brl(pac.valores.pelaClinica)), h('td', { class: 'num' }, brl(pac.valores.emDisputa))),
+          h('tr', { class: 'linha-onde' }, h('td', { colspan: '6' }, areaOnde(onde, pac)))]),
         { class: 'tabela-divergencias', 'aria-label': `Divergências ${p.tipoNome}` }));
     }
     const todos = res.pares.flatMap(p => p.pacientes.map(pac => ({ p, pac })));
@@ -4547,7 +5180,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!erros.length) partes.push(msg('ok', '✓ Nenhum erro dentro das planilhas.'));
     else partes.push(tabela(['Planilha', 'Aba', { t: 'Linha', cls: 'num' }, 'Paciente', 'Problema', { t: 'Efeito no repasse', cls: 'num' }],
       erros.map(a => h('tr', { class: 'linha-alerta' }, h('td', {}, a.lado === 'fisio' ? 'Fisio' : 'Clínica'), h('td', {}, a.aba), h('td', { class: 'num' }, a.linha || '—'),
-        h('td', {}, a.paciente || '—'), h('td', {}, h('span', { 'aria-hidden': 'true' }, '! '), a.texto), h('td', { class: 'num' }, a.impacto == null ? '—' : (a.impacto > 0 ? '+' : '') + brl(a.impacto)))),
+        h('td', {}, a.paciente || '—'), h('td', {}, h('span', { 'aria-hidden': 'true' }, '! '), a.texto, ondeDoErro(onde, a)), h('td', { class: 'num' }, a.impacto == null ? '—' : (a.impacto > 0 ? '+' : '') + brl(a.impacto)))),
       { class: 'tabela-erros', 'aria-label': 'Erros dentro das planilhas' }));
     partes.push(...secaoSemExpediente(res.diasSemExpediente || []), secaoAtencao(res.atencao));
     if (x.correcao) partes.push(blocoResolver(x, r));
@@ -4556,10 +5189,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     partes.push(h('h4', {}, 'Baixar'),
       h('div', { class: 'botoes' },
         h('button', { type: 'button', class: 'botao', onclick: () => baixarSaida(x, r, 'completa') }, 'Baixar conferência completa'),
-        h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => baixarSaida(x, r, 'para_fisio') }, 'Baixar arquivo para a fisio')),
+        h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => baixarSaida(x, r, 'para_fisio') }, 'Baixar arquivo para a fisio'),
+        h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => baixarLista(x, r) }, 'Baixar lista para corrigir')),
       h('label', { class: 'opcao' }, h('input', { type: 'checkbox', checked: opcoes.datasClinica, onchange: e => { opcoes.datasClinica = e.target.checked; } }),
         h('span', {}, 'Incluir no arquivo da fisio as datas que só a clínica lançou')),
-      h('p', { class: 'dica' }, 'A conferência completa fica só com você. O arquivo para a fisio tem só os pacientes dela e as datas a confirmar, sem valores. Depois das suas decisões, ele mostra também o resultado da conferência.'));
+      h('p', { class: 'dica' }, 'A conferência completa fica só com você. O arquivo para a fisio tem só os pacientes dela e as datas a confirmar, sem valores. Depois das suas decisões, ele mostra também o resultado da conferência.'),
+      h('p', { class: 'dica' }, 'A lista para corrigir mostra cada célula da planilha da clínica que precisa mudar, com um link para ela. Salve a lista na mesma pasta da planilha da clínica.'));
     return h('div', { class: 'resultado-fisio', 'data-fisio': x.fisio }, partes);
   }
 
@@ -4572,11 +5207,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         { 'aria-label': 'Sem fisio identificada' }));
   }
 
+  async function baixarLista(x, r) {
+    try {
+      const nome = O.nomeDaLista(x.fisio, x.res.resumo.mesRef);
+      const onde = ondeDe(x, r);
+      if (onde.erro) throw onde.erro;
+      const bytes = await O.gerarLista(window.ExcelJS, window.XLSX, onde, { fisio: x.fisio });
+      if (!registroBloqueado()) await registrar('saida', { fisio: x.fisio, mesRef: x.res.resumo.mesRef, tipo: 'lista', arquivo: nome });
+      baixar(nome, bytes, XLSX_MIME);
+    } catch (e) { avisar('erro', 'Não consegui gerar a lista: ' + e.message); }
+  }
+
   async function baixarSaida(x, r, tipo) {
     try {
       const s = est();
       const nomes = M.nomesDosArquivos(x.fisio, x.res.resumo.mesRef);
-      const envios = x.envios.map(e => ({ ...e, emailEmTexto: fmtDataHora(e.emailEm), registradoEmTexto: fmtDataHora(e.registradoEm) }));
+      const envios = x.envios.map(e => ({ ...e, emailEmTexto: (e.chegada === 'corrigida' ? 'Corrigida na clínica: ' : '') + fmtDataHora(e.emailEm), registradoEmTexto: fmtDataHora(e.registradoEm) }));
       const info = { fisio: x.fisio, conferidoEm: fmtDataHora(x.quando), conferidora: s.conferidora, envios, semFisio: r.semFisio,
         ficha: x.correcao ? K.resultadoDaFicha(x.res, x.correcao.decisoes, !!(x.opcoes && x.opcoes.datasClinica)) : null };
       const bytes = tipo === 'completa' ? await M.gerarCompleta(window.ExcelJS, x.res, info) : await M.gerarParaFisio(window.ExcelJS, x.res, info, !!(x.opcoes && x.opcoes.datasClinica));
@@ -4587,21 +5233,31 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   // ------------------------------------------------------------------ Painel
+  // Com o resultado ainda na tela, dá para dizer o que foi resolvido; senão, só o total da última conferência.
+  function antesNoPainel(l, linhas) {
+    if (S.resultado && S.resultado.resultados.some(x => x.fisio === l.fisio && x.res.resumo.mesRef === l.conferencia.mesRef)) return problemasDoResultado(S.resultado);
+    const confs = alvosDoPainel(l, linhas).filter(a => a.lado === 'fisio').map(a => linhas.find(x => x.fisio === a.envio.fisio).conferencia);
+    const ns = confs.map(c => c && c.resumo ? c.resumo.divergencias : null);
+    return { total: ns.some(n => n == null) ? null : ns.reduce((t, n) => t + n, 0) };
+  }
   function telaPainel() {
     const meses = [...new Set([mesAtual(), ...R.mesesComEnvio(S.eventos)])].sort().reverse();
     if (!S.mesPainel) S.mesPainel = R.mesesComEnvio(S.eventos)[0] || mesAtual();
     if (!meses.includes(S.mesPainel)) meses.unshift(S.mesPainel);
     const linhas = R.painel(S.eventos, S.mesPainel);
-    const env = e => e ? h('div', {}, h('b', {}, `Versão ${e.versao}`), h('br'), `Enviada por ${e.enviadoPor}`, h('br'), `E-mail: ${fmtDataHora(e.emailEm)}`, h('br'),
+    const env = e => e ? h('div', {}, h('b', {}, `Versão ${e.versao}`), h('br'), e.chegada === 'corrigida' ? `Corrigida na clínica por ${e.enviadoPor}` : `Enviada por ${e.enviadoPor}`, h('br'), `${e.chegada === 'corrigida' ? 'Em' : 'E-mail:'} ${fmtDataHora(e.emailEm)}`, h('br'),
       h('span', { class: 'dica' }, `Registrada em ${fmtDataHora(e.registradoEm)}`), e.origem === 'clinica' && (e.fisios || []).length > 1 ? h('span', { class: 'dica' }, `Planilha com várias fisios (${e.arquivo})`) : null) : h('span', { class: 'dica' }, 'Ainda não chegou');
     const pil = { aguardando_duas: 'neutra', aguardando_fisio: 'alerta', aguardando_clinica: 'alerta', pronta: 'alerta', versao_nova: 'alerta', conferida: 'bate' };
     return h('div', {},
       h('div', { class: 'titulo-tela' }, h('h2', {}, 'Painel do mês'), h('p', {}, 'Uma linha por fisio, com as duas planilhas e a situação.')),
+      blocoDeNovo('painel'),
       h('div', { class: 'cartao' },
         campo('Mês', h('select', { id: 'filtro-mes', onchange: e => { S.mesPainel = e.target.value; render(); } }, meses.map(m => h('option', { value: m, selected: m === S.mesPainel }, M.nomeMes(m))))),
         linhas.length ? tabela(['Fisio', 'Planilha da fisio', 'Planilha da clínica', 'Situação'],
           linhas.map(l => h('tr', { 'data-fisio': l.fisio }, h('td', {}, h('b', {}, l.fisio)), h('td', {}, env(l.envioFisio)), h('td', {}, env(l.envioClinica)),
-            h('td', {}, pilula(l.situacao === 'conferida' && l.conferencia.resumo && l.conferencia.resumo.divergentes ? 'diverge' : pil[l.situacao], l.texto)))),
+            h('td', {}, pilula(l.situacao === 'conferida' && l.conferencia.resumo && l.conferencia.resumo.divergentes ? 'diverge' : pil[l.situacao], l.texto),
+              ['conferida', 'versao_nova'].includes(l.situacao) ? h('div', {}, h('button', { type: 'button', class: 'botao-link', disabled: registroBloqueado() || !!(S.deNovo && S.deNovo.lendo), 'aria-label': `Conferir de novo: ${l.fisio}`,
+                onclick: () => conferirDeNovo('painel', alvosDoPainel(l, linhas), { sempre: l.situacao === 'versao_nova', antes: antesNoPainel(l, linhas) }) }, 'Conferir de novo')) : null))),
           { class: 'tabela-painel', 'aria-label': 'Painel' })
           : msg('info', 'Nenhuma fisio cadastrada ainda. Cadastre em "Backup e ajustes" ou ao registrar a primeira planilha.')));
   }
@@ -4610,9 +5266,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function descreverEvento(e, s) {
     const d = e.dados;
     switch (e.tipo) {
-      case 'envio': return `Planilha ${d.origem === 'fisio' ? `da fisio ${d.fisio}` : `da clínica (${(d.fisios || []).join(', ') || 'sem fisio'})`}, versão ${d.versao}: "${d.arquivo}". Enviada por ${d.enviadoPor}, e-mail de ${fmtDataHora(d.emailEm)}. ${M.nomeMes(d.mesRef)}${d.unidade ? ', ' + d.unidade : ''}.${d.observacao ? ' Observação: ' + d.observacao : ''}`;
+      case 'envio': return `Planilha ${d.origem === 'fisio' ? `da fisio ${d.fisio}` : `da clínica (${(d.fisios || []).join(', ') || 'sem fisio'})`}, versão ${d.versao}: "${d.arquivo}". ${d.chegada === 'corrigida' ? `Corrigida na clínica por ${d.enviadoPor}, em` : `Enviada por ${d.enviadoPor}, e-mail de`} ${fmtDataHora(d.emailEm)}. ${M.nomeMes(d.mesRef)}${d.unidade ? ', ' + d.unidade : ''}.${d.observacao ? ' Observação: ' + d.observacao : ''}`;
       case 'conferencia': return `Conferência de ${d.fisio}, ${M.nomeMes(d.mesRef)}: ${d.resumo.pacientes} pacientes, ${d.resumo.divergentes} com divergência, ${d.resumo.datasParaFicha} datas a conferir. Repasse pela fisio ${brl(d.resumo.pelaFisio)}, pela clínica ${brl(d.resumo.pelaClinica)}, confirmado ${brl(d.resumo.confirmado)}. Usou os registros nº ${d.envios.join(', ')}.`;
-      case 'saida': return `Arquivo gerado (${d.tipo === 'completa' ? 'conferência completa' : 'para a fisio'}): ${d.arquivo}.`;
+      case 'saida': return `Arquivo gerado (${{ completa: 'conferência completa', lista: 'lista para corrigir' }[d.tipo] || 'para a fisio'}): ${d.arquivo}.`;
       case 'correcao': { const alvo = s.porN[d.envio]; return `Correção do registro nº ${d.envio}${alvo ? ` ("${alvo.dados.arquivo}")` : ''}: ${R.CAMPOS_CORRIGIVEIS[d.campo] || d.campo} passa a ser "${d.campo === 'emailEm' ? fmtDataHora(d.valor) : d.valor}". Motivo: ${d.motivo}.`; }
       case 'fisio_cadastrada': return `Fisio cadastrada: ${d.nome}.`;
       case 'apelido': return `"${d.apelido}" ligado à fisio ${d.fisio}.`;
@@ -4758,6 +5414,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const chaves = [];
       try { for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k && k.startsWith('conferidor.')) chaves.push(k); } } catch (e) { /* nada */ }
       for (const k of new Set([...chaves, ...Object.values(R.CHAVES)])) armaz.removeItem(k);
+      await A.apagarTudo();
       S.chaves = null; S.integro = true; S.ilegivel = false; S.problema = null;
       bloquear('Tudo deste aparelho foi apagado. Crie um PIN novo para começar, ou restaure um backup.');
     } catch (e) { a.apagarMsg = { tipo: 'erro', texto: e.message }; render(); }
@@ -4847,6 +5504,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       h('div', { class: 'botoes' }, h('button', { type: 'button', class: 'botao', onclick: trocarPinNosAjustes }, 'Trocar PIN')));
     const privacidade = h('section', { class: 'cartao' }, h('h3', {}, 'Privacidade'),
       h('p', {}, 'As planilhas têm nomes de pacientes e datas de atendimento: são dados de saúde, protegidos pela LGPD. Esta aplicação funciona só neste aparelho e não manda nada para a internet. As planilhas não ficam guardadas: somem ao bloquear ou fechar. Fica guardado só o registro (quem enviou, quando, a impressão digital do arquivo e o resumo das conferências), protegido com o PIN.'),
+      h('p', {}, 'Para o botão "Conferir de novo", o navegador lembra o nome e o local dos arquivos neste computador. O PIN não protege isso.'),
       h('p', {}, h('b', {}, 'O que o PIN não protege:')),
       h('ul', { class: 'lista-simples' },
         h('li', {}, 'Os arquivos baixados (a conferência completa e o backup) e os e-mails. Guarde esses arquivos numa pasta da clínica, longe de outras pessoas.'),
