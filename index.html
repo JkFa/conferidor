@@ -332,6 +332,56 @@ tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--
 .assinaturas p { margin: 0; }
 .impressao-marca { font-size: .85rem; color: #444; margin: 0 0 4px; }
 
+/* ---------------------------------------------------------------- painel do repasse */
+.resumo-geral { font-size: 1.1rem; font-weight: 800; margin: 4px 0 0; }
+.linha-acoes-resultado { margin-top: 8px; }
+.lista-fisios { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 16px 0; }
+.lista-fisios > *, .painel-fisio, .lista-itens > * { min-width: 0; }
+.detalhe-fisio { border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie); }
+.detalhe-fisio[open] { border-color: var(--borda-forte); }
+.linha-fisio { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; cursor: pointer; list-style: none; min-height: var(--alvo); }
+.linha-fisio::-webkit-details-marker { display: none; }
+.linha-fisio-nome { font-size: 1.1rem; min-width: 9em; }
+.linha-fisio-valores { display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1 1 320px; }
+.linha-fisio-abrir { margin-left: auto; font-weight: 800; color: var(--marca-acao); text-decoration: underline; }
+.detalhe-fisio > .dentro { padding: 0 16px 16px; }
+.num { font-variant-numeric: tabular-nums; }
+td.num, th.num, .numero strong.num { text-align: right; }
+.numeros-repasse { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.numeros-repasse .numero strong { text-align: right; }
+.bloco-nivel { margin: 18px 0; }
+.bloco-nivel > h4, .bloco-nivel > summary { font-size: 1.1rem; font-weight: 800; color: var(--marca-principal); }
+details.bloco-nivel > summary { cursor: pointer; padding: 10px 0; min-height: var(--alvo); }
+.lista-itens { display: grid; gap: 10px; margin: 8px 0; }
+.item { border: 1px solid var(--borda); border-left: 6px solid var(--borda-forte); border-radius: var(--raio-botao); padding: 12px 14px; background: var(--superficie); }
+.item-nivel-A { border-left-color: var(--diverge); }
+.item-nivel-B { border-left-color: #d9a400; }
+.item-nivel-C { border-left-color: var(--borda-forte); }
+.item-conferido { background: var(--superficie-2); }
+.item-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 6px; }
+.item-impacto { margin-left: auto; font-size: 1.05rem; }
+.item-titulo { font-weight: 800; margin-bottom: 4px; }
+.item-onde, .item-conferir { margin-bottom: 4px; }
+.item-onde { overflow-wrap: anywhere; }
+.item-detalhes { margin: 4px 0; padding-left: 1.2em; color: var(--texto-suave); }
+.item-linhas summary { cursor: pointer; font-weight: 800; color: var(--marca-acao); padding: 6px 0; }
+.item-linhas li { margin: 4px 0; }
+.item-acoes { margin-top: 4px; }
+.pilula-nivel.nivel-A { color: var(--diverge); background: var(--diverge-fundo); border-color: var(--diverge-borda); }
+.pilula-nivel.nivel-B { color: var(--alerta); background: var(--alerta-fundo); border-color: var(--alerta-borda); }
+.pilula-nivel.nivel-C { color: var(--texto-suave); background: var(--superficie-2); border-color: var(--borda); }
+.botao-ver-mais { margin-top: 4px; }
+.filtros-painel { display: flex; flex-wrap: wrap; gap: 12px 16px; margin: 12px 0; }
+.filtros-painel .campo { min-width: 200px; margin: 0; }
+.cartao-revisao { border: 2px solid var(--marca-secundaria); border-radius: var(--raio); padding: 16px; margin: 16px 0; background: var(--superficie); box-shadow: var(--sombra); }
+.revisao-fisio { color: var(--texto-suave); }
+.revisao-botoes { flex-wrap: wrap; }
+.detalhes-completos { margin: 14px 0; }
+.detalhes-completos > summary { cursor: pointer; font-weight: 800; color: var(--marca-acao); padding: 10px 0; min-height: var(--alvo); }
+small { font-size: max(.85rem, 14px); } /* nenhuma letra abaixo de 14px */
+.bloco-nivel > summary .dica, .linha-fisio .dica { display: inline; }
+#impressao-codigo .resumo-itens li { margin-bottom: 8px; }
+
 @media print {
   body > *:not(#impressao-codigo) { display: none !important; }
   #impressao-codigo { display: block !important; padding: 40px; color: #000; font-family: var(--fonte); }
@@ -358,6 +408,10 @@ tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--
 .andamento-trilho { height: 14px; border-radius: var(--raio-pilula); background: var(--superficie-2); border: 1px solid var(--borda); overflow: hidden; }
 .andamento-barra { height: 100%; background: linear-gradient(90deg, var(--marca-folha-clara), var(--marca-secundaria) 55%, var(--marca-folha-viva)); transition: width .2s ease; }
 .andamento-texto { font-weight: 800; margin: 8px 0 0; }
+.progresso { margin: 10px 0 14px; max-width: 520px; }
+.progresso-trilho { height: 14px; border-radius: var(--raio-pilula); background: var(--superficie-2); border: 1px solid var(--borda); overflow: hidden; }
+.progresso-barra { height: 100%; background: linear-gradient(90deg, var(--marca-folha-clara), var(--marca-secundaria) 55%, var(--marca-folha-viva)); transition: width .2s ease; }
+.progresso-texto { font-weight: 800; margin: 6px 0 0; }
 .resolver { border: 1px solid var(--borda); border-left: 6px solid var(--diverge-borda); border-radius: var(--raio); padding: 14px 18px; margin: 14px 0; background: var(--superficie); }
 .resolver.resolvido { border-left-color: var(--bate-borda); }
 .resolver-topo { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
@@ -400,6 +454,16 @@ tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--
 
 .aulas-lados span { display: block; white-space: nowrap; }
 .nome-clinica { display: block; }
+
+/* Abas de cada arquivo, origem de cada linha, etiquetas e filtros */
+.abas-arquivo { margin: 8px 0 12px; }
+.abas-arquivo > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.resumo-abas { margin: 8px 0 16px; }
+.tabela-abas .motivo { display: block; margin-top: 4px; }
+.dica.origem { display: block; margin-top: 6px; font-size: .85rem; overflow-wrap: anywhere; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.etiquetas .pilula { white-space: normal; }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -411,7 +475,7 @@ tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--
     <img class="trava-logo" src="data:image/png;base64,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" alt="Funcional — Fisioterapia, Osteopatia e Pilates" width="198" height="78">
     <p class="trava-app">Conferidor de Atendimentos</p>
     <div id="trava-cartao" class="cartao trava-cartao"></div>
-    <p class="trava-rodape">Funciona só neste aparelho. Nenhuma planilha sai daqui.<br><span class="versao" data-versao>versão b54af0 · 04/12/2026</span><br><button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></p>
+    <p class="trava-rodape">Funciona só neste aparelho. Nenhuma planilha sai daqui.<br><span class="versao" data-versao>versão 4e76a2 · 07/12/2026</span><br><button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></p>
   </div>
 </section>
 
@@ -436,7 +500,7 @@ tr.linha-total td { border-top: 2px solid var(--borda-forte); background: var(--
   </nav>
   <div id="avisos-fixos" class="miolo avisos-fixos"></div>
   <main id="tela" class="miolo" tabindex="-1"></main>
-  <footer class="rodape miolo">Funcional — Fisioterapia, Osteopatia e Pilates · Conferidor de Atendimentos · funciona sem internet, só neste aparelho. · <span class="versao" data-versao>versão b54af0 · 04/12/2026</span> · <button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></footer>
+  <footer class="rodape miolo">Funcional — Fisioterapia, Osteopatia e Pilates · Conferidor de Atendimentos · funciona sem internet, só neste aparelho. · <span class="versao" data-versao>versão 4e76a2 · 07/12/2026</span> · <button type="button" class="botao-link procurar-versao" data-procurar-versao>Procurar atualização</button><span class="versao-resultado" data-versao-resultado role="status"></span></footer>
   <button type="button" id="btn-topo" class="botao botao-voltar-topo" hidden><span aria-hidden="true">↑</span> Voltar ao topo</button>
 </div>
 
@@ -961,6 +1025,72 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return null;
   }
 
+  // Mês escrito numa data: português ou inglês, abreviado ou por extenso ("out", "Oct", "outubro", "October").
+  // O Excel em inglês mostra "13-Oct" no formato d-mmm; em português, "13-out".
+  const MESES_INGLES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  function mesDaPalavra(p) {
+    const n = norm(p).replace(/\s+/g, '');
+    if (n.length < 3) return null;
+    for (let i = 0; i < 12; i++) if (n === MESES[i] || n === MESES_ABREV[i] || n === MESES_INGLES[i] || n === MESES_INGLES[i].slice(0, 3)) return i + 1;
+    if (n === 'sept') return 9;
+    return null;
+  }
+  // Cabeçalho "Atendimentos realizados NOVEMBRO 2026": aceita também o mês com um erro de digitação ("OUTBRO").
+  function mesNoCabecalho(txt) {
+    const exato = mesNoTexto(txt);
+    if (exato) return exato;
+    for (const p of norm(txt).split(' ')) if (p.length >= 5) {
+      const i = MESES.findIndex(m => m[0] === p[0] && lev(p, m) <= 2);
+      if (i >= 0) return i + 1;
+    }
+    return null;
+  }
+
+  // Unidade escrita no nome ou no título da aba: "Cel. Fabriciano", "Cel Fabri", "Fabriciano", "Timóteo", "Timoteo", "Timirim".
+  function unidadeNoTexto(t) {
+    const p = norm(t).split(' ');
+    const comCel = p.includes('cel') || p.includes('coronel'); // "Cel. Fabricia": o nome da aba cortado em 31 letras pelo Excel
+    if (p.some(w => w === 'fabri' || comCel && w.startsWith('fab') || w.startsWith('fabrician'))) return 'Coronel Fabriciano';
+    if (p.some(w => w.startsWith('timot') || w === 'timirim')) return 'Timóteo';
+    return '';
+  }
+  // O que o nome da aba diz: mês, tipo e cidade. Sem um deles, fica null ("não identificado"): nada é inventado.
+  function infoDoNomeDaAba(nome) {
+    const n = ' ' + norm(nome) + ' ';
+    const tipo = n.includes(' pilates ') ? 'PIL' : (t => t === '?' ? null : t)(tipoDaAba(nome, ''));
+    return { mes: mesNoTexto(nome), tipo, cidade: unidadeNoTexto(nome) || null };
+  }
+
+  // Marcação numa célula de "Atendimentos realizados" quando cada coluna é um dia do mês (a linha de baixo do cabeçalho traz os dias).
+  // "x" ou "X" = 1 atendimento; um número inteiro = essa quantidade no dia (2 = duas sessões no mesmo dia; qualquer inteiro vale).
+  // Vazia, só espaço, "0" ou "-" = nenhum atendimento. Qualquer outra coisa não conta e vira "marcação não reconhecida".
+  function ehCelulaVazia(v) {
+    if (v == null) return true;
+    if (typeof v === 'number') return v === 0;
+    if (typeof v === 'string') { const s = v.trim(); return s === '' || s === '-' || s === '–' || s === '0'; }
+    return false;
+  }
+  function interpretarMarcacao(v) {
+    if (ehCelulaVazia(v)) return { n: 0 };
+    if (typeof v === 'number') return Number.isInteger(v) && v > 0 ? { n: v } : { invalida: true };
+    const s = String(v).trim();
+    if (/^x$/i.test(s)) return { n: 1, x: true };
+    if (/^\d+$/.test(s) && +s > 0) return { n: +s };
+    return { invalida: true };
+  }
+
+  // Nome com o mês da reposição no fim: "MARIA INES RACCA-10" ou "MARIA INES RACCA - 10".
+  // Devolve { nome, mes } (mes de 1 a 12), { nome, sufixoInvalido } (número que não é mês: o nome fica como está) ou { nome }.
+  function separarReposicao(nome) {
+    const s = String(nome == null ? '' : nome).replace(/\s+/g, ' ').trim();
+    const m = /^(.*\S)\s*[-–]\s*(\d{1,3})$/.exec(s);
+    if (!m || !/\p{L}/u.test(m[1])) return { nome: s };
+    const mes = +m[2];
+    if (mes >= 1 && mes <= 12) return { nome: m[1].replace(/[\s\-–]+$/, ''), mes };
+    return { nome: s, sufixoInvalido: m[2] };
+  }
+  const textoReposicao = mes => `Reposição — mês ${mes} (${MESES_EXIBIR[mes - 1].toLowerCase()})`;
+
   function numero(v) {
     if (typeof v === 'number') return isFinite(v) ? v : null;
     if (typeof v === 'string') {
@@ -981,7 +1111,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   // Interpreta o conteúdo de uma célula de atendimento.
   // Devolve {iso} (data completa), {dia, mes?} (falta o ano ou o mês), {semData: true} ("x": sessão sem o dia) ou {invalido: true}.
   function interpretarData(v) {
-    if (v == null || v === '') return null;
+    if (v == null || v === '' || (typeof v === 'string' && !v.trim())) return null;
     if (v instanceof Date) return { iso: isoDeDias(Math.round(v.getTime() / DIA_MS)), forma: 'data' };
     if (typeof v === 'number') {
       if (Number.isInteger(v) && v >= 1 && v <= 31) return { dia: v, forma: 'dia' };
@@ -1002,7 +1132,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return (+m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) ? { dia: +m[1], mes: +m[2], forma: 'texto' } : { invalido: true };
     }
     if ((m = s.match(/^(\d{1,2})\s*(?:[/\-.]|\s|de)\s*([a-zà-ü]{3,})\.?(?:\s*(?:[/\-.]|\s|de)\s*(\d{2}|\d{4}))?$/))) {
-      const mes = mesNoTexto(m[2]);
+      const mes = mesNoTexto(m[2]) || mesDaPalavra(m[2]);
       if (mes) {
         if (m[3]) { let y = +m[3]; if (y < 100) y += 2000; const iso = isoDeYMD(y, mes, +m[1]); return iso ? { iso, forma: 'texto' } : { invalido: true }; }
         return { dia: +m[1], mes, forma: 'texto' };
@@ -1113,33 +1243,69 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return t.includes(alvo);
   }
 
-  // SheetJS 0.18.5 lê errado o .ods: numa linha com mesclagem horizontal de k colunas (k > 2), o que vem depois
-  // chega deslocado k−2 colunas para a esquerda. Aqui as células e as mesclagens voltam ao lugar.
+  // SheetJS 0.18.5 lê errado o .ods: cada <table:covered-table-cell> (a parte coberta de uma mesclagem) conta como uma
+  // coluna só, mesmo quando o arquivo diz que ela cobre várias (number-columns-repeated). O LibreOffice grava as células
+  // cobertas vizinhas num elemento só. Por isso, numa linha, o que vem depois de n células cobertas seguidas chega
+  // n − 1 colunas para a esquerda. Isso vale para a mesclagem horizontal (k colunas: k − 1 cobertas, deslocamento k − 2)
+  // e também para as linhas de baixo de mesclagens verticais (A3:A4, B3:B4… deixam A4:D4 cobertas).
+  // Aqui as células e as mesclagens voltam ao lugar, linha por linha, de cima para baixo.
   function corrigirOds(XLSX, ws) {
     const merges = ws['!merges'] || [];
-    const porLinha = {};
-    for (const m of merges) if (m.e.c - m.s.c > 1) (porLinha[m.s.r] = porLinha[m.s.r] || []).push(m);
-    for (const [rs, ms] of Object.entries(porLinha)) {
-      const r = +rs;
-      // as mesclagens desta linha estão na ordem lida (já deslocadas): corrige da esquerda para a direita
-      const daLinha = merges.filter(m => m.s.r === r).sort((a, b) => a.s.c - b.s.c);
-      const origLidas = daLinha.map(m => ({ s: m.s.c, e: m.e.c }));
-      // deslocamento de uma coluna lida = soma de (largura − 2) das mesclagens largas que começam antes dela
-      const desloc = c => origLidas.reduce((t, m) => t + (m.s < c && m.e - m.s > 1 ? (m.e - m.s) - 1 : 0), 0);
-      const celulas = Object.keys(ws).filter(k => k[0] !== '!').map(k => ({ k, a: XLSX.utils.decode_cell(k) }))
-        .filter(x => x.a.r === r).sort((x, y) => y.a.c - x.a.c);
-      for (const x of celulas) {
-        const d = desloc(x.a.c); if (!d) continue;
-        ws[XLSX.utils.encode_cell({ r, c: x.a.c + d })] = ws[x.k]; delete ws[x.k];
+    const largas = merges.filter(m => m.e.c > m.s.c || m.e.r > m.s.r);
+    if (!largas.length) return;
+    const celulasPorLinha = {};
+    for (const k of Object.keys(ws)) if (k[0] !== '!') { const a = XLSX.utils.decode_cell(k); (celulasPorLinha[a.r] = celulasPorLinha[a.r] || []).push({ k, c: a.c }); }
+    const ultimaLinha = Math.max(...largas.map(m => m.e.r));
+    for (let r = 0; r <= ultimaLinha; r++) {
+      // colunas cobertas nesta linha por mesclagens que começam em linhas de cima (já no lugar certo)
+      const cobertas = new Set();
+      for (const m of largas) if (m.s.r < r && m.e.r >= r) for (let c = m.s.c; c <= m.e.c; c++) cobertas.add(c);
+      const daLinha = merges.filter(m => m.s.r === r);
+      if (!cobertas.size && !daLinha.some(m => m.e.c - m.s.c > 1)) continue;
+      const cels = celulasPorLinha[r] || [];
+      const lidas = [...cels.map(x => x.c), ...daLinha.map(m => m.s.c)];
+      if (!lidas.length) continue;
+      const maxLida = Math.max(...lidas);
+      const inicioPorLida = new Map(daLinha.map(m => [m.s.c, m]));
+      // percorre as colunas de verdade (t) e as colunas lidas (c) juntas
+      const verdadeira = new Map();
+      for (let t = 0, c = 0; c <= maxLida && t < 20000;) {
+        if (cobertas.has(t)) { while (cobertas.has(t)) t++; c++; continue; } // uma sequência coberta = uma coluna lida
+        verdadeira.set(c, t);
+        const m = inicioPorLida.get(c);
+        if (m) for (let k = t + 1; k <= t + (m.e.c - m.s.c); k++) cobertas.add(k);
+        c++; t++;
       }
-      daLinha.forEach((m, i) => { const d = desloc(origLidas[i].s); if (d) { m.s.c += d; m.e.c += d; } });
-      void ms;
+      const mover = cels.filter(x => verdadeira.has(x.c) && verdadeira.get(x.c) !== x.c).sort((a, b) => b.c - a.c);
+      const guardadas = mover.map(x => [x, ws[x.k]]);
+      for (const [x] of guardadas) delete ws[x.k];
+      for (const [x, cel] of guardadas) ws[XLSX.utils.encode_cell({ r, c: verdadeira.get(x.c) })] = cel;
+      for (const m of daLinha) { const t = verdadeira.get(m.s.c); if (t != null && t !== m.s.c) { const d = t - m.s.c; m.s.c += d; m.e.c += d; } }
     }
     if (!ws['!ref']) return;
     const rg = XLSX.utils.decode_range(ws['!ref']);
     for (const k of Object.keys(ws)) if (k[0] !== '!') { const a = XLSX.utils.decode_cell(k); if (a.c > rg.e.c) rg.e.c = a.c; }
     for (const m of merges) if (m.e.c > rg.e.c) rg.e.c = m.e.c;
     ws['!ref'] = XLSX.utils.encode_range(rg);
+  }
+
+  // A correção de verdade: antes de o SheetJS ler, cada célula coberta repetida vira células cobertas separadas,
+  // numa cópia do .ods na memória (o arquivo recebido não muda). Assim não importa como o LibreOffice agrupou as células.
+  // Devolve os bytes novos, ou null se não havia nada a mudar.
+  function expandirCobertasOds(XLSX, u8) {
+    const CFB = XLSX.CFB;
+    const zip = CFB.read(u8, { type: 'array' });
+    const e = CFB.find(zip, 'content.xml');
+    if (!e || !e.content) return null;
+    const xml = new TextDecoder('utf-8').decode(e.content instanceof Uint8Array ? e.content : new Uint8Array(e.content));
+    if (!/<table:covered-table-cell[^>]*number-columns-repeated/.test(xml)) return null;
+    const vezes = n => Math.min(Math.max(1, +n || 1), 1024);
+    const novo = xml
+      .replace(/<table:covered-table-cell((?:\s[^>]*?)?)\s+table:number-columns-repeated="(\d+)"([^>]*?)\/>/g, (m, a, n, b) => `<table:covered-table-cell${a}${b}/>`.repeat(vezes(n)))
+      .replace(/<table:covered-table-cell((?:\s[^>]*?)?)\s+table:number-columns-repeated="(\d+)"([^>]*?)>([\s\S]*?)<\/table:covered-table-cell>/g, (m, a, n, b, dentro) => `<table:covered-table-cell${a}${b}>${dentro}</table:covered-table-cell>`.repeat(vezes(n)));
+    e.content = new TextEncoder().encode(novo);
+    const saida = CFB.write(zip, { fileType: 'zip', type: 'array' });
+    return saida instanceof Uint8Array ? saida : new Uint8Array(saida);
   }
 
   function lerCelula(cel) { return cel ? { v: cel.v, formula: cel.formula } : { v: null, formula: null }; }
@@ -1150,9 +1316,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const u8 = dados instanceof Uint8Array ? dados : new Uint8Array(dados);
     if (livrosLidos && livrosLidos.has(u8)) return livrosLidos.get(u8);
     if (ehArquivoCifrado(u8)) throw erroDeLeitura('senha');
-    let wb;
+    let wb, entrada = u8, expandido = false;
+    if (ehArquivoOds(u8)) try { const x = expandirCobertasOds(XLSX, u8); if (x) { entrada = x; } expandido = true; } catch (e) { expandido = false; }
     try {
-      wb = XLSX.read(u8, { type: 'array', cellFormula: true, cellNF: true, cellDates: false, cellStyles: false });
+      wb = XLSX.read(entrada, { type: 'array', cellFormula: true, cellNF: true, cellDates: false, cellStyles: false });
     } catch (e) {
       const msg = String(e && e.message || e);
       if (/password|encrypt|protect/i.test(msg)) throw erroDeLeitura('senha');
@@ -1160,7 +1327,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     if (!wb || !wb.SheetNames || !wb.SheetNames.length) throw erroDeLeitura('invalido');
     const ods = ehArquivoOds(u8);
-    if (ods) for (const nome of wb.SheetNames) { const ws = wb.Sheets[nome]; if (ws && ws['!ref']) corrigirOds(XLSX, ws); }
+    // plano B, se a cópia corrigida não pôde ser feita: recoloca as células pelas mesclagens
+    if (ods && !expandido) for (const nome of wb.SheetNames) { const ws = wb.Sheets[nome]; if (ws && ws['!ref']) corrigirOds(XLSX, ws); }
     const livro = { wb, ods, d1904: !!(wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.date1904) };
     if (livrosLidos) livrosLidos.set(u8, livro);
     return livro;
@@ -1281,7 +1449,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const n = norm(titulo);
     if (n.includes('fabriciano')) return 'Coronel Fabriciano';
     if (n.includes('timoteo') || n.includes('timirim')) return 'Timóteo';
-    return '';
+    return unidadeNoTexto(titulo);
   }
 
   const PALAVRAS_ABA = new Set([...MESES, ...MESES_ABREV, 'av', 'a', 'vista', 'avista', 'conv', 'convenio', 'convenios',
@@ -1298,9 +1466,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   // Caso 3: o que sobra do nome da aba depois de tirar mês, tipo, unidade, números e palavras comuns.
   function rotuloDaAba(nome) {
+    const comCel = /(^| )(cel|coronel)( |$)/.test(norm(nome)); // depois de "Cel.", "Fabricia" é a cidade cortada, não a fisio Fabrícia
     const sobra = String(nome).split(/[\s._\-–/()]+/).filter(Boolean).filter(p => {
       const n = norm(p).replace(/\d+$/, '');
-      return n.length > 1 && !PALAVRAS_ABA.has(n) && !/^\d+$/.test(n);
+      return n.length > 1 && !PALAVRAS_ABA.has(n) && !/^\d+$/.test(n) && !unidadeNoTexto(n) && !(comCel && n.startsWith('fab')); // "Fabri", "Timot": cidade, não fisio
     });
     const r = sobra.join(' ').trim();
     return r.length >= 3 ? r : null;
@@ -1330,6 +1499,28 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return null;
   }
 
+  // A linha logo abaixo do cabeçalho traz um dia em cada coluna? ({ coluna: { dia } ou { iso } ou { dia, mes } }, ou null)
+  // Ela não tem paciente nem valor, e os dias vêm em ordem crescente. No modelo antigo essa linha é vazia (resto das mesclagens).
+  function diasDoCabecalho(g, hdr, col, fim) {
+    const r = hdr + 1;
+    if (r > g.linhas || lerCelula(g.get(r, col.paciente)).v != null || (col.vlr && lerCelula(g.get(r, col.vlr)).v != null)) return null;
+    const dias = {};
+    let n = 0, outros = 0, ant = null, cresce = true;
+    for (let c = col.datasIni; c <= fim; c++) {
+      const v = lerCelula(g.get(r, c)).v;
+      if (v == null || (typeof v === 'string' && !v.trim())) continue;
+      let d = null;
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 31) d = { dia: v };
+      else if (typeof v === 'string' && /^\s*\d{1,2}\s*$/.test(v) && +v >= 1 && +v <= 31) d = { dia: +v };
+      else { const p = interpretarData(v); if (p && p.iso) d = { iso: p.iso }; else if (p && p.dia && p.mes) d = { dia: p.dia, mes: p.mes }; }
+      if (!d) { outros++; continue; }
+      const k = d.iso ? d.iso.slice(5) : `${String(d.mes || 0).padStart(2, '0')}-${String(d.dia).padStart(2, '0')}`;
+      if (ant != null && k <= ant && !(d.iso && ant.startsWith('12') && k.startsWith('01'))) cresce = false;
+      ant = k; dias[c] = d; n++;
+    }
+    return n >= 3 && cresce && outros * 4 <= n ? dias : null;
+  }
+
   function lerAba(g, nomesFisios) {
     const aba = { nome: g.nome, titulo: '', tipo: '?', unidade: '', linhas: [], totais: [], avisos: [], reconhecida: false, temConteudo: false };
     for (let r = 1; r <= Math.min(2, g.linhas) && !aba.titulo; r++)
@@ -1339,7 +1530,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     // a aba "Correções" que a correção assistida põe na planilha conferida não é de atendimentos
     if (norm(g.nome) === 'correcoes' && norm(aba.titulo).startsWith('planilha conferida')) return aba;
     aba.tipo = tipoDaAba(g.nome, aba.titulo);
-    aba.unidade = unidadeDoTitulo(aba.titulo);
+    aba.unidade = unidadeDoTitulo(aba.titulo) || unidadeNoTexto(g.nome);
+    aba.infoNome = infoDoNomeDaAba(g.nome);
     aba.mesNome = mesNoTexto(g.nome);
     aba.mesTitulo = mesNoTexto(aba.titulo);
     aba.rotulo = rotuloDaAba(g.nome);
@@ -1361,13 +1553,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     aba.reconhecida = true;
     const colPilates = col.datasIni ? null : colunasDoPilates(g, hdr);
     if (colPilates) return lerAbaPilates(aba, g, hdr, colPilates, nomesFisios);
+    const temCabDatas = !!col.datasIni;
     if (!col.datasIni) col.datasIni = (col.vlr || col.paciente) + 1;
     const datasFim = col.qtd ? col.qtd - 1 : (col.total ? col.total - 1 : col.datasIni + 22);
     aba.colunas = col; aba.cabecalho = hdr; aba.colDatas = [col.datasIni, datasFim];
     if (!aba.anoCabecalho) { const a = aba.titulo.match(/\b(20\d\d)\b/); if (a) aba.anoCabecalho = +a[1]; }
+    // "Atendimentos realizados NOVEMBRO 2026": o mês do bloco de atendimentos
+    if (temCabDatas) { const t = lerCelula(g.get(hdr, col.datasIni)).v; aba.mesCabecalho = typeof t === 'string' ? mesNoCabecalho(t.replace(/^\s*atendimentos?\s+realizados?/i, '')) : null; }
+    // Um dia em cada coluna: a linha de baixo do cabeçalho traz os dias (3, 4, 5…) e cada célula, a marcação ("1", "x", "2").
+    const cal = diasDoCabecalho(g, hdr, col, datasFim);
+    if (cal) { aba.calendario = true; aba.diasColuna = cal; aba.linhaDias = hdr + 1; }
 
     let bloco = null; // rótulo do bloco atual (caso 4)
     for (let r = hdr + 1; r <= g.linhas; r++) {
+      if (r === aba.linhaDias) continue;
       const gv = k => col[k] ? lerCelula(g.get(r, col[k])) : { v: null, formula: null };
       const rep = gv('repasse');
       if (rep.formula && /\b(sum|soma)\s*\(/i.test(rep.formula)) {
@@ -1380,7 +1579,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (classificarCabecalho(norm(paciente)) === 'paciente') continue; // cabeçalho repetido
       const cels = [];
       for (let c = col.datasIni; c <= datasFim; c++) {
-        const cel = g.get(r, c); if (!cel || cel.v == null) continue;
+        const cel = g.get(r, c); if (!cel || ehCelulaVazia(cel.v)) continue; // vazia, espaço, "0" ou "-": nenhum atendimento
         cels.push({ c, v: cel.v, ref: cel.ref });
       }
       const vlr = gv('vlr'), avV = gv('avValor'), avD = gv('avData');
@@ -1399,16 +1598,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (!paciente) continue;
       }
       if (!paciente && !cels.length) continue;
+      // linha sem nome com só textos de cabeçalho ("Atendimentos realizados maio/2016"): não é atendimento
+      if (!paciente && cels.every(c => typeof c.v === 'string' && /atendimentos? realizados?|^paciente/.test(norm(c.v)))) continue;
       const qtd = gv('qtd'), tot = gv('total'), pct = gv('pct'), fis = gv('fisio');
-      const avDi = interpretarData(avD.v);
+      const avDi = ehCelulaVazia(avD.v) ? null : interpretarData(avD.v);
       const rotCol = fis.v != null ? limparRotulo(fis.v) : '';
+      const repo = separarReposicao(paciente);
       aba.linhas.push({
         linha: r, paciente,
-        avDataBruta: avDi,
+        nomeBase: repo.nome, reposicao: repo.mes || null, sufixoInvalido: repo.sufixoInvalido || null,
+        avDataBruta: avDi, avDataOriginal: avDi ? avD.v : null,
         avValor: numero(avV.v) || 0,
         vlr: numero(vlr.v),
         pct: percentual(pct.v),
         qtd: { valor: numero(qtd.v), formula: qtd.formula },
+        ...(numero(qtd.v) == null && !ehCelulaVazia(qtd.v) ? { qtdTexto: String(qtd.v).trim() } : {}),
         total: { valor: numero(tot.v), formula: tot.formula },
         repasse: { valor: numero(rep.v), formula: rep.formula },
         celulas: cels,
@@ -1531,58 +1735,98 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return alertas;
   }
 
+  // Ano de uma aba que não diz o ano: o escolhido (opcoes.anoPadrao) ou o atual, ou o anterior se o mês ainda não chegou.
+  function anoPadraoDoMes(mes, anoPadrao) {
+    if (anoPadrao) return anoPadrao;
+    const hoje = new Date();
+    return hoje.getFullYear() - (mes && mes > hoje.getMonth() + 1 ? 1 : 0);
+  }
+  // Completa uma data lida com o mês e o ano da aba (mesRef "2026-12").
+  // Dia e mês sem ano: vale o ano que deixa a data mais perto do mês da aba (aba de dezembro com 05/01 → janeiro do ano seguinte).
+  function completarData(p, mesRef) {
+    if (!p || p.invalido || p.semData) return null;
+    if (p.iso) return p.iso;
+    if (!p.dia || !mesRef) return null;
+    const [ano, mes] = mesRef.split('-').map(Number);
+    if (!p.mes) return isoDeYMD(ano, mes, p.dia);
+    const alvo = ano * 12 + mes;
+    const y = [ano, ano - 1, ano + 1].sort((a, b) => Math.abs(a * 12 + p.mes - alvo) - Math.abs(b * 12 + p.mes - alvo))[0];
+    return isoDeYMD(y, p.mes, p.dia);
+  }
+
   // Resolve as datas de cada linha e descobre o mês real da aba (o da maioria das datas completas).
+  // Com um dia em cada coluna, o mês vem do cabeçalho dos dias e cada célula diz quantas sessões houve naquele dia.
   function resolverDatas(aba, anoPadrao) {
     const contagem = {};
-    for (const ln of aba.linhas) {
+    if (aba.calendario) {
+      for (const d of Object.values(aba.diasColuna)) if (d.iso) { const k = d.iso.slice(0, 7); contagem[k] = (contagem[k] || 0) + 1; }
+    } else for (const ln of aba.linhas) {
       ln.lidas = ln.celulas.map(c => ({ ...c, p: interpretarData(c.v) }));
       for (const c of ln.lidas) if (c.p && c.p.iso) { const k = c.p.iso.slice(0, 7); contagem[k] = (contagem[k] || 0) + 1; }
     }
     let mesRef = null, maior = 0;
     for (const [k, n] of Object.entries(contagem)) if (n > maior || (n === maior && k > mesRef)) { maior = n; mesRef = k; }
+    if (!mesRef && aba.calendario) {
+      const comMes = Object.values(aba.diasColuna).find(d => d.mes);
+      const mes = (comMes && comMes.mes) || aba.mesCabecalho || aba.mesNome || aba.mesTitulo;
+      if (mes) {
+        mesRef = `${aba.anoCabecalho || anoPadraoDoMes(mes, anoPadrao)}-${String(mes).padStart(2, '0')}`;
+        aba.mesPeloNome = !comMes && !aba.mesCabecalho;
+      }
+    }
     if (!mesRef) {
       const mes = aba.mesNome || aba.mesTitulo;
-      const ano = aba.anoCabecalho || anoPadrao;
+      const ano = aba.anoCabecalho || anoPadraoDoMes(mes, anoPadrao);
       if (mes && ano) { mesRef = `${ano}-${String(mes).padStart(2, '0')}`; aba.mesPeloNome = true; }
     }
     aba.mesRef = mesRef;
-    const [ano, mes] = mesRef ? mesRef.split('-').map(Number) : [null, null];
+    const mes = mesRef ? +mesRef.slice(5) : null;
+    const origem = aba.calendario ? 'o cabeçalho dos dias é' : 'as datas são';
 
     if (mesRef && !aba.mesPeloNome) {
       if (aba.mesNome && aba.mesNome !== mes)
-        aba.avisos.push({ tipo: 'aba_nome', texto: `A aba se chama "${aba.nome}", mas as datas são de ${nomeMes(mesRef)}; a aba provavelmente não foi renomeada. A conferência usou o mês das datas.` });
+        aba.avisos.push({ tipo: 'aba_nome', texto: `A aba se chama "${aba.nome}", mas ${origem} de ${nomeMes(mesRef)}; a aba provavelmente não foi renomeada. A conferência usou o mês ${aba.calendario ? 'do cabeçalho' : 'das datas'}.` });
       else if (!aba.mesNome && aba.mesTitulo && aba.mesTitulo !== mes)
-        aba.avisos.push({ tipo: 'aba_nome', texto: `O título da aba "${aba.nome}" fala em ${MESES_EXIBIR[aba.mesTitulo - 1]}, mas as datas são de ${nomeMes(mesRef)}. A conferência usou o mês das datas.` });
+        aba.avisos.push({ tipo: 'aba_nome', texto: `O título da aba "${aba.nome}" fala em ${MESES_EXIBIR[aba.mesTitulo - 1]}, mas ${origem} de ${nomeMes(mesRef)}. A conferência usou o mês ${aba.calendario ? 'do cabeçalho' : 'das datas'}.` });
     }
-    const completar = p => {
-      if (!p) return null;
-      if (p.iso) return p.iso;
-      if (p.dia && ano) return isoDeYMD(ano, p.mes || mes, p.dia);
-      return null;
-    };
+    const completar = p => completarData(p, mesRef);
+    const textoDe = v => v instanceof Date ? fmtData(isoDeDias(Math.round(v / DIA_MS))) : String(v).trim();
     for (const ln of aba.linhas) {
-      ln.datas = []; ln.semData = 0; ln.invalidos = []; ln.foraDoMes = [];
-      for (const c of ln.lidas) {
-        if (c.p && c.p.semData) { ln.semData++; continue; }
-        const iso = completar(c.p);
-        if (!iso) { ln.invalidos.push({ ref: c.ref, valor: c.v instanceof Date ? fmtData(isoDeDias(Math.round(c.v / DIA_MS))) : String(c.v) }); continue; }
-        if (mesRef && iso.slice(0, 7) !== mesRef && !ln.datas.includes(iso)) ln.foraDoMes.push(iso);
-        ln.datas.push(iso); // a mesma data duas vezes são duas sessões no mesmo dia
+      ln.datas = []; ln.semData = 0; ln.invalidos = []; ln.foraDoMes = []; ln.marcacoes = 0; ln.marcacoesX = 0;
+      if (aba.calendario) {
+        for (const c of ln.celulas) {
+          const mk = interpretarMarcacao(c.v);
+          if (mk.invalida) { ln.invalidos.push({ ref: c.ref, valor: textoDe(c.v), marcacao: true }); continue; }
+          if (!mk.n) continue;
+          const d = aba.diasColuna[c.c], iso = d ? completar(d) : null;
+          if (!iso) { ln.invalidos.push({ ref: c.ref, valor: textoDe(c.v), marcacao: true, semDia: true }); continue; }
+          ln.marcacoes++; if (mk.x) ln.marcacoesX++;
+          if (mesRef && iso.slice(0, 7) !== mesRef && !ln.datas.includes(iso)) ln.foraDoMes.push(iso);
+          for (let k = 0; k < mk.n; k++) ln.datas.push(iso); // "2" no dia: duas sessões no mesmo dia
+        }
+      } else {
+        for (const c of ln.lidas) {
+          if (c.p && c.p.semData) { ln.semData++; continue; }
+          const iso = completar(c.p);
+          if (!iso) { ln.invalidos.push({ ref: c.ref, valor: textoDe(c.v) }); continue; }
+          if (mesRef && iso.slice(0, 7) !== mesRef && !ln.datas.includes(iso)) ln.foraDoMes.push(iso);
+          ln.datas.push(iso); // a mesma data duas vezes são duas sessões no mesmo dia
+        }
       }
       ln.datas.sort();
+      // Só a QTD ATD preenchida, sem nenhuma marcação nos dias: vale a QTD ATD, como sessões sem data.
+      const q = ln.qtd.valor;
+      if (!ln.celulas.length && q != null && q > 0 && Number.isInteger(q)) { ln.semData = q; ln.porQtd = true; }
       ln.avData = completar(ln.avDataBruta);
-      delete ln.lidas; delete ln.avDataBruta;
+      if (ln.avDataBruta && !ln.avData) ln.avDataInvalida = textoDe(ln.avDataOriginal);
+      delete ln.lidas; delete ln.avDataBruta; delete ln.avDataOriginal;
     }
   }
 
   // Data completa de uma célula de atendimento, com o mês e o ano da aba (o mesmo que resolverDatas faz).
+  // Com um dia em cada coluna, a data vem da coluna e não do conteúdo: aqui é só o modelo de uma data por célula.
   function dataDaCelula(v, mesRef) {
-    const p = interpretarData(v);
-    if (!p || p.invalido || p.semData) return null;
-    if (p.iso) return p.iso;
-    if (!mesRef) return null;
-    const [ano, mes] = mesRef.split('-').map(Number);
-    return p.dia ? isoDeYMD(ano, p.mes || mes, p.dia) : null;
+    return completarData(interpretarData(v), mesRef);
   }
 
   // ---------------------------------------------------------------- checagens dentro de cada planilha (seção 5.1)
@@ -1591,37 +1835,56 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (aba.pilates) return checarPilates(aba, lado);
     const alertas = [];
     const add = (ln, codigo, texto, impacto) => alertas.push({
-      lado, aba: aba.nome, tipo: aba.tipo, mesRef: aba.mesRef, linha: ln ? ln.linha : null, paciente: ln ? ln.paciente : '',
+      lado, aba: aba.nome, tipo: aba.tipo, mesRef: aba.mesRef, unidade: aba.unidade || '', linha: ln ? ln.linha : null, paciente: ln ? ln.paciente : '',
       codigo, texto, impacto: impacto == null || Math.abs(impacto) < 0.005 ? null : round2(impacto),
     });
     // a coluna costuma ter fórmula? (só então um número solto é "digitado por cima da fórmula")
     const temFormula = k => aba.linhas.some(l => l[k].formula);
     const totalComFormula = temFormula('total'), repasseComFormula = temFormula('repasse');
+    const cal = !!aba.calendario;
     for (const ln of aba.linhas) {
       const vlr = ln.vlr || 0, pct = ln.pct == null ? 0 : ln.pct, av = ln.avValor || 0, sessao = vlr * pct;
       const naoVazias = ln.celulas.length;      // é o que o CONT.VALORES do Excel conta
       const validas = ln.datas.length + ln.semData; // o "x" é uma sessão sem o dia
-      const sessoesLancadas = ln.semData ? plural(validas, 'sessão lançada', 'sessões lançadas') : plural(validas, 'data lançada', 'datas lançadas');
+      const sessoesLancadas = cal ? plural(validas, 'atendimento marcado', 'atendimentos marcados') : ln.semData ? plural(validas, 'sessão lançada', 'sessões lançadas') : plural(validas, 'data lançada', 'datas lançadas');
       const qtd = ln.qtd.valor;
       const nome = ln.paciente ? '' : `A linha ${ln.linha} `;
       // 13. linha com datas e sem nome
-      if (!ln.paciente) add(ln, 'sem_nome', `A linha ${ln.linha} tem ${plural(naoVazias, 'data lançada', 'datas lançadas')}, mas não tem o nome do paciente.`);
+      if (!ln.paciente) add(ln, 'sem_nome', `A linha ${ln.linha} tem ${cal ? plural(naoVazias, 'marcação', 'marcações') : plural(naoVazias, 'data lançada', 'datas lançadas')}, mas não tem o nome do paciente.`);
+      // nome com número no fim que não é mês de reposição
+      if (ln.sufixoInvalido) add(ln, 'sufixo', `Sufixo não reconhecido: o nome "${ln.paciente}" termina com "-${ln.sufixoInvalido}", que não é um mês (1 a 12). O nome ficou como está.`);
+      // data da avaliação
+      if (ln.avDataInvalida) add(ln, 'av_data_invalida', `Data não reconhecida na data da avaliação (Data Av): "${ln.avDataInvalida}". A linha foi conferida sem a data da avaliação.`);
       // 14. sem valor da sessão ou sem %
       if (ln.vlr == null) add(ln, 'sem_valor', `${nome}Sem o valor da sessão (VLR Ss). O repasse sai sem as sessões.`);
       if (ln.pct == null) add(ln, 'sem_pct', `${nome}Sem o % de repasse. O repasse sai zerado.`);
       // 1 e 2. quantidade × datas válidas
       // Se a quantidade é igual ao número de células preenchidas, a diferença vem de "não é data":
       // o efeito em R$ fica nesse alerta, para não contar duas vezes.
-      let explicadaPelasCelulas = false;
-      if (qtd == null) {
+      let explicadaPelasCelulas = false, somarX = 0;
+      const nX = cal ? ln.marcacoesX || 0 : 0;
+      if (qtd == null && ln.qtdTexto) {
+        add(ln, 'qtd_invalida', `A quantidade de atendimentos (QTD ATD) tem "${ln.qtdTexto}", que não é um número.${validas ? ` A linha tem ${sessoesLancadas}.` : ''}`);
+      } else if (qtd == null) {
         if (naoVazias > 0) add(ln, 'qtd_vazia', `A quantidade de atendimentos (QTD ATD) está vazia, mas há ${sessoesLancadas}. O repasse sai sem essas sessões.`, -validas * sessao);
+      } else if (ln.porQtd) {
+        add(ln, 'por_qtd', `Contado por QTD ATD: ${plural(qtd, 'atendimento', 'atendimentos')}. A linha não tem ${cal ? 'marcação nos dias' : 'datas'}, então o dia de cada sessão não pode ser conferido.`);
+      } else if (nX && qtd === validas - nX) {
+        // "x" vale 1 atendimento, mas a SOMA da QTD ATD não conta o x: a conferência conta, e soma esses atendimentos ao repasse
+        somarX = nX;
+        add(ln, 'x_contado', `"x" conta como 1 atendimento: ${plural(nX, 'dia marcado', 'dias marcados')} com x. A QTD ATD da planilha (${qtd}) não conta o x; a conferência contou ${plural(validas, 'atendimento', 'atendimentos')} e somou ${brl(nX * sessao)} ao repasse.`);
       } else if (qtd !== validas) {
-        if (qtd === naoVazias) explicadaPelasCelulas = true;
-        else add(ln, 'qtd', `Quantidade ${ln.qtd.formula ? 'calculada pela fórmula' : 'digitada'}: ${qtd}. ${ln.semData ? `Sessões lançadas: ${validas} (${ln.semData} com x)` : `Datas válidas lançadas: ${validas}`}.`, (qtd - validas) * sessao);
+        if (qtd === naoVazias && !cal) explicadaPelasCelulas = true;
+        else add(ln, 'qtd', `Divergência interna da planilha. ${cal ? `QTD ATD${ln.qtd.formula ? ' (pela fórmula)' : ''}: ${qtd}. Marcações nos dias: ${validas}` : `Quantidade ${ln.qtd.formula ? 'calculada pela fórmula' : 'digitada'}: ${qtd}. ${ln.semData ? `Sessões lançadas: ${validas} (${ln.semData} com x)` : `Datas válidas lançadas: ${validas}`}`}.`, (qtd - validas) * sessao);
       }
       const efeitoCelula = explicadaPelasCelulas ? sessao : null;
       // 3. célula que não é data
       for (const inv of ln.invalidos) {
+        if (inv.marcacao) {
+          add(ln, 'marcacao', inv.semDia ? `A célula ${inv.ref} tem "${inv.valor}", mas a coluna não tem o dia no cabeçalho. Não foi contada.` : `Marcação não reconhecida na célula ${inv.ref}: "${inv.valor}". Não foi contada como atendimento.`);
+          Object.assign(alertas[alertas.length - 1], { ref: inv.ref, valor: inv.valor });
+          continue;
+        }
         add(ln, 'nao_e_data', `A célula ${inv.ref} tem "${inv.valor}", que não é uma data.${ln.qtd.formula ? ' A fórmula da quantidade conta isso como sessão.' : ' O Excel conta isso como sessão.'}`, efeitoCelula);
         Object.assign(alertas[alertas.length - 1], { ref: inv.ref, valor: inv.valor });
       }
@@ -1640,8 +1903,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         add(ln, 'repasse_digitado', `O repasse (${brl(ln.repasse.valor)}) foi digitado por cima da fórmula.`);
       if (ln.repasse.valor != null && Math.abs(ln.repasse.valor - repEsperado) > 0.009)
         add(ln, 'repasse', `O repasse na planilha é ${brl(ln.repasse.valor)}, mas a conta (valor total × %) dá ${brl(repEsperado)}.`, ln.repasse.valor - repEsperado);
-      ln.repassePlanilha = round2(ln.repasse.valor != null ? ln.repasse.valor : (validas * vlr + av) * pct);
-      ln.repasseCalculado = ln.repasse.valor == null;
+      // o que a célula do repasse soma no total da aba (sem arredondar, como o Excel); o "x" contado pela conferência fica fora: a SOMA da planilha não o vê
+      ln.repasseBruto = ln.repasse.valor != null ? ln.repasse.valor : (validas * vlr + av) * pct;
+      ln.repassePlanilha = round2(ln.repasseBruto + (ln.repasse.valor != null ? somarX * sessao : 0));
+      ln.repasseCalculado = ln.repasse.valor == null || somarX > 0;
     }
     checarRepetidosESomas(aba, add, 'as datas');
     return alertas;
@@ -1659,7 +1924,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         add(l, 'fora_soma', `A linha ${l.linha} está fora da soma do total da aba. Esse repasse (${brl(l.repassePlanilha)}) não entra no total.`, -l.repassePlanilha);
       for (const t of aba.totais) {
         if (t.valor == null || t.de == null) continue;
-        const soma = round2(aba.linhas.filter(l => dentro(l, t)).reduce((s, l) => s + l.repassePlanilha, 0));
+        // soma como o Excel: os repasses das linhas sem arredondar (arredondados um a um, com % fracionado, a soma pode ficar centavos longe)
+        const soma = round2(aba.linhas.filter(l => dentro(l, t)).reduce((s, l) => s + (l.repasseBruto != null ? l.repasseBruto : l.repassePlanilha), 0));
         if (Math.abs(t.valor - soma) > 0.009)
           add(null, 'total_aba', `O total do repasse na linha ${t.linha} (${brl(t.valor)}) é diferente da soma das linhas (${brl(soma)}).`, t.valor - soma);
       }
@@ -1760,20 +2026,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const op = opcoes || {};
     const grades = gradesDoArquivo(XLSX, dados, op.sobrepor);
     const abas = [], avisos = [], alertas = [], doPilates = [];
+    // todas as abas do arquivo, lidas ou não, para o resumo (abasResumo)
+    const todas = [];
+    const ignorar = (nome, motivo, aba) => todas.push({ nome, lida: false, motivo, aba: aba || null });
     for (const g of grades) {
-      const aba = lerAba(g, op.nomesFisios || []);
+      let aba;
+      try { aba = lerAba(g, op.nomesFisios || []); }
+      catch (e) { ignorar(g.nome, 'Não consegui ler esta aba. Confira à mão.'); continue; }
       if (!aba.reconhecida) {
         if (aba.temConteudo) avisos.push({ lado, aba: aba.nome, texto: `A aba "${aba.nome}" não tem a coluna "Paciente" e foi deixada de lado. Se ela tiver atendimentos, confira à mão.` });
+        ignorar(aba.nome, norm(g.nome) === 'correcoes' && norm(aba.titulo).startsWith('planilha conferida') ? 'É a aba "Correções" da planilha conferida.'
+          : aba.temConteudo ? 'Sem cabeçalho reconhecível: não tem a coluna "Paciente".' : 'Aba vazia.', aba);
         continue;
       }
       if (aba.pilates && !aba.linhas.length) avisos.push({ lado, aba: aba.nome, texto: `A aba "${aba.nome}" da planilha ${lado === 'fisio' ? 'da fisio' : 'da clínica'} não tem pacientes e ficou fora da conferência.` });
-      if (!aba.linhas.length) continue;
-      if (aba.pilates) { resolverMesPilates(aba, op); doPilates.push(aba); continue; }
-      resolverDatas(aba, op.anoPadrao || new Date().getFullYear());
+      if (!aba.linhas.length) { ignorar(aba.nome, 'Nenhum paciente lançado.', aba); continue; }
+      if (aba.tipo === '?' && !aba.pilates && op.nomeArquivo) {
+        // nem o nome da aba nem o título dizem o tipo ("Plan1"): vale o nome do arquivo, se ele disser ("PRISCILA CONVENIO.xlsx")
+        const t = tipoDaAba(String(op.nomeArquivo).replace(/\.[a-z0-9]+$/i, '').replace(/[_()-]+/g, ' '), '');
+        if (t !== '?') {
+          aba.tipo = t; aba.tipoPeloArquivo = true;
+          avisos.push({ lado, aba: aba.nome, texto: `A aba "${aba.nome}" não diz se é à vista ou convênio. Pelo nome do arquivo ("${op.nomeArquivo}"), foi lida como ${TIPO_NOME[t].toLowerCase()}.` });
+        }
+      }
+      if (aba.pilates) { resolverMesPilates(aba, op); doPilates.push(aba); todas.push({ nome: aba.nome, lida: true, aba }); continue; }
+      try {
+        resolverDatas(aba, op.anoPadrao);
+        if (typeof checarAba === 'function') alertas.push(...checarAba(aba, lado));
+      } catch (e) { ignorar(aba.nome, 'Não consegui ler as datas desta aba. Confira à mão.', aba); continue; }
       for (const a of aba.avisos) avisos.push({ lado, aba: aba.nome, ...a });
       aba.avisos = [];
-      if (typeof checarAba === 'function') alertas.push(...checarAba(aba, lado));
       abas.push(aba);
+      todas.push({ nome: aba.nome, lida: true, aba });
     }
     let mesesPilates = [], mesPilates = null;
     if (doPilates.length) {
@@ -1783,6 +2067,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const e = escolherMesPilates(doPilates, mesDasAbas(abas), op, mesArquivo);
       mesesPilates = e.meses; mesPilates = e.mes;
       for (const aba of e.abas) { alertas.push(...checarAba(aba, lado)); abas.push(aba); }
+      for (const aba of doPilates) if (!e.abas.includes(aba)) {
+        const t = todas.find(x => x.aba === aba);
+        Object.assign(t, { lida: false, motivo: `Pilates de ${aba.mesRef ? nomeMes(aba.mesRef) : 'mês não identificado'}: a conferência usa um mês por vez. Escolha o mês em "Mês a conferir".` });
+      }
     }
     if (!abas.length) {
       const e = new Error('Não achei nenhuma aba de atendimentos nesta planilha (uma aba com a coluna "Paciente" e nomes lançados). Confira se é o arquivo certo.');
@@ -1801,8 +2089,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     const rotulos = Object.values(rot).sort((a, b) => b.pacientes - a.pacientes);
     const modos = [...new Set(abas.map(a => a.modoRotulo).filter(Boolean))];
+    const abasResumo = todas.map(t => resumoDaAba(t));
     return {
-      lado, abas, avisos, alertas, mesRef, unidade, rotulos, semRotulo, modos, mesesPilates, mesPilates,
+      lado, abas, avisos, alertas, mesRef, unidade, rotulos, semRotulo, modos, mesesPilates, mesPilates, abasResumo,
       resumo: {
         abas: abas.map(a => ({ nome: a.nome, tipo: a.tipo, tipoNome: TIPO_NOME[a.tipo], mesRef: a.mesRef, pacientes: new Set(a.linhas.map(l => norm(l.paciente) || l.linha)).size })),
         pacientes: abas.reduce((s, a) => s + new Set(a.linhas.map(l => norm(l.paciente) || l.linha)).size, 0),
@@ -1811,11 +2100,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     };
   }
 
+  // Uma linha do resumo das abas de um arquivo: nome, se foi lida (ou o motivo de ter ficado de fora),
+  // mês, tipo e cidade (pelo nome da aba; null = não identificado) e o total de atendimentos.
+  function resumoDaAba(t) {
+    const a = t.aba, info = (a && a.infoNome) || infoDoNomeDaAba(t.nome);
+    const r = { nome: t.nome, lida: t.lida, motivo: t.lida ? null : t.motivo, nomeDiz: info,
+      mes: null, mesNome: null, tipo: null, tipoNome: null, cidade: null, pacientes: 0, atendimentos: 0, reposicoes: 0, calendario: !!(a && a.calendario) };
+    if (!a) return r;
+    r.tipo = a.tipo === '?' ? info.tipo : a.tipo;
+    r.tipoNome = r.tipo ? TIPO_NOME[r.tipo] : null;
+    r.cidade = a.unidade || info.cidade || null;
+    r.mes = a.mesRef || null;
+    r.mesNome = a.mesRef ? nomeMes(a.mesRef) : (info.mes || a.mesCabecalho) ? MESES_EXIBIR[(info.mes || a.mesCabecalho) - 1] : null;
+    if (t.lida) {
+      r.pacientes = new Set(a.linhas.map(l => norm(l.paciente) || l.linha)).size;
+      r.atendimentos = a.pilates ? a.linhas.reduce((s, l) => s + (l.aulas || 0), 0) : a.linhas.reduce((s, l) => s + l.datas.length + (l.semData || 0), 0);
+      r.reposicoes = a.linhas.filter(l => l.reposicao).length;
+    }
+    return r;
+  }
+
   // ---------------------------------------------------------------- comparação (seção 5.2)
-  function agruparPacientes(linhas) {
+  // Linhas do mesmo paciente viram um grupo. A reposição ("MARIA-10") fica num grupo à parte, com o nome sem o sufixo.
+  const chaveDoPaciente = ln => ln.pilates || ln.nomeBase == null ? norm(ln.paciente) : norm(ln.nomeBase) + (ln.reposicao ? '|rep' + ln.reposicao : '');
+  function agruparPacientes(linhas, chave) {
     const g = {};
     for (const ln of linhas) {
-      const k = norm(ln.paciente) || ('__linha' + ln.linha);
+      const k = (chave || chaveDoPaciente)(ln) || ('__linha' + ln.linha);
       if (!g[k]) g[k] = { nome: ln.paciente || `(sem nome, linha ${ln.linha})`, linhas: [], vezes: {} };
       g[k].linhas.push(ln); for (const d of ln.datas) g[k].vezes[d] = (g[k].vezes[d] || 0) + 1;
     }
@@ -1823,8 +2134,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const l0 = p.linhas.find(l => l.vlr != null) || p.linhas[0];
       const semData = p.linhas.reduce((s, l) => s + (l.semData || 0), 0);
       if (l0.pilates) return grupoPilates(p, l0);
+      const reps = [...new Set(p.linhas.map(l => l.reposicao).filter(Boolean))];
       return {
-        nome: p.nome, linhas: p.linhas.map(l => l.linha), datas: Object.keys(p.vezes).sort(), vezes: p.vezes, semData,
+        nome: p.nome, base: p.linhas[0].nomeBase != null ? p.linhas[0].nomeBase : p.nome, lns: p.linhas,
+        reposicao: reps.length === 1 && p.linhas.every(l => l.reposicao) ? reps[0] : null,
+        reposicoes: p.linhas.filter(l => l.reposicao).map(l => ({ mes: l.reposicao, linha: l.linha, sessoes: l.datas.length + (l.semData || 0), datas: l.datas.slice() })),
+        porQtd: p.linhas.some(l => l.porQtd),
+        linhas: p.linhas.map(l => l.linha), datas: Object.keys(p.vezes).sort(), vezes: p.vezes, semData,
         sessoes: Object.values(p.vezes).reduce((s, n) => s + n, 0) + semData,
         vlr: l0.vlr, pct: (p.linhas.find(l => l.pct != null) || l0).pct,
         avValor: round2(p.linhas.reduce((s, l) => s + (l.avValor || 0), 0)),
@@ -1883,18 +2199,50 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   // Primeiro o nome idêntico; depois o parecido (0,8 ou mais), do melhor par para o pior.
+  // O nome usado é o sem o sufixo da reposição ("MARIA-10" → "MARIA"), e a reposição só casa com a reposição do mesmo mês.
+  // Reposição sem par do mesmo mês: junta com o mesmo paciente do outro lado (ver juntarReposicoes).
   function casarPacientes(F, C) {
     const pares = [], usF = new Set(), usC = new Set();
+    const base = x => x.base != null ? x.base : x.nome, rep = x => x.reposicao || null;
     F.forEach((f, i) => {
-      const j = C.findIndex((c, jj) => !usC.has(jj) && norm(c.nome) === norm(f.nome));
-      if (j >= 0) { pares.push([f, C[j], false]); usF.add(i); usC.add(j); }
+      const j = C.findIndex((c, jj) => !usC.has(jj) && rep(c) === rep(f) && norm(base(c)) === norm(base(f)));
+      if (j >= 0) { pares.push([f, C[j], norm(f.nome) === norm(C[j].nome) || rep(f) ? false : true]); usF.add(i); usC.add(j); }
     });
     const cand = [];
-    F.forEach((f, i) => { if (!usF.has(i)) C.forEach((c, j) => { if (!usC.has(j)) { const s = semelhanca(f.nome, c.nome); if (s >= 0.8) cand.push([s, i, j]); } }); });
+    F.forEach((f, i) => { if (!usF.has(i)) C.forEach((c, j) => { if (!usC.has(j) && rep(c) === rep(f)) { const s = semelhanca(base(f), base(c)); if (s >= 0.8) cand.push([s, i, j]); } }); });
     cand.sort((a, b) => b[0] - a[0]);
     for (const [, i, j] of cand) if (!usF.has(i) && !usC.has(j)) { pares.push([F[i], C[j], true]); usF.add(i); usC.add(j); }
     F.forEach((f, i) => { if (!usF.has(i)) pares.push([f, null, false]); });
     C.forEach((c, j) => { if (!usC.has(j)) pares.push([null, c, false]); });
+    return juntarReposicoes(pares);
+  }
+  // Reposição que ficou sem par do mesmo mês:
+  // - se o outro lado tem o paciente sem par, os dois viram um par ("MARIA-10" na fisio e "MARIA" na clínica);
+  // - se o paciente do outro lado já tem par, a reposição se junta à linha do mesmo paciente deste lado,
+  //   e as datas são comparadas juntas (a clínica pode ter lançado a reposição na linha normal).
+  function juntarReposicoes(pares) {
+    const base = x => norm(x.base != null ? x.base : x.nome);
+    const parecido = (a, b) => base(a) === base(b) || semelhanca(base(a), base(b)) >= 0.8;
+    for (const lado of [0, 1]) {
+      const outro = 1 - lado;
+      for (const par of pares.slice()) {
+        const g = par[lado];
+        if (!g || par[outro] || !g.reposicao || !pares.includes(par)) continue;
+        const sozinho = pares.find(q => !q[lado] && q[outro] && parecido(q[outro], g));
+        if (sozinho) {
+          sozinho[lado] = g; sozinho[2] = 'reposicao';
+          pares.splice(pares.indexOf(par), 1);
+          continue;
+        }
+        const comPar = pares.find(q => q[lado] && q[outro] && q[lado] !== g && parecido(q[lado], g) && parecido(q[outro], g));
+        if (comPar) {
+          const junto = agruparPacientes([...comPar[lado].lns, ...g.lns], () => 'junto')[0];
+          junto.nome = comPar[lado].nome; junto.reposicao = null; junto.reposicaoJunta = true;
+          comPar[lado] = junto;
+          pares.splice(pares.indexOf(par), 1);
+        }
+      }
+    }
     return pares;
   }
 
@@ -1919,7 +2267,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const textoDatas = ds => diasComVezes(ds).join(', ');
   const listaDatas = ds => textoDatas(ds).replace(/, ([^,]*)$/, ' e $1');
   // "4 sessões (1 marcada com x)"
-  const textoSessoes = p => plural(p.sessoes, 'sessão', 'sessões') + (p.semData ? ` (${p.semData} ${p.semData === 1 ? 'marcada' : 'marcadas'} com x)` : '');
+  const textoSessoes = p => plural(p.sessoes, 'sessão', 'sessões') + (p.semData ? (p.porQtd ? ` (${p.semData} só na QTD ATD, sem data)` : ` (${p.semData} ${p.semData === 1 ? 'marcada' : 'marcadas'} com x)`) : '');
+  // "marcou 2 sessões com x" ou, quando só a QTD ATD foi preenchida, "lançou 2 sessões só na QTD ATD"
+  const marcouX = (g, n) => g && g.porQtd ? `lançou ${plural(n, 'sessão', 'sessões')} só na QTD ATD, sem data` : `marcou ${plural(n, 'sessão', 'sessões')} com x`;
 
   // Sessões com "x" (sem o dia): as datas que sobraram do outro lado podem ser elas.
   //  - cobrem todas e o total bate: não é divergência, só um aviso;
@@ -1942,8 +2292,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (datasFisio.length) { r.soFisio = []; r.vezes = r.vezes.filter(v => v.fisio < v.clinica); }
     if (datasClinica.length) { r.soClinica = []; r.vezes = r.vezes.filter(v => v.fisio > v.clinica); }
     if (g.bate) {
-      if (dF) r.avisos.push(`${r.nome}: a clínica marcou ${plural(xC, 'sessão', 'sessões')} com x. ${dF === 1 ? 'A data da fisio que corresponde' : 'As datas da fisio que correspondem'}: ${listaDatas(datasFisio)}.`);
-      if (dC) r.avisos.push(`${r.nome}: a fisio marcou ${plural(xF, 'sessão', 'sessões')} com x. ${dC === 1 ? 'A data da clínica que corresponde' : 'As datas da clínica que correspondem'}: ${listaDatas(datasClinica)}.`);
+      if (dF) r.avisos.push(`${r.nome}: a clínica ${marcouX(c, xC)}. ${dF === 1 ? 'A data da fisio que corresponde' : 'As datas da fisio que correspondem'}: ${listaDatas(datasFisio)}.`);
+      if (dC) r.avisos.push(`${r.nome}: a fisio ${marcouX(f, xF)}. ${dC === 1 ? 'A data da clínica que corresponde' : 'As datas da clínica que correspondem'}: ${listaDatas(datasClinica)}.`);
       if (xC > dF) r.avisos.push(`${r.nome}: ${plural(xC - dF, 'sessão', 'sessões')} sem data. O dia não pode ser conferido.`);
     }
     return g;
@@ -2002,7 +2352,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       r.datasAmbas = nosDois.filter(d => !r.vezes.some(v => v.data === d));
       for (const d of nosDois) if (f.vezes[d] > 1 && f.vezes[d] === c.vezes[d])
         r.avisos.push(`${r.nome}: ${f.vezes[d] === 2 ? 'duas' : f.vezes[d]} sessões no mesmo dia (${fmtDia(d)}), lançadas pelas duas planilhas.`);
-      if (nomeParecido) r.avisos.push(`Nome escrito diferente: na fisio "${f.nome}", na clínica "${c.nome}". A conferência considerou o mesmo paciente.`);
+      if (nomeParecido === 'reposicao') r.avisos.push(`${f.reposicao ? `Na fisio, "${f.nome}" é reposição do mês ${f.reposicao}; na clínica está "${c.nome}"` : `Na clínica, "${c.nome}" é reposição do mês ${c.reposicao}; na fisio está "${f.nome}"`}${f.reposicao && c.reposicao ? '' : ', sem linha de reposição'}. A conferência considerou o mesmo paciente.`);
+      else if (nomeParecido) r.avisos.push(`Nome escrito diferente: na fisio "${f.nome}", na clínica "${c.nome}". A conferência considerou o mesmo paciente.`);
+      for (const [g, quem, outro] of [[f, 'a fisio', c], [c, 'a clínica', f]]) if (g.reposicaoJunta) {
+        const rs = g.reposicoes;
+        r.avisos.push(`${r.nome}: ${quem} lançou ${rs.map(x => `${plural(x.sessoes, 'sessão', 'sessões')} numa linha de reposição do mês ${x.mes} (linha ${x.linha})`).join(' e ')}, e ${quem === 'a fisio' ? 'a clínica' : 'a fisio'} não tem essa linha. A conferência comparou as datas junto com as da linha de "${outro.nome}".`);
+      }
       if (f.sessoes !== c.sessoes) prob('qtd', sd ? `Clínica: ${textoSessoes(c)}. Fisio: ${textoSessoes(f)}.` : `Fisio: ${textoSessoes(f)}. Clínica: ${textoSessoes(c)}.`);
       if (sd && !sd.bate && sd.datasFisio.length) prob('sem_data', textoPodemSer(sd.datasFisio));
       if (r.soFisio.length) prob('so_fisio_datas', `Só a fisio lançou: ${textoDatas(comVezes(r.soFisio, f))}.`);
@@ -2031,6 +2386,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     r.valores = { pelaFisio: round2(pelaFisio), pelaClinica: round2(pelaClinica), confirmado, emDisputa: round2(Math.max(0, Math.max(pelaFisio, pelaClinica) - confirmado)) };
     r.datasParaFicha = [...new Set([...r.soFisio, ...r.soClinica, ...r.trocas.flatMap(x => [x.fisio, x.clinica]), ...r.vezes.map(v => v.data),
       ...(r.semData && !r.semData.bate ? [...r.semData.datasFisio, ...r.semData.datasClinica] : [])])].sort();
+    // reposição: fica identificada no paciente e entra no pagamento do mês (decisão da clínica, 07/12/2026)
+    const meses = [...new Set([f, c].filter(Boolean).flatMap(g => (g.reposicoes || []).map(x => x.mes)))].sort((a, b) => a - b);
+    if (meses.length) r.reposicao = { meses, texto: meses.map(textoReposicao).join('; '),
+      sessoesFisio: f ? (f.reposicoes || []).reduce((s, x) => s + x.sessoes, 0) : 0, sessoesClinica: c ? (c.reposicoes || []).reduce((s, x) => s + x.sessoes, 0) : 0 };
+    r.porQtd = { fisio: !!(f && f.porQtd), clinica: !!(c && c.porQtd) };
     return r;
   }
 
@@ -2041,11 +2401,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!prob) return;
     const doLado = (alertas, aba, p, nomeLado) => !p ? [] : alertas
       .filter(a => a.aba === aba.nome && a.impacto != null && p.linhas.includes(a.linha))
-      .map(a => `Na planilha ${nomeLado}, linha ${a.linha}: ${a.texto.charAt(0).toLowerCase()}${a.texto.slice(1)}`);
+      .map(a => (t => `Na planilha ${nomeLado}, linha ${a.linha}: ${/^.[A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`)(a.texto.replace(/^Divergência interna da planilha\. /, '')));
     const causas = [...doLado(alertasFisio, af, pac.fisio, 'da fisio'), ...doLado(alertasClinica, ac, pac.clinica, 'da clínica')];
     if (!causas.length) return;
     prob.texto = `Repasse diferente: fisio ${brl(pac.fisio.repassePlanilha)}, clínica ${brl(pac.clinica.repassePlanilha)}. ` +
-      `${pac.pilates ? 'As aulas batem' : pac.semData ? 'As sessões batem' : `As ${plural(pac.datasAmbas.length, 'data é igual', 'datas são iguais')}`} nas duas planilhas; a diferença vem de erro dentro da planilha. ` + causas.join(' ');
+      `${pac.pilates ? 'As aulas batem' : pac.semData ? 'As sessões batem' : pac.datasAmbas.length === 1 ? 'A data é igual' : `As ${plural(pac.datasAmbas.length, 'data é igual', 'datas são iguais')}`} nas duas planilhas; a diferença vem de erro dentro da planilha. ` + causas.join(' ');
   }
 
   // Duas abas de Pilates são do mesmo mês? Entre meses diferentes os pacientes se repetem, mas as aulas e os valores quase nunca são todos iguais.
@@ -2059,40 +2419,70 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const SITUACAO = { bate: 'Bate', diverge: 'Diverge', so_fisio: 'Só na fisio', so_clinica: 'Só na clínica' };
   const somaValores = (lista, k) => round2(lista.reduce((s, x) => s + x[k], 0));
 
+  // Uma aba sem aba do mesmo tipo e mês na outra planilha: o repasse dela (como a planilha soma), as sessões e se entra no total.
+  function abaSemPar(lado, a, entra = true) {
+    const linhas = a.linhas.filter(l => l.paciente);
+    return { lado, aba: a.nome, tipo: a.tipo, mesRef: a.mesRef, unidade: a.unidade || '', pilates: !!a.pilates, entra,
+      pacientes: new Set(linhas.map(l => norm(l.paciente))).size,
+      sessoes: a.linhas.reduce((t, l) => t + (a.pilates ? (l.aulas || 0) : (l.datas ? l.datas.length : 0) + (l.semData || 0)), 0),
+      valor: round2(a.linhas.reduce((t, l) => t + (l.repassePlanilha || 0), 0)) };
+  }
+
   // Compara a planilha de uma fisio com a parte da clínica que é dela.
   // opcoes: { nomeFisio, fisios, apelidos } para a checagem 15 (paciente de outra fisio).
   function conferir(planFisio, planClinica, opcoes) {
     const op = opcoes || {};
     const chave = a => `${a.tipo}|${a.mesRef}`;
-    const usadas = new Set(), pares = [], semPar = [], trocaMes = [];
+    const usadas = new Set(), pares = [], semPar = [], trocaMes = [], semTipo = [];
+    // Com a cidade nas duas abas, só abas da mesma cidade formam par (a fisio pode mandar Cel. Fabriciano e Timóteo no mesmo arquivo).
+    const mesmaCidade = (a, b) => !a.unidade || !b.unidade || a.unidade === b.unidade;
     for (const af of planFisio.abas) {
-      let ac = planClinica.abas.find(a => !usadas.has(a) && chave(a) === chave(af)), mesRef = af.mesRef;
+      let ac = (af.unidade && planClinica.abas.find(a => !usadas.has(a) && chave(a) === chave(af) && a.unidade === af.unidade))
+        || planClinica.abas.find(a => !usadas.has(a) && chave(a) === chave(af) && mesmaCidade(a, af)), mesRef = af.mesRef;
       if (!ac && af.pilates) { // a aba não foi renomeada, mas os pacientes e as aulas são os mesmos
         ac = planClinica.abas.find(a => !usadas.has(a) && mesmoConteudoPilates(af, a));
         if (ac) { mesRef = ac.mesRef || af.mesRef; trocaMes.push({ lado: 'fisio', aba: af.nome, texto: `Na planilha da fisio, a aba se chama "${af.nome}", mas as aulas são as mesmas da aba "${ac.nome}" da clínica. A conferência considerou ${nomeMes(mesRef)}.` }); }
       }
-      if (!ac) { semPar.push({ lado: 'fisio', aba: af.nome, tipo: af.tipo, mesRef: af.mesRef }); continue; }
+      if (!ac && !af.pilates) { // uma das abas não diz se é à vista ou convênio: vale a única aba do mesmo mês (e da mesma cidade)
+        const cands = planClinica.abas.filter(a => !usadas.has(a) && !a.pilates && a.mesRef === af.mesRef && mesmaCidade(a, af) && (a.tipo === '?' || af.tipo === '?')
+          && !planFisio.abas.some(o => o !== af && !o.pilates && o.mesRef === af.mesRef && (o.tipo === a.tipo || o.tipo === '?' || a.tipo === '?') && mesmaCidade(o, a)));
+        if (cands.length === 1) {
+          ac = cands[0];
+          semTipo.push({ lado: 'ambos', aba: af.nome, texto: `A aba "${(af.tipo === '?' ? af : ac).nome}" não diz se é à vista ou convênio. Ela foi comparada com a aba "${(af.tipo === '?' ? ac : af).nome}" ${af.tipo === '?' ? 'da clínica' : 'da fisio'}, a única do mesmo mês (${nomeMes(af.mesRef)}).` });
+        }
+      }
+      if (!ac) { semPar.push(abaSemPar('fisio', af)); continue; }
       usadas.add(ac);
       const pacientes = (af.pilates ? casarPilates : casarPacientes)(agruparPacientes(af.linhas), agruparPacientes(ac.linhas)).map(([f, c, p]) => af.pilates ? compararPilates(f, c, p, ac) : compararPaciente(f, c, p));
       for (const pac of pacientes) explicarRepasse(pac, af, ac, planFisio.alertas, planClinica.alertas);
       pacientes.sort((a, b) => ORDEM_SITUACAO[a.status] - ORDEM_SITUACAO[b.status] || a.nome.localeCompare(b.nome, 'pt-BR'));
       const v = pacientes.map(p => p.valores);
       pares.push({
-        tipo: af.tipo, tipoNome: TIPO_NOME[af.tipo], mesRef, abaFisio: af.nome, abaClinica: ac.nome, pacientes, objAbaFisio: af, objAbaClinica: ac,
+        tipo: af.tipo !== '?' ? af.tipo : ac.tipo, tipoNome: TIPO_NOME[af.tipo !== '?' ? af.tipo : ac.tipo], mesRef, unidade: af.unidade || ac.unidade || '', abaFisio: af.nome, abaClinica: ac.nome, pacientes, objAbaFisio: af, objAbaClinica: ac,
         totais: { pelaFisio: somaValores(v, 'pelaFisio'), pelaClinica: somaValores(v, 'pelaClinica'), confirmado: somaValores(v, 'confirmado'), emDisputa: somaValores(v, 'emDisputa') },
       });
     }
-    for (const ac of planClinica.abas) if (!usadas.has(ac)) semPar.push({ lado: 'clinica', aba: ac.nome, tipo: ac.tipo, mesRef: ac.mesRef });
+    // Nenhum valor fica fora: a aba sem par entra no repasse do lado dela e na diferença (a outra planilha tem R$ 0,00 nela).
+    // Da clínica, só entram as abas dos meses que a fisio mandou: a planilha da clínica pode guardar meses antigos.
+    const mesesDaFisio = new Set(planFisio.abas.map(a => a.mesRef).filter(Boolean));
+    for (const ac of planClinica.abas) if (!usadas.has(ac)) semPar.push(abaSemPar('clinica', ac, !!ac.mesRef && mesesDaFisio.has(ac.mesRef)));
 
     const avisos = [];
-    if (planFisio.unidade && planClinica.unidade && planFisio.unidade !== planClinica.unidade)
-      avisos.push({ lado: 'ambos', texto: `As planilhas são de unidades diferentes: a da fisio é de ${planFisio.unidade} e a da clínica, de ${planClinica.unidade}.` });
-    avisos.push(...trocaMes);
-    if (!trocaMes.length && planFisio.mesRef && planClinica.mesRef && planFisio.mesRef !== planClinica.mesRef)
+    const cidades = pl => [...new Set(pl.abas.map(a => a.unidade).filter(Boolean))];
+    const cF = cidades(planFisio), cC = cidades(planClinica);
+    if (cF.length && cC.length && !cF.some(x => cC.includes(x)))
+      avisos.push({ lado: 'ambos', texto: `As planilhas são de unidades diferentes: a da fisio é de ${cF.join(' e ')} e a da clínica, de ${cC.join(' e ')}.` });
+    avisos.push(...trocaMes, ...semTipo);
+    // só os mesmos meses são comparados (abas pelo tipo e pelo mês); o aviso de meses diferentes só sai quando nada pôde ser comparado
+    if (!pares.length && !trocaMes.length && planFisio.mesRef && planClinica.mesRef && planFisio.mesRef !== planClinica.mesRef)
       avisos.push({ lado: 'ambos', texto: `As planilhas são de meses diferentes: a da fisio é de ${nomeMes(planFisio.mesRef)} e a da clínica, de ${nomeMes(planClinica.mesRef)}.` });
     avisos.push(...planFisio.avisos, ...planClinica.avisos);
-    for (const s of semPar)
-      avisos.push({ lado: s.lado, aba: s.aba, texto: `A aba "${s.aba}" (${TIPO_NOME[s.tipo]}, ${nomeMes(s.mesRef)}) da planilha ${s.lado === 'fisio' ? 'da fisio' : 'da clínica'} não tem aba do mesmo tipo e mês na outra planilha, e ficou fora da comparação.` });
+    for (const s of semPar) {
+      const qual = `A aba "${s.aba}" (${TIPO_NOME[s.tipo]}, ${nomeMes(s.mesRef)}${s.unidade ? ', ' + s.unidade : ''}) da planilha ${s.lado === 'fisio' ? 'da fisio' : 'da clínica'}`;
+      avisos.push({ lado: s.lado, aba: s.aba, semPar: s, texto: !s.entra
+        ? `${qual} é de outro mês e não entra nesta conferência.`
+        : `${qual} não tem aba do mesmo tipo e mês na ${s.lado === 'fisio' ? 'planilha da clínica' : 'planilha da fisio'}. ${s.valor ? `O repasse dela (${brl(s.valor)}) entra no total ${s.lado === 'fisio' ? 'da fisio' : 'da clínica'} e na diferença.` : 'Ela não tem valor de repasse.'}` });
+    }
     for (const p of pares) for (const pac of p.pacientes) for (const t of pac.avisos) avisos.push({ lado: 'ambos', aba: p.abaFisio, texto: t });
     for (const p of pares) {
       const nomes = p.pacientes.map(x => x.nomeDiferente).filter(Boolean);
@@ -2113,12 +2503,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     diasSemExpediente.sort((a, b) => a.ordem - b.ordem || (a.data < b.data ? -1 : a.data > b.data ? 1 : a.paciente.localeCompare(b.paciente, 'pt-BR')));
     for (const x of diasSemExpediente) delete x.ordem;
 
-    const semDataDaFisio = planFisio.abas.flatMap(a => a.linhas.filter(l => l.semData).map(l => ({ aba: a.nome, linha: l.linha, paciente: l.paciente, n: l.semData })));
+    const semDataDaFisio = planFisio.abas.flatMap(a => a.linhas.filter(l => l.semData).map(l => ({ aba: a.nome, linha: l.linha, paciente: l.paciente, n: l.semData, porQtd: !!l.porQtd })));
     const alertasFisio = planFisio.alertas.slice();
     if (op.nomeFisio) alertasFisio.push(...checarRotulosDaFisio(planFisio, op.nomeFisio, op.fisios || [], op.apelidos || {}));
     const todos = pares.flatMap(p => p.pacientes);
     const v = todos.map(p => p.valores);
+    const semParValor = lado => round2(semPar.filter(s => s.entra && s.lado === lado).reduce((t, s) => t + s.valor, 0));
+    const semParFisio = semParValor('fisio'), semParClinica = semParValor('clinica');
     return {
+      abasFisio: planFisio.abasResumo || null, abasClinica: planClinica.abasResumo || null,
       pares, semPar, avisos, semDataDaFisio, alertasFisio, alertasClinica: planClinica.alertas.slice(), diasSemExpediente, atencao: datasComAtencao(pares),
       resumo: {
         pacientes: todos.length,
@@ -2133,8 +2526,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         aulasFisio: todos.reduce((s, p) => s + (p.pilates && p.fisio ? p.fisio.sessoes : 0), 0), aulasClinica: todos.reduce((s, p) => s + (p.pilates && p.clinica ? p.clinica.sessoes : 0), 0),
         semDataFisio: todos.reduce((s, p) => s + (p.fisio ? p.fisio.semData : 0), 0),
         semDataClinica: todos.reduce((s, p) => s + (p.clinica ? p.clinica.semData : 0), 0),
-        pelaFisio: somaValores(v, 'pelaFisio'), pelaClinica: somaValores(v, 'pelaClinica'),
-        confirmado: somaValores(v, 'confirmado'), emDisputa: somaValores(v, 'emDisputa'),
+        reposicoes: (rs => ({ pacientes: rs.length, sessoesFisio: rs.reduce((s, p) => s + p.reposicao.sessoesFisio, 0), sessoesClinica: rs.reduce((s, p) => s + p.reposicao.sessoesClinica, 0),
+          // em R$, só as linhas de reposição que formam um paciente à parte (a reposição juntada à linha normal não tem valor separado)
+          pelaFisio: somaValores(rs.filter(p => p.fisio && p.fisio.reposicao).map(p => p.valores), 'pelaFisio'), pelaClinica: somaValores(rs.filter(p => p.clinica && p.clinica.reposicao).map(p => p.valores), 'pelaClinica') }))(todos.filter(p => p.reposicao)),
+        porQtd: todos.filter(p => p.porQtd && (p.porQtd.fisio || p.porQtd.clinica)).length,
+        // com as abas sem par: o que está numa planilha só fica em disputa, como o paciente que está só de um lado
+        pelaFisio: round2(somaValores(v, 'pelaFisio') + semParFisio), pelaClinica: round2(somaValores(v, 'pelaClinica') + semParClinica),
+        confirmado: somaValores(v, 'confirmado'), emDisputa: round2(somaValores(v, 'emDisputa') + semParFisio + semParClinica),
+        semParFisio, semParClinica,
         mesRef: (trocaMes.length && planClinica.mesRef) || planFisio.mesRef || planClinica.mesRef, unidade: planFisio.unidade || planClinica.unidade,
       },
     };
@@ -2308,9 +2707,28 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     r.addRow([]);
     const pa = r.addRow(['Totais por aba']); pa.font = { bold: true, color: { argb: COR.marca } };
     for (const p of res.pares) {
-      const row = r.addRow([`${p.tipoNome}, ${nomeMes(p.mesRef)} (fisio: "${p.abaFisio}", clínica: "${p.abaClinica}")`,
+      const row = r.addRow([`${p.tipoNome}, ${nomeMes(p.mesRef)}${p.unidade ? ', ' + p.unidade : ''} (fisio: "${p.abaFisio}", clínica: "${p.abaClinica}")`,
         `Fisio ${brl(p.totais.pelaFisio)} · Clínica ${brl(p.totais.pelaClinica)} · Confirmado ${brl(p.totais.confirmado)} · Em disputa ${brl(p.totais.emDisputa)}`]);
       row.alignment = { wrapText: true, vertical: 'top' };
+    }
+    for (const sp of (res.semPar || []).filter(x => x.entra)) {
+      const row = r.addRow([`${TIPO_NOME[sp.tipo]}, ${nomeMes(sp.mesRef)}${sp.unidade ? ', ' + sp.unidade : ''} (só na planilha ${sp.lado === 'fisio' ? 'da fisio' : 'da clínica'}: "${sp.aba}")`,
+        `${sp.lado === 'fisio' ? `Fisio ${brl(sp.valor)} · Clínica ${brl(0)}` : `Fisio ${brl(0)} · Clínica ${brl(sp.valor)}`} · Confirmado ${brl(0)} · Em disputa ${brl(sp.valor)}`]);
+      row.alignment = { wrapText: true, vertical: 'top' }; pintar(row, COR.vermelho);
+    }
+    if (s.reposicoes && s.reposicoes.pacientes) {
+      r.addRow([]);
+      const row = r.addRow(['Reposições', `${plural(s.reposicoes.pacientes, 'paciente', 'pacientes')} com reposição de outro mês. Sessões: fisio ${s.reposicoes.sessoesFisio}, clínica ${s.reposicoes.sessoesClinica}. Entram no pagamento deste mês e já estão nos totais acima.`]);
+      row.getCell(1).font = { bold: true }; row.alignment = { wrapText: true, vertical: 'top' }; pintar(row, COR.amarelo);
+    }
+    for (const [rotulo, lista] of [['Abas da planilha da fisio', res.abasFisio], ['Abas da planilha da clínica', res.abasClinica]]) {
+      if (!lista || !lista.length) continue;
+      r.addRow([]);
+      const tt = r.addRow([rotulo]); tt.font = { bold: true, color: { argb: COR.marca } };
+      for (const a of lista) {
+        const row = r.addRow([`"${a.nome}"`, a.lida ? `Lida · ${a.mesNome || 'mês não identificado'} · ${a.tipoNome || 'tipo não identificado'} · ${a.cidade || 'cidade não identificada'} · ${plural(a.atendimentos, a.tipo === 'PIL' ? 'aula' : 'atendimento', a.tipo === 'PIL' ? 'aulas' : 'atendimentos')}` : `Ignorada: ${a.motivo}`]);
+        row.alignment = { wrapText: true, vertical: 'top' }; if (!a.lida) pintar(row, COR.amarelo);
+      }
     }
     if (res.avisos.length) {
       r.addRow([]);
@@ -2320,30 +2738,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     // Divergências
     const d = wb.addWorksheet('Divergências');
-    cabecalho(d, [['Tipo', 12], ['Paciente', 28], ['O que não bate', 62], ['Datas a conferir', 24], ['Repasse da fisio', 16], ['Repasse da clínica', 16], ['Confirmado', 14], ['Em disputa', 14]]);
+    // aba, cidade e etiquetas vão no fim, para não mudar a ordem das colunas de antes
+    const origem = (p, pac) => [p.abaFisio, p.abaClinica, p.unidade || '', [pac.reposicao ? pac.reposicao.texto : '', pac.porQtd && (pac.porQtd.fisio || pac.porQtd.clinica) ? 'Contado por QTD ATD' : ''].filter(Boolean).join('; ')];
+    const COLS_ORIGEM = [['Aba da fisio', 22], ['Aba da clínica', 22], ['Cidade', 18], ['Observação', 30]];
+    cabecalho(d, [['Tipo', 12], ['Paciente', 28], ['O que não bate', 62], ['Datas a conferir', 24], ['Repasse da fisio', 16], ['Repasse da clínica', 16], ['Confirmado', 14], ['Em disputa', 14], ...COLS_ORIGEM]);
     for (const p of res.pares) for (const pac of p.pacientes) {
       if (pac.status === 'bate') continue;
       const row = d.addRow([p.tipoNome, pac.nome, pac.problemas.map(x => x.texto).join('\n'),
         pac.datasParaFicha.length || !pac.datasAmbas.length ? textoDatas(pac.datasParaFicha) : `${plural(pac.datasAmbas.length, 'data igual', 'datas iguais')} nas duas planilhas`,
-        pac.valores.pelaFisio, pac.valores.pelaClinica, pac.valores.confirmado, pac.valores.emDisputa]);
+        pac.valores.pelaFisio, pac.valores.pelaClinica, pac.valores.confirmado, pac.valores.emDisputa, ...origem(p, pac)]);
       pintar(row, COR.vermelho); [5, 6, 7, 8].forEach(i => { row.getCell(i).numFmt = MOEDA; });
     }
     if (d.rowCount === 1) pintar(d.addRow(['', 'Nenhuma divergência entre as planilhas.']), COR.verde);
 
     // Todos os pacientes
     const tp = wb.addWorksheet('Todos os pacientes');
-    cabecalho(tp, [['Tipo', 12], ['Paciente', 28], ['Situação', 14], ['Sessões fisio', 10], ['Sessões clínica', 10], ['Datas da fisio', 38], ['Datas da clínica', 38], ['Repasse da fisio', 16], ['Repasse da clínica', 16], ['Confirmado', 14]]);
+    cabecalho(tp, [['Tipo', 12], ['Paciente', 28], ['Situação', 14], ['Sessões fisio', 10], ['Sessões clínica', 10], ['Datas da fisio', 38], ['Datas da clínica', 38], ['Repasse da fisio', 16], ['Repasse da clínica', 16], ['Confirmado', 14], ...COLS_ORIGEM]);
     for (const p of res.pares) for (const pac of p.pacientes) {
       const row = tp.addRow([p.tipoNome, pac.nome, SITUACAO[pac.status], pac.fisio ? pac.fisio.sessoes : 0, pac.clinica ? pac.clinica.sessoes : 0,
-        pac.fisio ? textoDatasX(comVezes(pac.fisio.datas, pac.fisio), pac.fisio.semData) : '', pac.clinica ? textoDatasX(comVezes(pac.clinica.datas, pac.clinica), pac.clinica.semData) : '', pac.valores.pelaFisio, pac.valores.pelaClinica, pac.valores.confirmado]);
+        pac.fisio ? textoDatasX(comVezes(pac.fisio.datas, pac.fisio), pac.fisio.semData) : '', pac.clinica ? textoDatasX(comVezes(pac.clinica.datas, pac.clinica), pac.clinica.semData) : '', pac.valores.pelaFisio, pac.valores.pelaClinica, pac.valores.confirmado, ...origem(p, pac)]);
       pintar(row, pac.status === 'bate' ? COR.verde : COR.vermelho); [8, 9, 10].forEach(i => { row.getCell(i).numFmt = MOEDA; });
     }
 
     // Erros dentro das planilhas
     const e = wb.addWorksheet('Erros dentro das planilhas');
-    cabecalho(e, [['Planilha', 12], ['Aba', 20], ['Linha', 7], ['Paciente', 26], ['Problema', 72], ['Efeito no repasse', 16]]);
+    cabecalho(e, [['Planilha', 12], ['Aba', 20], ['Linha', 7], ['Paciente', 26], ['Problema', 72], ['Efeito no repasse', 16], ['Cidade', 18]]);
     for (const al of [...res.alertasFisio, ...res.alertasClinica]) {
-      const row = e.addRow([al.lado === 'fisio' ? 'Fisio' : 'Clínica', al.aba, al.linha, al.paciente, al.texto, al.impacto]);
+      const row = e.addRow([al.lado === 'fisio' ? 'Fisio' : 'Clínica', al.aba, al.linha, al.paciente, al.texto, al.impacto, al.unidade || '']);
       pintar(row, COR.amarelo); row.getCell(6).numFmt = MOEDA;
     }
     if (e.rowCount === 1) pintar(e.addRow(['', '', '', '', 'Nenhum erro dentro das planilhas.']), COR.verde);
@@ -2433,7 +2854,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       pintar(row, COR.amarelo); n++;
     }
     const ajustes = [...res.alertasFisio.map(a => ({ ...a, texto: (AJUSTE_SEM_VALOR[a.codigo] || (x => x.texto))(a) })),
-      ...(res.semDataDaFisio || []).map(x => ({ ...x, texto: `Há ${plural(x.n, 'sessão marcada', 'sessões marcadas')} com x. Troque o x pela data da sessão.` }))];
+      ...(res.semDataDaFisio || []).map(x => ({ ...x, texto: x.porQtd ? `Há ${plural(x.n, 'sessão', 'sessões')} só na quantidade (QTD ATD), sem as datas. Lance as datas das sessões.` : `Há ${plural(x.n, 'sessão marcada', 'sessões marcadas')} com x. Troque o x pela data da sessão.` }))];
     if (ajustes.length) {
       ws.addRow([]);
       const c2 = ws.addRow(['Aba', 'Paciente', 'Ajuste na sua planilha']);
@@ -2489,6 +2910,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     ATENCAO, feriadosDoAno, diaSemExpediente, calendarioDoPaciente, DIAS_SEMANA,
     arquivoAuxiliar, lerPlanilha, gradesDoArquivo, lerLivro, livroParaXlsx, linhaOriginal, linhaFinal, deslocarFormula, letraColuna, encodeCel, ladoPeloNome, dataDaCelula, checarAba, conferir, gerarCompleta, gerarParaFisio, nomesDosArquivos, SITUACAO, organizacaoDaClinica, apelidosNovos, separarPorRotulo, separarSemIndicacao, semelhanca, sugerirFisio, sugerirFisioPeloArquivo, checarRotulosDaFisio, interpretarData, rotuloDaAba, tipoDaAba, unidadeDoTitulo, limparRotulo, corrigirOds,
     nomeParaOrdenar, emOrdemAlfabetica, nomeNaTela,
+    interpretarMarcacao, separarReposicao, textoReposicao, infoDoNomeDaAba, unidadeNoTexto, mesDaPalavra, completarData,
     nAulas, VALOR_PILATES, ehSemData, textoDatas, textoVezes, textoPodemSer,
     norm, round2, fmtData, fmtDia, nomeMes, brl, pctTxt, plural, numero, percentual, TIPO_NOME, MESES_EXIBIR,
   };
@@ -2649,8 +3071,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   // ---------------------------------------------------------------- 2. ajustes automáticos (só da planilha da clínica)
-  const GRUPO = { nao_e_data: 'texto', qtd: 'qtd', qtd_vazia: 'qtd', total_digitado: 'total', total: 'total', repasse_digitado: 'repasse', repasse: 'repasse', fora_soma: 'fora_soma', vlr_digitado: 'vlr' };
-  function formulaQtd(aba, r) { const [i, f] = aba.colDatas; return `COUNTA(${L(i)}${r}:${L(f)}${r})`; }
+  const GRUPO = { x_contado: 'x', nao_e_data: 'texto', qtd: 'qtd', qtd_vazia: 'qtd', total_digitado: 'total', total: 'total', repasse_digitado: 'repasse', repasse: 'repasse', fora_soma: 'fora_soma', vlr_digitado: 'vlr' };
+  // Um dia em cada coluna: a quantidade é a soma das marcações (como na planilha); uma data por célula: conta as células.
+  function formulaQtd(aba, r) { const [i, f] = aba.colDatas; return `${aba.calendario ? 'SUM' : 'COUNTA'}(${L(i)}${r}:${L(f)}${r})`; }
   function formulaTotal(aba, r) {
     const c = aba.colunas;
     return `${c.qtd ? L(c.qtd) + r : formulaQtd(aba, r)}*${L(c.vlr)}${r}` + (c.avValor ? `+${L(c.avValor)}${r}` : '');
@@ -2669,7 +3092,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const ln = aba.linhas.find(l => l.linha === a.linha); if (!ln) continue;
       const col = aba.colunas, r = a.linha;
       let chave = g, x;
-      if (g === 'texto') {
+      if (g === 'x') {
+        // um dia em cada coluna: a SOMA da QTD ATD não conta o "x"; trocar por 1 faz a planilha contar o que a conferência já conta
+        const refs = (ln.celulas || []).filter(c => M.interpretarMarcacao(c.v).x).map(c => c.ref);
+        if (!refs.length) continue;
+        x = { refs, texto: `Trocar o "x" por 1 ${refs.length > 1 ? 'nas células' : 'na célula'} ${refs.join(', ')}. A soma da quantidade (QTD ATD) não conta o "x".`,
+          motivo: 'o "x" vale 1 atendimento, mas a soma da QTD ATD não contava o x' };
+      } else if (g === 'texto') {
         chave += ':' + a.ref;
         x = { ref: a.ref, valor: a.valor, texto: `Apagar o texto "${a.valor}" da célula ${a.ref}. Ele não é data e contava como sessão.`,
           motivo: `o texto "${a.valor}" não é data e contava como sessão` };
@@ -2730,7 +3159,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const col = aba.colunas, orig = {};
     for (const k of CAMPOS) if (col[k]) { const c = g ? g.get(r, col[k]) : null; orig[k] = c ? { v: c.v, formula: c.formula } : { v: null, formula: null }; }
     const entradas = [];
-    if (g) for (let c = aba.colDatas[0]; c <= aba.colDatas[1]; c++) {
+    if (g && aba.calendario) for (let c = aba.colDatas[0]; c <= aba.colDatas[1]; c++) {
+      // um dia em cada coluna: uma entrada por sessão, com o dia da coluna ("2" no dia = duas entradas)
+      const x = g.get(r, c);
+      if (!x || x.v == null) continue;
+      const mk = M.interpretarMarcacao(x.v), d = aba.diasColuna[c], iso = d ? M.completarData(d, aba.mesRef) : null;
+      if (mk.n && iso) for (let k = 0; k < mk.n; k++) entradas.push({ c, v: x.v, iso, ref: x.ref });
+      else if (!mk.n && !mk.invalida) continue;
+      else entradas.push({ c, v: x.v, iso: null, ref: x.ref, fica: true }); // marcação não reconhecida: fica como está
+    }
+    else if (g) for (let c = aba.colDatas[0]; c <= aba.colDatas[1]; c++) {
       const x = g.get(r, c);
       if (x && x.v != null) entradas.push({ c, v: x.v, iso: M.dataDaCelula(x.v, aba.mesRef), semData: M.ehSemData(x.v), ref: x.ref });
     }
@@ -2912,7 +3350,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const aba = abaDe(aj.aba);
       if (!doArquivo({ arquivo: aj.arquivo }, aba)) continue;
       const st = estadoDe(aba, aj.linha), m = { texto: aj.motivo + ' (ajuste automático)', quem: a.quem || '', quando: quando(a.em), em: a.em || '' };
-      if (aj.grupo === 'texto') { const n = st.entradas.length; st.entradas = st.entradas.filter(e => e.ref !== aj.ref); if (n !== st.entradas.length) { st.datasMudaram = true; st.motivosDatas.push(m); } }
+      if (aj.grupo === 'x') { st.trocarX = m; st.datasMudaram = true; st.motivosDatas.push(m); }
+      else if (aj.grupo === 'texto') { const n = st.entradas.length; st.entradas = st.entradas.filter(e => e.ref !== aj.ref); if (n !== st.entradas.length) { st.datasMudaram = true; st.motivosDatas.push(m); } }
       else if (aj.grupo === 'qtd') st.formulas.qtd = { f: 'qtd', m };
       else if (aj.grupo === 'total') st.formulas.total = { f: 'total', m };
       else if (aj.grupo === 'repasse') st.formulas.repasse = { f: 'repasse', m };
@@ -2997,6 +3436,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         era: textoValor(era, tipo), ficou: textoValor(ficou, tipo), motivo: m ? m.texto : '', quem: m ? m.quem : '', quando: m ? m.quando : '',
         paciente: st.paciente, fisio: st.fisio });
     };
+    // Um dia em cada coluna: cada célula recebe a quantidade de sessões do seu dia. A célula que não muda fica como está
+    // (o "x" só vira 1 com o ajuste aprovado). Devolve a soma das células, como a fórmula SOMA da QTD ATD faz.
+    function escreverDias(st, rf) {
+      const aba = st.aba, [ini, fim] = aba.colDatas, m = juntarMotivos(st.motivosDatas);
+      const quer = {}, porColuna = {};
+      for (const e of st.entradas) if (e.iso) quer[e.iso] = (quer[e.iso] || 0) + 1;
+      for (const e of st.entradasOrig) porColuna[e.c] = e.v;
+      if (st.entradas.some(e => e.semData && e.nova))
+        pendencias.push({ aba: aba.nome, linha: rf, paciente: st.paciente, fisio: st.fisio, texto: 'Sessões sem dia: marque à mão o dia de cada uma.', motivo: 'Corrija à mão' });
+      let soma = 0;
+      for (let c = ini; c <= fim; c++) {
+        const d = aba.diasColuna[c], iso = d ? M.completarData(d, aba.mesRef) : null;
+        const antes = porColuna[c] == null ? null : porColuna[c], mk = M.interpretarMarcacao(antes);
+        const n = iso && quer[iso] ? quer[iso] : 0;
+        if (iso) delete quer[iso];
+        let novo = antes;
+        if (mk.invalida && !n && !st.limpar) novo = antes; // "f", "falta": fica, a conferidora decide à mão
+        else if (mk.invalida && !n) novo = null;
+        else if (n !== (mk.n || 0) || (mk.x && st.trocarX)) novo = n || null;
+        if (!mesmoValor(antes, novo)) escrever(st, rf, c, novo, antes, true, mk.x && n === 1 && st.trocarX ? st.trocarX : m, 'numero');
+        const k = M.interpretarMarcacao(novo);
+        if (k.n && !k.x) soma += k.n; // a SOMA não conta o "x"
+      }
+      for (const iso of Object.keys(quer))
+        pendencias.push({ aba: aba.nome, linha: rf, paciente: st.paciente, fisio: st.fisio, texto: `O dia ${fmtDia(iso)} não tem coluna nesta aba: lance à mão.`, motivo: 'Corrija à mão' });
+      return soma;
+    }
     for (const st of linhas.values()) {
       if (!st.datasMudaram && !st.limpar && !Object.keys(st.campos).length && !Object.keys(st.formulas).length) continue;
       const aba = st.aba, col = aba.colunas, rf = linhaFinalDe(st);
@@ -3012,8 +3478,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
       // datas
       const fim = aba.colDatas[1], ini = aba.colDatas[0];
-      let lista = st.entradas;
-      if (st.datasMudaram) {
+      let lista = st.entradas, somaDias = null;
+      if (st.datasMudaram && aba.calendario) somaDias = escreverDias(st, rf);
+      else if (st.datasMudaram) {
         const validas = lista.filter(e => e.iso).sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0), outras = lista.filter(e => !e.iso && !(e.semData && !e.nova));
         lista = [...validas, ...outras];
         // o "x" que já estava na planilha não sai do lugar
@@ -3036,7 +3503,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const num = v => { const n = typeof v === 'number' ? v : M.numero(v); return n == null ? 0 : n; };
       const temF = k => !!(col[k] && (st.formulas[k] || st.orig[k].formula));
       if (st.datasMudaram && col.qtd && !st.orig.qtd.formula && !st.formulas.qtd) st.formulas.qtd = { f: 'qtd', m: { ...juntarMotivos(st.motivosDatas), texto: 'as datas mudaram: a quantidade passa a ser contada pela fórmula' } };
-      const qtd = temF('qtd') && !aba.pilates ? lista.length : num(final('qtd'));
+      const qtd = temF('qtd') && !aba.pilates ? (somaDias != null ? somaDias : lista.length) : num(final('qtd'));
       const vlrFormula = aba.pilates && !st.campos.vlr && temF('vlr');
       const vlr = vlrFormula && col.mensal ? (num(final('aulasMes')) ? num(final('mensal')) / num(final('aulasMes')) : 0) : num(final('vlr'));
       const total = col.total ? (temF('total') ? qtd * vlr + num(final('avValor')) : num(final('total'))) : qtd * vlr + num(final('avValor'));
@@ -3081,7 +3548,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         const formulaAntes = M.deslocarFormula(cel.formula, ins);
         const formula = m ? formulaAntes.replace(/(\$?[A-Z]{1,3})\$?\d+\s*:\s*(\$?[A-Z]{1,3})\$?\d+/, (x, a, b) => `${a}${de}:${b}${ate}`) : formulaAntes;
         const st = { aba, paciente: 'Total da aba', fisio: '' };
-        escrever(st, rf, col.repasse, { formula, result: round2(soma) }, { formula: cel.formula }, !!m && formula !== cel.formula, m, 'moeda');
+        // com a mesma precisão das linhas (como o Excel calcula), e não arredondado a centavos: com % fracionado, arredondar aqui
+        // pode deixar o total 1 centavo longe da soma das linhas
+        escrever(st, rf, col.repasse, { formula, result: Math.round(soma * 10000) / 10000 }, { formula: cel.formula }, !!m && formula !== cel.formula, m, 'moeda');
       }
     }
     for (const c of celulas) {
@@ -3625,7 +4094,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       for (const p of t.res.pares) for (const pac of p.pacientes) {
         const itens = itensDoPaciente(p, pac);
         if (!itens.length) continue;
-        const p2 = r2.pares.find(x => x.tipo === p.tipo && x.mesRef === p.mesRef);
+        const p2 = r2.pares.find(x => x.tipo === p.tipo && x.mesRef === p.mesRef && (!p.unidade || !x.unidade || x.unidade === p.unidade));
         // o lado que não foi corrigido guarda o nome de antes: acha o paciente por ele
         const achar = () => {
           if (!p2) return null;
@@ -3729,7 +4198,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const CAMPO_PILATES = { ...CAMPO, vlr: 'valor por aula', qtd: 'aulas realizadas' };
   const campoDe = (aba, k) => aba.valorSimples ? { vlr: 'valor', qtd: 'quantidade' }[k] || CAMPO[k] : (aba.pilates ? CAMPO_PILATES : CAMPO)[k];
   const COLUNA_DO_ITEM = { valor: 'vlr', avaliacao: 'avValor', pct: 'pct', av_data: 'avData', nome: 'paciente', aulas: 'qtd', mensal: 'mensal', aulas_mes: 'aulasMes', valor_aula: 'vlr' };
-  const COLUNA_DO_ALERTA = { sem_nome: 'paciente', sem_valor: 'vlr', sem_pct: 'pct', qtd: 'qtd', qtd_vazia: 'qtd', total: 'total', total_digitado: 'total', repasse: 'repasse', repasse_digitado: 'repasse', duplicado: 'paciente', vlr_digitado: 'vlr', vlr_conta: 'vlr', aulas_vazias: 'qtd', aulas_a_mais: 'qtd' };
+  const COLUNA_DO_ALERTA = { av_data_invalida: 'avData', qtd_invalida: 'qtd', por_qtd: 'qtd', sufixo: 'paciente', sem_nome: 'paciente', sem_valor: 'vlr', sem_pct: 'pct', qtd: 'qtd', qtd_vazia: 'qtd', total: 'total', total_digitado: 'total', repasse: 'repasse', repasse_digitado: 'repasse', duplicado: 'paciente', vlr_digitado: 'vlr', vlr_conta: 'vlr', aulas_vazias: 'qtd', aulas_a_mais: 'qtd' };
 
   // 'AV NOVEMBRO'!D7, como o Excel espera em "Ir para"
   const endereco = (aba, ref) => `'${String(aba).replace(/'/g, "''")}'!${ref}`;
@@ -3787,12 +4256,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         com(lugar(o, x && x.r, x && x.c, { campo: `data ${fmtDia(iso)}`, fazer, como: fmtData(iso), deve }));
       };
       const noX = () => {
+        if (cal) { semDia('sessão a mais', 'Tire uma sessão desta linha (ou diminua a QTD ATD). Confira qual.'); return; }
         const x = todas.filter(y => !usadas.has(chaveCel(o, y)) && M.ehSemData(y.v)).pop();
         if (!x) { com(lugar(o, null, null, { campo: 'sessão a mais', fazer: 'Apague uma sessão desta linha. Confira qual.' })); return; }
         usadas.add(chaveCel(o, x));
         com(lugar(o, x.r, x.c, { campo: 'sessão com x', fazer: 'Apague este "x".', como: 'x', deve: 'vazia' }));
       };
+      // Um dia em cada coluna: a célula é a do dia, e o que muda é o número de sessões marcadas nela.
+      const cal = !!o.aba.calendario, ajusteDia = new Map();
+      const colDoDia = iso => { for (const [c, dd] of Object.entries(o.aba.diasColuna || {})) if (M.completarData(dd, o.aba.mesRef) === iso) return +c; return null; };
+      const marcas = (r, c) => { const v = o.g.get(r, c); const mk = M.interpretarMarcacao(v ? v.v : null); return (mk.n || 0) + (ajusteDia.get(r + ',' + c) || 0); };
+      const mudarDia = (iso, delta, fazer) => {
+        const c = colDoDia(iso);
+        if (!c || !linhas.length) { com(lugar(o, null, null, { campo: `dia ${fmtDia(iso)}`, fazer: `${fazer} A planilha não tem a coluna do dia ${fmtDia(iso)}.` })); return; }
+        const r = delta < 0 ? (linhas.find(rr => marcas(rr, c) > 0) || linhas[0]) : linhas[0];
+        const antes = marcas(r, c), depois = Math.max(0, antes + delta);
+        ajusteDia.set(r + ',' + c, (ajusteDia.get(r + ',' + c) || 0) + depois - antes);
+        com(lugar(o, r, c, { campo: `dia ${fmtDia(iso)}`, fazer, como: antes ? String(antes) : 'vazia', deve: depois ? String(depois) : 'vazia' }));
+      };
+      const semDia = (texto, fazer) => com(lugar(o, null, null, { campo: texto, fazer }));
       const naVazia = (texto, deve) => {
+        if (cal) { semDia(texto, `Falta lançar ${texto}: marque o dia em que a sessão aconteceu.`); return; }
         const x = todas.find(y => y.vazia && !usadas.has(chaveCel(o, y)));
         if (!x) { com(lugar(o, null, null, { campo: texto, fazer: `Falta lançar ${texto}, mas as células de data da linha ${linhas[0]} estão cheias.`, como: '', deve })); return; }
         usadas.add(chaveCel(o, x));
@@ -3820,14 +4304,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         }
         switch (it.tipo) {
           case 'data':
-            if (it.lado === 'fisio') naVazia(fmtDia(it.data), fmtData(it.data));
+            if (cal) mudarDia(it.data, it.lado === 'fisio' ? 1 : -1, it.lado === 'fisio' ? `Marque a sessão do dia ${fmtDia(it.data)}.` : `Tire a sessão do dia ${fmtDia(it.data)}.`);
+            else if (it.lado === 'fisio') naVazia(fmtDia(it.data), fmtData(it.data));
             else naData(it.data, 'vazia', `Apague a data ${fmtDia(it.data)}.`);
             break;
           case 'vezes':
+            if (cal) { mudarDia(it.data, aConta - it.clinica, `No dia ${fmtDia(it.data)}, ${aConta ? `marque ${plural(aConta, 'sessão', 'sessões')}` : 'tire as sessões'}.`); break; }
             for (let n = it.clinica; n < aConta; n++) naVazia(fmtDia(it.data), fmtData(it.data));
             for (let n = aConta; n < it.clinica; n++) naData(it.data, 'vazia', `Apague a data ${fmtDia(it.data)}${aConta ? ' que está a mais' : ''}.`);
             break;
           case 'troca':
+            if (cal) {
+              mudarDia(it.clinica, -1, `Tire a sessão do dia ${fmtDia(it.clinica)}.`);
+              if (d.opcao === 'fisio') mudarDia(it.fisio, 1, `Marque a sessão no dia ${fmtDia(it.fisio)}.`);
+              break;
+            }
             if (d.opcao === 'fisio') naData(it.clinica, fmtData(it.fisio), `Troque ${fmtDia(it.clinica)} por ${fmtDia(it.fisio)}.`);
             else naData(it.clinica, 'vazia', `Apague a data ${fmtDia(it.clinica)}.`);
             break;
@@ -3882,7 +4373,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const col = o.aba.colunas, r = a.linha, base = { paciente: a.paciente || '', fazer: a.texto };
       const formula = f => { try { return emPortugues(f()); } catch (e) { return ''; } };
       const somaQueInclui = t => `=SOMA(${L(col.repasse)}${Math.min(t.de, r == null ? t.de : r)}:${L(col.repasse)}${Math.max(t.ate, r == null ? t.ate : r)})`;
+      if (a.codigo === 'x_contado') return null; // nada a corrigir: o x já foi contado
+      if (a.codigo === 'marcacao') return lugar(o, null, null, { ...base, ref: a.ref, endereco: endereco(a.aba, a.ref), campo: 'marcação não reconhecida', como: a.valor, deve: 'vazia, x ou o número de sessões do dia' });
       if (a.codigo === 'nao_e_data') return lugar(o, null, null, { ...base, ref: a.ref, endereco: endereco(a.aba, a.ref), campo: 'não é uma data', como: a.valor, deve: 'vazia, ou a data da sessão' });
+      if (a.codigo === 'fora_mes' && o.aba.calendario) return null;
       if (a.codigo === 'fora_mes') {
         const x = celulasDeData(o, r).find(y => { const iso = M.dataDaCelula(y.v, o.aba.mesRef); return iso && a.texto.includes(fmtData(iso)); });
         return x ? lugar(o, x.r, x.c, { ...base, campo: 'data de outro mês', como: fmtData(M.dataDaCelula(x.v, o.aba.mesRef)) }) : null;
@@ -4024,6 +4518,299 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* Painel do repasse: da conferência de uma fisio, os itens que a conferidora precisa olhar, do mais importante ao menos.
+   - Nível A, "Afeta o repasse": muda o valor a pagar. Mostra quanto, em R$.
+   - Nível B, "Atenção": precisa ser conferido, mas o valor em R$ não é certo.
+   - Nível C, "Informativo": não é erro; a conferência só conta o que fez.
+   Cada item diz o que aconteceu, onde (arquivo › aba › célula, como no Excel, com o valor encontrado) e o que conferir.
+   Erros do mesmo tipo na mesma aba viram um item só, com a lista das linhas.
+   Só lê o resultado da conferência. Recebe dados e devolve dados. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const M = node ? require('./motor.js') : root.Motor;
+  const { brl, plural, fmtDia, nomeMes, norm, round2 } = M;
+
+  const NIVEIS = {
+    A: { id: 'A', nome: 'Afeta o repasse', icone: '!' },
+    B: { id: 'B', nome: 'Atenção', icone: '?' },
+    C: { id: 'C', nome: 'Informativo', icone: 'i' },
+  };
+  const ORDEM_NIVEL = { A: 0, B: 1, C: 2 };
+
+  // Erros dentro das planilhas: o nível, o nome do grupo ("… em 12 linhas") e o que conferir.
+  // comImpacto: é A quando muda o repasse, B quando o valor digitado é igual ao da conta.
+  const CODIGOS = {
+    sem_valor: { nivel: 'A', rotulo: 'Sem o valor da sessão', conferir: 'Confira o valor da sessão combinado e preencha a célula.' },
+    sem_pct: { nivel: 'A', rotulo: 'Sem o % de repasse', conferir: 'Preencha o % de repasse combinado com a fisio.' },
+    aulas_vazias: { nivel: 'A', rotulo: 'Aulas realizadas em branco', conferir: 'Confira quantas aulas o paciente fez e preencha a célula.' },
+    qtd_vazia: { nivel: 'A', rotulo: 'Quantidade de atendimentos (QTD ATD) vazia', conferir: 'Confira a quantidade de atendimentos e preencha a célula (ou volte a fórmula).' },
+    qtd: { nivel: 'A', rotulo: 'Quantidade (QTD ATD) diferente das sessões lançadas', conferir: 'Confira as sessões da linha e a quantidade de atendimentos.' },
+    total: { nivel: 'A', rotulo: 'Valor total diferente da conta', conferir: 'Confira o valor total: quantidade × valor da sessão + avaliação.' },
+    repasse: { nivel: 'A', rotulo: 'Repasse diferente da conta', conferir: 'Confira o repasse: valor total × %.' },
+    vlr_conta: { nivel: 'A', rotulo: 'Valor por aula diferente da conta', conferir: 'Confira o valor por aula: valor mensal ÷ aulas no mês.' },
+    fora_soma: { nivel: 'A', rotulo: 'Linha fora da soma do total', conferir: 'Confira a fórmula do total da aba: ela precisa incluir esta linha.' },
+    total_aba: { nivel: 'A', rotulo: 'Total da aba diferente da soma das linhas', conferir: 'Confira a fórmula do total do repasse da aba.' },
+    nao_e_data: { nivel: 'A', comImpacto: true, rotulo: 'Texto onde deveria haver data', conferir: 'Confira o que foi anotado: se a sessão aconteceu, escreva a data; se não, apague o texto.' },
+    total_digitado: { nivel: 'A', comImpacto: true, rotulo: 'Valor total digitado por cima da fórmula', conferir: 'Volte a fórmula do valor total.' },
+    repasse_digitado: { nivel: 'A', comImpacto: true, rotulo: 'Repasse digitado por cima da fórmula', conferir: 'Volte a fórmula do repasse.' },
+    vlr_digitado: { nivel: 'A', comImpacto: true, rotulo: 'Valor por aula digitado por cima da fórmula', conferir: 'Volte a fórmula do valor por aula.' },
+    marcacao: { nivel: 'B', rotulo: 'Marcação não reconhecida', conferir: 'Confira o que foi anotado no dia: se a sessão aconteceu, marque com x ou 1; se não, apague.' },
+    fora_mes: { nivel: 'B', rotulo: 'Data de outro mês', conferir: 'Confira se a data foi digitada certo.' },
+    qtd_invalida: { nivel: 'B', rotulo: 'Quantidade de atendimentos (QTD ATD) com texto', conferir: 'Escreva a quantidade em número.' },
+    por_qtd: { nivel: 'B', rotulo: 'Contado pela QTD ATD, sem os dias', conferir: 'Confira os dias das sessões e marque cada um na linha.' },
+    sem_nome: { nivel: 'B', rotulo: 'Linha sem o nome do paciente', conferir: 'Confira de quem são estas sessões e escreva o nome.' },
+    duplicado: { nivel: 'B', rotulo: 'Paciente em mais de uma linha', conferir: 'Confira se as linhas são do mesmo paciente e se nenhuma sessão foi lançada duas vezes.' },
+    sufixo: { nivel: 'B', rotulo: 'Nome terminado em número que não é mês', conferir: 'Confira o nome. Reposição se escreve com o mês: "-10" para outubro.' },
+    av_data_invalida: { nivel: 'B', rotulo: 'Data da avaliação não reconhecida', conferir: 'Confira a data da avaliação e escreva como dia/mês.' },
+    aulas_a_mais: { nivel: 'B', rotulo: 'Mais aulas do que as do mês', conferir: 'Confira as aulas realizadas e as aulas no mês.' },
+    outra_fisio: { nivel: 'B', rotulo: 'Aba ou paciente com o nome de outra fisio', conferir: 'Confira se a planilha é mesmo desta fisio.' },
+    x_contado: { nivel: 'C', rotulo: '"x" contado como 1 atendimento', conferir: '' },
+  };
+  const CODIGO_PADRAO = { nivel: 'B', rotulo: 'Aviso', conferir: 'Confira na planilha.' };
+
+  const LADO = { fisio: 'planilha da fisio', clinica: 'planilha da clínica' };
+  const listaDatas = ds => ds.length === 1 ? fmtDia(ds[0]) : `${ds.slice(0, -1).map(fmtDia).join(', ')} e ${fmtDia(ds[ds.length - 1])}`;
+  const sessoesDe = (pac, n) => pac.pilates ? M.nAulas(n) : plural(n, 'sessão', 'sessões');
+
+  // "PRISCILA.xlsx › NOVEMBRO Pilates › D14"
+  function textoOnde(o) {
+    const partes = [o.arquivo, o.aba, o.ref || (o.linha ? `linha ${o.linha}` : null)].filter(Boolean);
+    return partes.join(' › ');
+  }
+
+  // fisio: nome da fisio; res: conferir(); onde: Onde.montar() (opcional: sem ele, a célula sai da linha e da coluna lidas);
+  // arquivos: { fisio: nome, clinica: { [id]: nome } | nome }.
+  function daFisio({ fisio, res, onde, arquivos }) {
+    arquivos = arquivos || {};
+    const arquivoDe = (lado, aba) => {
+      if (lado === 'fisio') return arquivos.fisio || '';
+      const c = arquivos.clinica;
+      if (!c || typeof c === 'string') return c || '';
+      return (aba && aba.arquivo && c[aba.arquivo]) || Object.values(c)[0] || '';
+    };
+    const itens = [];
+    const add = it => itens.push({ fisio, linhas: [], detalhes: [], onde: [], impacto: null, cidade: '', aba: '', ...it });
+
+    // a célula do nome do paciente numa linha (quando o onde.js não indicou outra)
+    const celulaDoNome = (lado, abaObj, linha) => {
+      const c = abaObj && abaObj.colunas && abaObj.colunas.paciente;
+      const ln = abaObj && abaObj.linhas.find(l => l.linha === linha);
+      return { lado, arquivo: arquivoDe(lado, abaObj), aba: abaObj ? abaObj.nome : '', ref: c && linha ? M.encodeCel(linha, c) : null, linha, valor: ln ? ln.paciente : '' };
+    };
+
+    const nivelDoAlerta = a => { const cod = CODIGOS[a.codigo] || CODIGO_PADRAO; return cod.comImpacto ? (a.impacto ? 'A' : 'B') : cod.nivel; };
+    const lugarDoAlerta = a => {
+      const l = onde && onde.alertas && onde.alertas.get(a);
+      return l ? { lado: a.lado, arquivo: l.arquivo, aba: l.aba, ref: l.ref, linha: a.linha, valor: l.como != null && l.como !== '' ? l.como : (a.valor != null ? String(a.valor) : '') }
+        : { lado: a.lado, arquivo: arquivoDe(a.lado, null), aba: a.aba, ref: a.ref || null, linha: a.linha, valor: a.valor != null ? String(a.valor) : '' };
+    };
+    // Um erro de conta na linha de um paciente que já não bate é a causa da diferença dele: entra no item do paciente,
+    // e não como outro item com o mesmo dinheiro (assim os itens que afetam o repasse somam a diferença, sem contar duas vezes).
+    const alertasNaLinha = new Map(), usados = new Set();
+    for (const a of [...res.alertasClinica, ...res.alertasFisio]) if (a.linha != null && nivelDoAlerta(a) === 'A') {
+      const k = `${a.lado}|${a.aba}|${a.linha}`;
+      if (!alertasNaLinha.has(k)) alertasNaLinha.set(k, []);
+      alertasNaLinha.get(k).push(a);
+    }
+
+    // ---- pacientes: o que não bate entre as duas planilhas (o mesmo tipo de diferença na mesma aba vira um item só)
+    const dosPacientes = [];
+    for (const p of res.pares) for (const pac of p.pacientes) {
+      if (pac.status === 'bate') continue;
+      const f = pac.fisio, c = pac.clinica, nome = M.nomeNaTela(pac);
+      const dif = round2((pac.valores.pelaClinica || 0) - (pac.valores.pelaFisio || 0));
+      const nivel = pac.status === 'so_fisio' || pac.status === 'so_clinica' || Math.abs(dif) > 0.009 ? 'A' : 'B';
+      const tipos = new Set(pac.problemas.map(q => q.tipo));
+      const datas = pac.datasParaFicha || [];
+      let titulo, conferir, tipoPac;
+      if (!c) { tipoPac = 'so_fisio'; titulo = `${nome} está só na planilha da fisio: ${sessoesDe(pac, f.sessoes)}.`; conferir = datas.length ? `Confira se ${datas.length === 1 ? 'a sessão aconteceu' : 'as sessões aconteceram'}: ${listaDatas(datas)}.` : `Confira se ${pac.pilates ? 'as aulas aconteceram' : 'as sessões aconteceram'}.`; }
+      else if (!f) { tipoPac = 'so_clinica'; titulo = `${nome} está só na planilha da clínica: ${sessoesDe(pac, c.sessoes)}.`; conferir = datas.length ? `Confira se ${datas.length === 1 ? 'a sessão aconteceu' : 'as sessões aconteceram'}: ${listaDatas(datas)}.` : `Confira se ${pac.pilates ? 'as aulas aconteceram' : 'as sessões aconteceram'}.`; }
+      else if (f.sessoes !== c.sessoes) {
+        tipoPac = 'sessoes';
+        titulo = `A clínica registrou ${sessoesDe(pac, c.sessoes)} de ${nome}; a planilha da fisio tem ${f.sessoes}.`;
+        conferir = datas.length ? `Confira ${datas.length === 1 ? 'a data' : 'as datas'} ${listaDatas(datas)}.` : pac.pilates ? 'Confira as aulas realizadas.' : 'Confira as sessões sem data (x).';
+      } else if (['valor', 'pct', 'avaliacao', 'mensal', 'aulas_mes', 'valor_aula'].some(t => tipos.has(t))) {
+        const q = pac.problemas.find(x => ['valor', 'pct', 'avaliacao', 'mensal', 'aulas_mes', 'valor_aula'].includes(x.tipo));
+        tipoPac = 'valor_' + q.tipo;
+        titulo = `${nome}: ${q.texto.charAt(0).toLowerCase()}${q.texto.slice(1)}`;
+        conferir = q.tipo === 'pct' ? 'Confira o % de repasse combinado com a fisio.' : q.tipo === 'avaliacao' ? 'Confira se houve avaliação e o valor dela.' : 'Confira o valor combinado para este paciente.';
+      } else if (datas.length) {
+        tipoPac = 'datas';
+        titulo = `As datas de ${nome} não são as mesmas nas duas planilhas (${sessoesDe(pac, c.sessoes)} em cada).`;
+        conferir = `Confira ${datas.length === 1 ? 'a data' : 'as datas'} ${listaDatas(datas)}.`;
+      } else if (tipos.has('repasse')) {
+        tipoPac = 'repasse';
+        titulo = `O repasse de ${nome} é diferente: ${brl(pac.valores.pelaClinica)} na clínica e ${brl(pac.valores.pelaFisio)} na planilha da fisio, com as mesmas ${pac.pilates ? 'aulas' : 'datas'}.`;
+        conferir = 'A diferença vem de uma conta dentro de uma das planilhas: veja os outros itens desta fisio na mesma linha.';
+      } else {
+        const q = pac.problemas[0];
+        tipoPac = 'outro_' + (q ? q.tipo : '');
+        titulo = `${nome}: ${q ? q.texto.charAt(0).toLowerCase() + q.texto.slice(1) : 'não bate nas duas planilhas.'}`;
+        conferir = tipos.has('av_data') ? 'Confira a data da avaliação.' : 'Confira na planilha da clínica.';
+      }
+      // onde: as células da clínica que mudariam (onde corrigir); sem elas, a célula do nome; e a linha da fisio
+      const lugares = [];
+      const ondeP = onde && onde.pacientes && onde.pacientes.get(pac);
+      if (ondeP) for (const l of [...ondeP.mudar, ...ondeP.erros]) if (l.ref && l.lado === 'clinica') lugares.push({ lado: 'clinica', arquivo: l.arquivo, aba: l.aba, ref: l.ref, valor: l.como || '', campo: l.campo });
+      if (c && !lugares.length) lugares.push({ ...celulaDoNome('clinica', p.objAbaClinica, c.linhas[0]), campo: 'nome do paciente' });
+      if (f) lugares.push({ ...celulaDoNome('fisio', p.objAbaFisio, f.linhas[0]), campo: 'nome do paciente' });
+      const causas = nivel !== 'A' ? [] : [...(c ? c.linhas.map(l => `clinica|${p.abaClinica}|${l}`) : []), ...(f ? f.linhas.map(l => `fisio|${p.abaFisio}|${l}`) : [])]
+        .flatMap(k => alertasNaLinha.get(k) || []).filter(a => !usados.has(a));
+      for (const a of causas) usados.add(a);
+      if (causas.length) {
+        const a0 = causas[0], cod0 = CODIGOS[a0.codigo] || CODIGO_PADRAO;
+        lugares.unshift(...causas.map(lugarDoAlerta));
+        if (tipoPac === 'repasse') { // mesmas datas: a conta da planilha explica tudo
+          tipoPac = `causa_${a0.lado}_${a0.codigo}`;
+          titulo = `${nome}: ${a0.texto.charAt(0).toLowerCase()}${a0.texto.slice(1)}`;
+          conferir = cod0.conferir;
+        }
+      }
+      dosPacientes.push({
+        id: `${fisio}|pac|${p.tipo}|${p.mesRef}|${p.unidade || ''}|${norm(pac.nome)}`, tipo: 'paciente', codigo: pac.status, tipoPac, par: p, nivel, titulo, conferir,
+        onde: lugares, impacto: nivel === 'A' ? dif : null, aba: c ? p.abaClinica : p.abaFisio, cidade: p.unidade || '', paciente: pac.nome,
+        detalhes: [...causas.map(a => `${LADO[a.lado].replace(/^./, x => x.toUpperCase())}: ${a.texto}`), ...pac.problemas.map(q => q.texto)], datas, causa: causas[0] || null,
+        valores: { clinica: pac.valores.pelaClinica, fisio: pac.valores.pelaFisio },
+      });
+    }
+    const GRUPO_PAC = {
+      so_fisio: { titulo: n => `${n} pacientes estão só na planilha da fisio`, conferir: 'Confira se as sessões de cada um aconteceram (as datas estão na lista).' },
+      so_clinica: { titulo: n => `${n} pacientes estão só na planilha da clínica`, conferir: 'Confira se as sessões de cada um aconteceram (as datas estão na lista).' },
+      sessoes: { titulo: n => `Número de sessões diferente em ${n} pacientes`, conferir: 'Confira as datas de cada paciente (estão na lista).' },
+      datas: { titulo: n => `Datas diferentes em ${n} pacientes, com o mesmo número de sessões`, conferir: 'Confira as datas de cada paciente (estão na lista).' },
+      repasse: { titulo: n => `Repasse diferente em ${n} pacientes, com as mesmas datas`, conferir: 'A diferença vem de contas dentro de uma das planilhas: veja os outros itens desta aba (quantidade, valor total, repasse).' },
+    };
+    const gruposPac = new Map();
+    for (const it of dosPacientes) {
+      const k = `${it.nivel}|${it.par.abaFisio}|${it.par.abaClinica}|${it.tipoPac}`;
+      if (!gruposPac.has(k)) gruposPac.set(k, []);
+      gruposPac.get(k).push(it);
+    }
+    for (const lista of gruposPac.values()) {
+      const it0 = lista[0], { par: p, ...resto0 } = it0;
+      if (lista.length === 1) { add(resto0); continue; }
+      const c0 = it0.causa && (CODIGOS[it0.causa.codigo] || CODIGO_PADRAO);
+      const g = GRUPO_PAC[it0.tipoPac] || (c0 && it0.tipoPac.startsWith('causa_')
+        ? { titulo: n => `${c0.rotulo} em ${n} linhas`, sufixo: ` (${LADO[it0.causa.lado]})`, conferir: c0.conferir }
+        : { titulo: n => `${n} pacientes com a mesma diferença`, conferir: 'Confira cada paciente da lista.' });
+      const impactos = lista.map(i => i.impacto).filter(v => v != null);
+      add({ id: `${fisio}|grupopac|${p.tipo}|${p.mesRef}|${p.unidade || ''}|${p.abaClinica}|${it0.tipoPac}|${it0.nivel}`, tipo: 'paciente', codigo: it0.codigo, grupo: true, nivel: it0.nivel,
+        titulo: `${g.titulo(lista.length)} — aba ${g.sufixo ? it0.causa.aba : it0.aba}${g.sufixo || ''}`, conferir: g.conferir, aba: it0.aba, cidade: it0.cidade,
+        onde: lista[0].onde.slice(0, 1), impacto: impactos.length ? round2(impactos.reduce((s2, v) => s2 + v, 0)) : null,
+        linhas: lista.map(i => ({ titulo: `${i.titulo} ${i.conferir}`, onde: i.onde[0], impacto: i.impacto })) });
+    }
+
+    // ---- erros dentro das planilhas, agrupados por tipo e aba
+    const grupos = new Map();
+    for (const a of [...res.alertasClinica, ...res.alertasFisio]) {
+      if (usados.has(a)) continue; // já está no item do paciente, como a causa
+      const cod = CODIGOS[a.codigo] || CODIGO_PADRAO;
+      const nivel = nivelDoAlerta(a), lugar = lugarDoAlerta(a);
+      const k = `${a.lado}|${a.aba}|${a.codigo}|${nivel}`;
+      if (!grupos.has(k)) grupos.set(k, { a, cod, nivel, lista: [] });
+      grupos.get(k).lista.push({ a, lugar });
+    }
+    for (const { a, cod, nivel, lista } of grupos.values()) {
+      const impactos = lista.map(x => x.a.impacto).filter(v => v != null);
+      const impacto = nivel === 'A' && impactos.length ? round2(impactos.reduce((s, v) => s + v, 0)) : null;
+      const base = { tipo: 'erro', codigo: a.codigo, nivel, conferir: cod.conferir, aba: a.aba, cidade: a.unidade || '', lado: a.lado };
+      const deQuem = ` (${LADO[a.lado]})`;
+      if (lista.length === 1) {
+        const x = lista[0];
+        add({ ...base, id: `${fisio}|erro|${a.lado}|${a.aba}|${a.codigo}|${a.linha || ''}|${x.lugar.ref || ''}`,
+          titulo: `${a.paciente ? a.paciente + ': ' : ''}${a.texto}`, onde: [x.lugar], impacto, paciente: a.paciente || '' });
+      } else {
+        add({ ...base, id: `${fisio}|grupo|${a.lado}|${a.aba}|${a.codigo}|${nivel}`, grupo: true,
+          titulo: `${cod.rotulo} em ${lista.length} linhas — aba ${a.aba}${deQuem}`, onde: lista.slice(0, 1).map(x => x.lugar), impacto,
+          linhas: lista.map(x => ({ titulo: `${x.a.paciente ? x.a.paciente + ': ' : ''}${x.a.texto}`, onde: x.lugar, impacto: nivel === 'A' ? x.a.impacto : null })) });
+      }
+    }
+
+    // ---- avisos da conferência
+    for (const av of res.avisos || []) {
+      const t = av.texto || '';
+      if (av.semPar) { // aba que só uma das planilhas tem: o valor dela entra no repasse e na diferença
+        const sp = av.semPar, daFisio = sp.lado === 'fisio';
+        const ondeAba = [{ lado: sp.lado, arquivo: daFisio ? arquivos.fisio || '' : arquivoDe('clinica', null), aba: sp.aba, ref: null }];
+        const base = { id: `${fisio}|sempar|${sp.lado}|${sp.aba}`, tipo: 'aba', aba: sp.aba, cidade: sp.unidade || '', lado: sp.lado, onde: ondeAba };
+        if (!sp.entra) add({ ...base, codigo: 'aba_outro_mes', nivel: 'C', titulo: t, conferir: '' });
+        else if (!sp.valor) add({ ...base, codigo: 'aba_sem_valor', nivel: 'C', titulo: t, conferir: '' });
+        else add({ ...base, codigo: 'aba_sem_par', nivel: 'A', impacto: daFisio ? -sp.valor : sp.valor,
+          titulo: `A aba "${sp.aba}" (${M.TIPO_NOME[sp.tipo] || sp.tipo}, ${nomeMes(sp.mesRef)}${sp.unidade ? ', ' + sp.unidade : ''}) está só na planilha ${daFisio ? 'da fisio' : 'da clínica'}: ${M.plural(sp.pacientes, 'paciente', 'pacientes')}, ${sp.pilates ? M.nAulas(sp.sessoes) : M.plural(sp.sessoes, 'sessão', 'sessões')}, ${brl(sp.valor)} de repasse.`,
+          conferir: daFisio ? 'A planilha da clínica não tem aba deste mês e tipo. Confira se a clínica lançou estes atendimentos em outro arquivo; se lançou, coloque o arquivo junto e clique em "Conferir de novo".'
+            : 'A planilha da fisio não tem aba deste mês e tipo. Confira se a fisio esqueceu de lançar estes atendimentos.' });
+        continue;
+      }
+      let nivel = 'B', codigo = 'aviso', conferir = 'Confira na planilha.';
+      if (/nome escrito diferente/i.test(t)) { nivel = 'C'; codigo = 'nome_diferente'; conferir = ''; }
+      else if (/sessões no mesmo dia .*lançadas pelas duas/.test(t)) { nivel = 'C'; codigo = 'duas_no_dia'; conferir = ''; }
+      else if (/reposição/i.test(t)) { nivel = 'C'; codigo = 'reposicao'; conferir = ''; }
+      else if (/meses diferentes|unidades diferentes/.test(t)) { codigo = 'arquivos_diferentes'; conferir = 'Confira se as planilhas são do mesmo mês e da mesma cidade.'; }
+      else if (/não foi renomeada|não diz se é à vista ou convênio/.test(t)) { codigo = 'aba_nome'; conferir = 'Confira se a aba foi lida no mês e no tipo certos.'; }
+      add({ id: `${fisio}|aviso|${av.lado || ''}|${av.aba || ''}|${t}`, tipo: 'aviso', codigo, nivel, titulo: t, conferir, aba: av.aba || '', lado: av.lado || '',
+        onde: av.aba ? [{ lado: av.lado === 'clinica' ? 'clinica' : 'fisio', arquivo: av.lado === 'clinica' ? arquivoDe('clinica', null) : arquivos.fisio || '', aba: av.aba, ref: null }] : [] });
+    }
+
+    // ---- datas fora do comum
+    const folgas = res.diasSemExpediente || [];
+    if (folgas.length) add({ id: `${fisio}|folgas`, tipo: 'datas', codigo: 'sem_expediente', nivel: 'B', grupo: folgas.length > 1,
+      titulo: folgas.length === 1 ? `Sessão em ${folgas[0].diaSemana === 'domingo' ? 'domingo' : 'dia sem expediente'}: ${folgas[0].paciente}, ${fmtDia(folgas[0].data)} (${folgas[0].motivo}).` : `Sessões em domingo ou feriado: ${folgas.length}`,
+      conferir: 'A clínica costuma não atender nesses dias. Confira se a data foi digitada certo.',
+      linhas: folgas.length > 1 ? folgas.map(x => ({ titulo: `${x.paciente} — ${fmtDia(x.data)} (${x.diaSemana}): ${x.motivo}. Lançada por ${x.lancadaPor}.` })) : [] });
+    const atencao = res.atencao || [];
+    if (atencao.length) add({ id: `${fisio}|atencao`, tipo: 'datas', codigo: 'atencao', nivel: 'C', grupo: true,
+      titulo: `Datas fora do comum na planilha da clínica: ${atencao.length}`, conferir: 'Podem estar certas. Olhe se foram digitadas certo.',
+      linhas: atencao.map(x => ({ titulo: `${x.paciente || 'Todos os pacientes'} — ${fmtDia(x.data)} (${x.diaSemana}): ${x.texto}` })) });
+
+    itens.sort((a, b) => ORDEM_NIVEL[a.nivel] - ORDEM_NIVEL[b.nivel] || Math.abs(b.impacto || 0) - Math.abs(a.impacto || 0) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+
+    // ---- o repasse, por aba
+    const s = res.resumo;
+    const abas = res.pares.map(p => ({
+      abaFisio: p.abaFisio, abaClinica: p.abaClinica, mes: nomeMes(p.mesRef), tipo: p.tipoNome, cidade: p.unidade || '',
+      sessoesClinica: p.pacientes.reduce((t, x) => t + (x.clinica ? x.clinica.sessoes : 0), 0),
+      sessoesFisio: p.pacientes.reduce((t, x) => t + (x.fisio ? x.fisio.sessoes : 0), 0),
+      pilates: p.tipo === 'PIL', clinica: p.totais.pelaClinica, fisio: p.totais.pelaFisio,
+    }));
+    // as abas que só uma planilha tem também estão no repasse (a outra planilha tem R$ 0,00 nelas)
+    for (const sp of (res.semPar || []).filter(x => x.entra)) {
+      const daFisio = sp.lado === 'fisio';
+      abas.push({ abaFisio: daFisio ? sp.aba : '', abaClinica: daFisio ? '' : sp.aba, semPar: sp.lado, mes: sp.mesRef ? nomeMes(sp.mesRef) : '', tipo: (M.TIPO_NOME && M.TIPO_NOME[sp.tipo]) || sp.tipo, cidade: sp.unidade || '',
+        sessoesClinica: daFisio ? 0 : sp.sessoes, sessoesFisio: daFisio ? sp.sessoes : 0, pilates: sp.pilates, clinica: daFisio ? 0 : sp.valor, fisio: daFisio ? sp.valor : 0 });
+    }
+    const contagem = { A: 0, B: 0, C: 0 };
+    for (const it of itens) contagem[it.nivel]++;
+    const diferenca = round2((s.pelaClinica || 0) - (s.pelaFisio || 0));
+    return {
+      fisio, mesRef: s.mesRef, itens, contagem, abas,
+      repasse: { clinica: s.pelaClinica, fisio: s.pelaFisio, diferenca },
+      confere: contagem.A === 0 && Math.abs(diferenca) < 0.01,
+    };
+  }
+
+  // Como a diferença aparece para a conferidora: quem lançou mais.
+  function textoDiferenca(dif) {
+    if (dif == null || Math.abs(dif) < 0.01) return 'sem diferença';
+    return dif > 0 ? `a clínica tem ${brl(dif)} a mais` : `a planilha da fisio tem ${brl(-dif)} a mais`;
+  }
+  // Efeito de um item no repasse, com o sinal: "+R$ 36,00" ou "−R$ 36,00"
+  function textoImpacto(v) {
+    if (v == null) return '';
+    if (Math.abs(v) < 0.005) return brl(0);
+    return (v > 0 ? '+' : '−') + brl(Math.abs(v));
+  }
+
+  // Os itens para revisar, um por vez: primeiro os que afetam o repasse, depois os de atenção.
+  function paraRevisar(paineis) {
+    return paineis.flatMap(p => p.itens.filter(i => i.nivel === 'A')).concat(paineis.flatMap(p => p.itens.filter(i => i.nivel === 'B')));
+  }
+
+  const api = { NIVEIS, CODIGOS, daFisio, textoOnde, textoDiferenca, textoImpacto, paraRevisar };
+  if (node) module.exports = api; else root.Painel = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* O acesso aos arquivos que a conferidora colocou (File System Access, do Chrome), para "Conferir de novo".
    Guarda só o acesso de leitura (o Chrome guarda nele o nome e o local do arquivo). Nada do que está na planilha.
    A chave é a impressão digital do arquivo: o registro, protegido pelo PIN, é quem sabe de qual fisio e de que mês ele é. */
@@ -4099,7 +4886,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
    XLSX (SheetJS) e ExcelJS, todos embutidos na página. Nenhuma conexão de rede. */
 (function () {
   'use strict';
-  const M = window.Motor, C = window.Cofre, R = window.Registro, K = window.Correcao, O = window.Onde, A = window.Acesso;
+  const M = window.Motor, C = window.Cofre, R = window.Registro, K = window.Correcao, O = window.Onde, A = window.Acesso, P = window.Painel;
   const INATIVIDADE_MS = 10 * 60 * 1000;
   const ACEITOS = '.xlsx,.xls,.xlsm,.ods';
 
@@ -4167,7 +4954,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     tela: 'conferir', arquivos: { fisio: [], clinica: [] }, resultado: null,
     trava: { modo: 'entrar', msg: null, form: {} }, ultimaAtividade: Date.now(),
     mesPainel: null, deNovo: null, correcao: { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }, ajustes: {}, avisoTela: null,
+    ui: null, conferidos: null, // a tela do resultado (o que está aberto, filtros, revisão) e os itens marcados como conferidos
   };
+  const novaUi = () => ({ aberto: {}, verMais: {}, info: {}, detalhes: {}, filtros: { fisio: '', aba: '', cidade: '', nivel: '' }, revisao: null });
+  S.ui = novaUi();
   const est = () => R.estado(S.eventos);
   const registroBloqueado = () => S.ilegivel || !S.integro;
 
@@ -4192,7 +4982,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   function bloquear(motivo) {
     S.chave = null; S.pessoa = null; S.eventos = []; S.arquivos = { fisio: [], clinica: [] }; S.resultado = null; S.deNovo = null;
-    S.ajustes = {}; S.correcao = { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }; S.avisoTela = null;
+    S.ajustes = {}; S.correcao = { envio: '', campo: 'enviadoPor', valor: '', motivo: '' }; S.avisoTela = null; S.ui = novaUi(); S.conferidos = null;
     $('#tela').replaceChildren(); $('#avisos-fixos').replaceChildren(); $('#impressao-codigo').replaceChildren();
     mostrarTrava(S.chaves ? 'entrar' : 'inicio', motivo ? { tipo: 'info', texto: motivo } : null);
   }
@@ -4659,6 +5449,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       p.resumo.unidade ? h('span', {}, p.resumo.unidade) : null);
   }
 
+  // Todas as abas de um arquivo: lidas e ignoradas (com o motivo), com mês, tipo, cidade e atendimentos de cada uma.
+  function resumoDasAbas(plano, titulo, aberto) {
+    const lista = plano.abasResumo || [];
+    if (!lista.length) return null;
+    const lidas = lista.filter(a => a.lida), ign = lista.length - lidas.length;
+    const nao = 'não identificado', naoA = 'não identificada';
+    return h('details', { class: 'abas-arquivo', open: !!aberto },
+      h('summary', {}, `${titulo ? titulo + ': ' : ''}${M.plural(lista.length, 'aba encontrada', 'abas encontradas')} — ${M.plural(lidas.length, 'lida', 'lidas')}${ign ? `, ${M.plural(ign, 'ignorada', 'ignoradas')}` : ''}`),
+      tabela(['Aba', 'Situação', 'Mês', 'Tipo', 'Cidade', { t: 'Pacientes', cls: 'num' }, { t: 'Atendimentos', cls: 'num' }],
+        lista.map(a => h('tr', { class: a.lida ? '' : 'linha-alerta', 'data-aba-arquivo': a.nome },
+          h('td', {}, h('b', {}, `"${a.nome}"`)),
+          h('td', {}, a.lida ? pilula('bate', '✓ Lida') : pilula('alerta', '! Ignorada'), a.lida ? null : h('small', { class: 'dica motivo' }, a.motivo)),
+          h('td', {}, a.mesNome || nao), h('td', {}, a.tipoNome || nao), h('td', {}, a.cidade || naoA),
+          h('td', { class: 'num' }, a.lida ? a.pacientes : '—'),
+          h('td', { class: 'num' }, a.lida ? (a.tipo === 'PIL' ? M.plural(a.atendimentos, 'aula', 'aulas') : a.atendimentos) : '—'))),
+        { class: 'tabela-abas', 'aria-label': `Abas${titulo ? ' — ' + titulo : ''}` }));
+  }
+
   function seletorFisio(valor, onescolha, extras) {
     const s = est();
     const sel = h('select', { onchange: e => onescolha(e.target.value) },
@@ -4686,6 +5494,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const cartao = h('article', { class: 'arquivo', 'data-arquivo': item.nome }, topo);
     if (item.erro) { cartao.append(msg('erro', item.erro)); return cartao; }
     cartao.append(resumoArquivo(item.plano));
+    const ra = resumoDasAbas(item.plano, 'Abas deste arquivo', false); if (ra) cartao.append(ra);
     if (variosMeses(item)) cartao.append(campo('Mês a conferir', h('select', { 'data-foco': `mes|${item.id}`, onchange: e => mudarMes(item, e.target.value) },
       item.plano.mesesPilates.map(m => h('option', { value: m.valor, selected: m.valor === item.plano.mesPilates }, m.texto))), 'Esta planilha de Pilates tem mais de um mês. Escolha o mesmo mês na planilha da fisio e na da clínica.'));
     if (item.plano.avisos.length) cartao.append(msg('alerta', h('ul', { class: 'lista-avisos' }, item.plano.avisos.map(a => h('li', {}, a.texto)))));
@@ -4836,7 +5645,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     for (const [f, it] of Object.entries(porFisio)) {
       const partes = partesClinica[f];
       if (!partes) { avisos.push(`Não há atendimentos de ${f} na planilha da clínica. Confira a separação no quadro 2.`); continue; }
-      const res = M.conferir(it.plano, juntarPlanos(partes.map(p => p.plano)), { nomeFisio: f, fisios: s.fisios, apelidos: s.apelidos });
+      const pc = juntarPlanos(partes.map(p => p.plano));
+      pc.abasResumo = [...new Set(partes.map(p => p.item))].flatMap(i => i.plano.abasResumo || []);
+      const res = M.conferir(it.plano, pc, { nomeFisio: f, fisios: s.fisios, apelidos: s.apelidos });
       const envios = [it.envio, ...partes.map(p => p.envio)].filter((e, i, a) => a.findIndex(x => x.n === e.n) === i);
       resultados.push({ fisio: f, res, envios, itemFisio: it, itensClinica: [...new Set(partes.map(p => p.item))], quando: new Date() });
     }
@@ -5113,7 +5924,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       .sort((a, b) => dataDoItem(a).localeCompare(dataDoItem(b))).map(item => ({ item, nome: M.nomeNaTela(z.pac) }))) })).filter(g => g.linhas.length);
   }
   // Com mais de uma aba, o título mostra por que a ordem alfabética recomeça.
-  const tituloDaAba = (grupos, g, antes) => grupos.length > 1 ? h('p', { class: 'titulo-aba' }, `${antes || ''}${g.par.tipoNome}, ${M.nomeMes(g.par.mesRef)}`) : null;
+  const tituloDaAba = (grupos, g, antes) => grupos.length > 1 ? h('p', { class: 'titulo-aba' }, `${antes || ''}${g.par.tipoNome}, ${M.nomeMes(g.par.mesRef)}${g.par.unidade ? ', ' + g.par.unidade : ''}`) : null;
 
   const barraDeAndamento = a => h('div', { class: 'andamento' },
     h('div', { class: 'andamento-trilho', role: 'progressbar', 'aria-label': 'Divergências resolvidas', 'aria-valuemin': '0', 'aria-valuemax': String(a.total), 'aria-valuenow': String(a.resolvidas) },
@@ -5155,7 +5966,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const dosAjustes = z.soAjustes ? K.ajustesPropostos(x.res).filter(a => normal(a.paciente) === normal(pac.nomeClinica || pac.nome)) : [];
     const resolvido = z.soAjustes ? dosAjustes.length > 0 && dosAjustes.every(a => c.ajustes[a.id]) : itens.filter(i => i.conta).every(i => K.decidida(c.decisoes[i.id]));
     const corpo = [h('div', { class: 'resolver-topo' }, h('span', { class: 'rotulo-pequeno' }, 'Resolver'), h('b', {}, M.nomeNaTela(pac)), pilulaSituacao(pac.status),
-      h('span', { class: 'dica' }, `${par.tipoNome}, ${M.nomeMes(par.mesRef)}`))];
+      h('span', { class: 'dica' }, `${par.tipoNome}, ${M.nomeMes(par.mesRef)}${par.unidade ? ', ' + par.unidade : ''}`))];
     if (z.soAjustes) {
       const daClinica = x.res.alertasClinica.some(a => normal(a.paciente) === normal(pac.nomeClinica || pac.nome));
       corpo.push(h('p', { class: 'dica' }, daClinica ? `${oQue} e os valores batem. A diferença vem de erros dentro da planilha da clínica: veja os ajustes automáticos abaixo.`
@@ -5334,27 +6145,263 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       h('tbody', {}, linhas)));
   }
 
+  // ---------------------------------------------------------------- painel do repasse (docs/DECISOES.md, 07/12/2026)
+  // Itens marcados como conferidos: no localStorage, cifrados com a chave do PIN (nenhum nome legível no aparelho).
+  const CHAVE_CONFERIDOS = 'conferidor.revisao.v1', DIAS_CONFERIDOS = 120;
+  async function carregarConferidos() {
+    if (S.conferidos || !S.chave) return;
+    let mapa = {};
+    try {
+      const cru = armaz.getItem(CHAVE_CONFERIDOS);
+      if (cru) mapa = JSON.parse(await C.decifrarTexto(S.chave, JSON.parse(cru))) || {};
+    } catch (e) { mapa = {}; } // ilegível (outra chave, apagado pela metade): começa do zero
+    S.conferidos = mapa;
+    if (S.resultado) render();
+  }
+  async function salvarConferidos() {
+    try {
+      const limite = Date.now() - DIAS_CONFERIDOS * 864e5;
+      for (const [k, v] of Object.entries(S.conferidos)) if (Date.parse(v) < limite) delete S.conferidos[k];
+      const pac = await C.cifrarTexto(S.chave, JSON.stringify(S.conferidos));
+      armaz.setItem(CHAVE_CONFERIDOS, JSON.stringify(pac));
+    } catch (e) { avisar('alerta', 'Não consegui guardar a marcação de conferido neste aparelho. Ela vale até fechar a página.'); }
+  }
+  // o item de uma conferência: as mesmas planilhas (impressões digitais) e o mesmo problema
+  const chaveConferido = (x, it) => `${x.hashFisio || ''}|${x.hashClinica || ''}#${it.id}`;
+  const estaConferido = (x, it) => !!(S.conferidos && S.conferidos[chaveConferido(x, it)]);
+  async function marcarConferido(x, it, sim, foco) {
+    if (!S.conferidos) S.conferidos = {};
+    const k = chaveConferido(x, it);
+    if (sim) S.conferidos[k] = new Date().toISOString(); else delete S.conferidos[k];
+    renderFoco(foco);
+    await salvarConferidos();
+  }
+
+  function painelDe(x, r) {
+    if (x.painel && x.painel.versao === r.versao) return x.painel;
+    let p;
+    try {
+      p = P.daFisio({ fisio: x.fisio, res: x.res, onde: ondeDe(x, r),
+        arquivos: { fisio: x.itemFisio.nome, clinica: Object.fromEntries(x.itensClinica.map(i => [i.id, i.nome])) } });
+    } catch (e) { p = P.daFisio({ fisio: x.fisio, res: x.res, arquivos: { fisio: x.itemFisio.nome, clinica: x.itensClinica.map(i => i.nome).join(', ') } }); }
+    x.painel = { versao: r.versao, ...p };
+    return x.painel;
+  }
+  // filtros de aba, cidade e nível (o de fisio esconde as outras fisios)
+  const passaFiltro = it => { const f = S.ui.filtros; return (!f.aba || it.aba === f.aba) && (!f.cidade || (it.cidade || SEM_CIDADE) === f.cidade) && (!f.nivel || it.nivel === f.nivel); };
+  const fisiosVisiveis = r => r.resultados.filter(x => !S.ui.filtros.fisio || x.fisio === S.ui.filtros.fisio);
+  const POR_BLOCO = 5;
+  const ICONE_NIVEL = { A: '!', B: '?', C: 'i' };
+  const pilulaNivel = n => h('span', { class: `pilula pilula-nivel nivel-${n}` }, h('span', { 'aria-hidden': 'true' }, ICONE_NIVEL[n]), P.NIVEIS[n].nome);
+  const pilulaFisio = confere => confere ? h('span', { class: 'pilula pilula-bate' }, h('span', { 'aria-hidden': 'true' }, '✓'), 'Confere')
+    : h('span', { class: 'pilula pilula-diverge' }, h('span', { 'aria-hidden': 'true' }, '⚠'), 'Para revisar');
+  function textoDoLugar(o) {
+    return [P.textoOnde(o), o.campo ? ` (${o.campo})` : '', o.valor !== '' && o.valor != null ? ` — na célula: "${o.valor}"` : ''].join('');
+  }
+  // Um item: o que aconteceu, onde e o que conferir; o efeito em R$ nos que afetam o repasse.
+  function cartaoItem(x, it, foco, semAcoes) {
+    const feito = estaConferido(x, it), id = it.id;
+    const linhas = it.linhas || [];
+    return h('article', { class: `item item-nivel-${it.nivel}${feito ? ' item-conferido' : ''}`, 'data-item-painel': id, 'data-nivel': it.nivel },
+      h('div', { class: 'item-cabeca' }, pilulaNivel(it.nivel),
+        it.nivel === 'A' && it.impacto != null ? h('span', { class: 'item-impacto num', 'aria-label': `Efeito no repasse: ${P.textoImpacto(it.impacto)}` }, h('span', { class: 'rotulo-pequeno' }, 'Efeito no repasse '), h('b', {}, P.textoImpacto(it.impacto))) : null,
+        feito ? h('span', { class: 'pilula pilula-bate' }, h('span', { 'aria-hidden': 'true' }, '✓'), 'Conferido') : null),
+      h('p', { class: 'item-titulo' }, it.titulo),
+      it.onde.length ? h('p', { class: 'item-onde' }, h('b', {}, 'Onde: '), it.onde.map((o, k) => [k ? h('br') : null, textoDoLugar(o)])) : null,
+      it.conferir ? h('p', { class: 'item-conferir' }, h('b', {}, 'O que conferir: '), it.conferir) : null,
+      it.detalhes && it.detalhes.length > 1 ? h('ul', { class: 'item-detalhes' }, it.detalhes.map(t => h('li', {}, t))) : null,
+      linhas.length ? h('details', { class: 'item-linhas' }, h('summary', {}, `Ver as ${linhas.length} linhas`),
+        h('ul', {}, linhas.map(l => h('li', {}, l.titulo, l.onde ? h('br') : null, l.onde ? h('small', { class: 'dica' }, 'Onde: ', textoDoLugar(l.onde)) : null,
+          l.impacto != null ? h('small', { class: 'dica' }, ` · Efeito no repasse: ${P.textoImpacto(l.impacto)}`) : null)))) : null,
+      it.nivel !== 'C' && !semAcoes ? h('div', { class: 'item-acoes' }, h('button', { type: 'button', class: 'botao-link', 'data-foco': `${foco}|${id}`,
+        onclick: () => marcarConferido(x, it, !feito, `${foco}|${id}`) }, feito ? 'Desfazer "conferido"' : 'Marcar como conferido')) : null);
+  }
+  function listaDoBloco(x, itens, chave) {
+    const todos = S.ui.verMais[chave], mostra = todos ? itens : itens.slice(0, POR_BLOCO);
+    return [h('div', { class: 'lista-itens' }, mostra.map(it => cartaoItem(x, it, chave))),
+      itens.length > POR_BLOCO ? h('button', { type: 'button', class: 'botao botao-secundario botao-ver-mais', 'data-foco': `${chave}|mais`,
+        onclick: () => { S.ui.verMais[chave] = !todos; renderFoco(`${chave}|mais`); } }, todos ? 'Ver menos' : `Ver mais (${itens.length - POR_BLOCO})`) : null];
+  }
+  const aoAbrir = (mapa, k) => e => { mapa[k] = e.currentTarget.open; };
+  function painelFisio(x, r) {
+    const p = painelDe(x, r), f = x.fisio;
+    const deNivel = n => p.itens.filter(it => it.nivel === n && passaFiltro(it));
+    const [a, b, c] = ['A', 'B', 'C'].map(deNivel), nivel = S.ui.filtros.nivel;
+    const valor = (rotulo, v, cls, dica) => h('div', { class: 'numero numero-' + cls }, h('span', { class: 'rotulo-pequeno' }, rotulo), h('strong', { class: 'num' }, v), dica ? h('small', {}, dica) : null);
+    const partes = [
+      h('div', { class: 'numeros numeros-repasse', 'aria-label': `Repasse de ${f}` },
+        valor('Repasse pela clínica', brl(p.repasse.clinica), 'marca', 'a planilha da clínica é o padrão'),
+        valor('Pela planilha da fisio', brl(p.repasse.fisio), 'marca'),
+        valor('Diferença (clínica − fisio)', P.textoImpacto(p.repasse.diferenca), Math.abs(p.repasse.diferenca) < 0.01 ? 'bate' : 'diverge', P.textoDiferenca(p.repasse.diferenca))),
+      tabela(['Aba', 'Mês', 'Tipo', 'Cidade', { t: 'Sessões clínica', cls: 'num' }, { t: 'Sessões fisio', cls: 'num' }, { t: 'Repasse clínica', cls: 'num' }, { t: 'Repasse fisio', cls: 'num' }],
+        p.abas.map(t => {
+          const sess = (n, falta) => falta ? '—' : t.pilates ? M.nAulas(n) : n;
+          const soFisio = t.semPar === 'fisio', soClinica = t.semPar === 'clinica';
+          return h('tr', { class: t.semPar ? 'linha-diverge' : null },
+            h('td', {}, t.abaClinica || t.abaFisio,
+              soFisio ? h('small', { class: 'dica' }, h('br'), 'só na planilha da fisio') : soClinica ? h('small', { class: 'dica' }, h('br'), 'só na planilha da clínica')
+                : t.abaFisio !== t.abaClinica ? h('small', { class: 'dica' }, h('br'), `fisio: ${t.abaFisio}`) : null),
+            h('td', {}, t.mes || '—'), h('td', {}, t.tipo || '—'), h('td', {}, t.cidade || '—'),
+            h('td', { class: 'num' }, sess(t.sessoesClinica, soFisio)), h('td', { class: 'num' }, sess(t.sessoesFisio, soClinica)),
+            h('td', { class: 'num' }, brl(t.clinica)), h('td', { class: 'num' }, brl(t.fisio)));
+        }),
+        { class: 'tabela-repasse-abas', 'aria-label': `Repasse por aba de ${f}` }),
+    ];
+    if (!nivel || nivel === 'A') partes.push(h('section', { class: 'bloco-nivel bloco-A', 'aria-label': 'Afeta o repasse' },
+      h('h4', {}, h('span', { 'aria-hidden': 'true' }, '! '), `Afeta o repasse (${a.length})`),
+      a.length ? listaDoBloco(x, a, f + '|A') : msg('ok', '✓ Nada muda o repasse: os valores das duas planilhas batem.')));
+    if ((!nivel || nivel === 'B') && b.length) partes.push(h('details', { class: 'bloco-nivel bloco-B', open: !!S.ui.aberto[f + '|B'] || nivel === 'B', ontoggle: aoAbrir(S.ui.aberto, f + '|B') },
+      h('summary', {}, h('span', { 'aria-hidden': 'true' }, '? '), `Atenção (${b.length})`, h('small', { class: 'dica' }, ' — conferir, sem valor certo em R$')),
+      h('div', { class: 'dentro' }, listaDoBloco(x, b, f + '|B'))));
+    if ((!nivel || nivel === 'C') && c.length) {
+      const ver = S.ui.info[f] || nivel === 'C';
+      partes.push(h('section', { class: 'bloco-nivel bloco-C', 'aria-label': 'Informativo' },
+        h('button', { type: 'button', class: 'botao-link', 'data-foco': `${f}|info`, onclick: () => { S.ui.info[f] = !ver; renderFoco(`${f}|info`); } },
+          ver ? `Esconder o informativo (${c.length})` : `Mostrar o informativo (${c.length})`),
+        ver ? [h('p', { class: 'dica' }, 'Não são erros: é o que a conferência fez sozinha, para você saber.'), listaDoBloco(x, c, f + '|C')] : null));
+    }
+    partes.push(h('details', { class: 'detalhes-completos', 'data-detalhes': f, open: !!S.ui.detalhes[f], ontoggle: aoAbrir(S.ui.detalhes, f) },
+      h('summary', {}, 'Ver tudo desta fisio: tabelas completas, decisões e downloads'),
+      h('div', { class: 'dentro' }, resultadoFisio(x, r))));
+    return h('div', { class: 'painel-fisio' }, partes);
+  }
+  function linhaDaFisio(x, r, aberto) {
+    const p = painelDe(x, r);
+    return [pilulaFisio(p.confere), h('b', { class: 'linha-fisio-nome' }, x.fisio),
+      h('span', { class: 'linha-fisio-valores' },
+        p.confere ? h('span', { class: 'num' }, brl(p.repasse.clinica), ' · confere')
+          : [h('span', { class: 'num' }, 'Clínica: ', h('b', {}, brl(p.repasse.clinica))), h('span', { class: 'num' }, 'Planilha da fisio: ', h('b', {}, brl(p.repasse.fisio))),
+            h('span', { class: 'num' }, 'Diferença: ', h('b', {}, P.textoImpacto(p.repasse.diferenca))),
+            h('span', {}, M.plural(p.contagem.A, 'item afeta', 'itens afetam') + ' o repasse')],
+        !p.confere || !p.contagem.B ? null : h('span', {}, ` · ${M.plural(p.contagem.B, 'item', 'itens')} de atenção`)),
+      h('span', { class: 'linha-fisio-abrir', 'aria-hidden': 'true' }, aberto ? 'fechar' : 'abrir')];
+  }
+  function contarConferidos(r) {
+    let total = 0, feitos = 0;
+    for (const x of r.resultados) for (const it of painelDe(x, r).itens) if (it.nivel !== 'C') { total++; if (estaConferido(x, it)) feitos++; }
+    return { total, feitos };
+  }
+  function barraProgresso(feitos, total, rotulo) {
+    const pct = total ? Math.round(100 * feitos / total) : 100;
+    return h('div', { class: 'progresso' },
+      h('div', { class: 'progresso-trilho', role: 'progressbar', 'aria-label': rotulo, 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(feitos) },
+        h('div', { class: 'progresso-barra', style: `width: ${pct}%` })),
+      h('p', { class: 'progresso-texto' }, `Progresso: ${feitos} de ${M.plural(total, 'item conferido', 'itens conferidos')}`));
+  }
+  function filtrosDoResultado(r) {
+    const itens = r.resultados.flatMap(x => painelDe(x, r).itens);
+    const f = S.ui.filtros;
+    const sel = (rotulo, k, valores, nomeDe, todos) => {
+      const unicos = [...new Set(valores)].filter(v => v != null && v !== '').sort((a, b) => String(nomeDe(a)).localeCompare(String(nomeDe(b)), 'pt-BR'));
+      if (unicos.length < 2 && !f[k]) return null;
+      return campo(rotulo, h('select', { 'data-foco': 'filtro|' + k, onchange: e => { f[k] = e.target.value; if (S.ui.revisao) S.ui.revisao.i = 0; renderFoco('filtro|' + k); } },
+        h('option', { value: '', selected: !f[k] }, todos), unicos.map(v => h('option', { value: v, selected: f[k] === v }, nomeDe(v)))));
+    };
+    const caixas = [sel('Fisioterapeuta', 'fisio', r.resultados.map(x => x.fisio), v => v, 'Todas as fisios'),
+      sel('Aba', 'aba', itens.map(i => i.aba), v => v, 'Todas as abas'),
+      sel('Cidade', 'cidade', itens.map(i => i.cidade || SEM_CIDADE), v => v, 'Todas as cidades'),
+      sel('Nível', 'nivel', itens.map(i => i.nivel), v => P.NIVEIS[v].nome, 'Todos os níveis')].filter(Boolean);
+    return caixas.length ? h('div', { class: 'filtros filtros-painel', 'aria-label': 'Filtros' }, caixas) : null;
+  }
+  // Modo revisão: um item por vez, primeiro os que afetam o repasse, depois os de atenção.
+  function listaRevisao(r) {
+    const vis = fisiosVisiveis(r), paineis = vis.map(x => painelDe(x, r));
+    return P.paraRevisar(paineis.map(p => ({ ...p, itens: p.itens.filter(passaFiltro) }))).map(it => ({ it, x: vis.find(x => x.fisio === it.fisio) }));
+  }
+  function abrirRevisao(r) {
+    const lista = listaRevisao(r);
+    const i = lista.findIndex(({ x, it }) => !estaConferido(x, it));
+    S.ui.revisao = { i: i < 0 ? 0 : i };
+    renderFoco('revisao|titulo');
+  }
+  function blocoRevisao(r) {
+    const lista = listaRevisao(r), rv = S.ui.revisao;
+    const fechar = h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => { S.ui.revisao = null; renderFoco('revisar'); } }, 'Fechar a revisão');
+    if (!lista.length) return h('section', { class: 'revisao cartao-revisao', 'aria-label': 'Revisar pendências' },
+      h('h3', { tabindex: '-1', 'data-foco': 'revisao|titulo' }, 'Revisar pendências'), msg('ok', '✓ Nada para revisar com estes filtros.'), h('div', { class: 'botoes' }, fechar));
+    rv.i = Math.max(0, Math.min(rv.i, lista.length - 1));
+    const { x, it } = lista[rv.i], feito = estaConferido(x, it);
+    const feitos = lista.filter(({ x: x2, it: i2 }) => estaConferido(x2, i2)).length;
+    const ir = d => { rv.i = Math.max(0, Math.min(lista.length - 1, rv.i + d)); renderFoco('revisao|titulo'); };
+    const marcar = async () => {
+      const prox = lista.findIndex(({ x: x2, it: i2 }, k) => k > rv.i && !estaConferido(x2, i2));
+      if (!feito && prox >= 0) rv.i = prox;
+      await marcarConferido(x, it, !feito, feito ? 'revisao|marcar' : 'revisao|titulo');
+    };
+    return h('section', { class: 'revisao cartao-revisao', 'aria-label': 'Revisar pendências' },
+      h('h3', { tabindex: '-1', 'data-foco': 'revisao|titulo' }, `Revisar pendências: item ${rv.i + 1} de ${lista.length}`),
+      barraProgresso(feitos, lista.length, 'Itens conferidos na revisão'),
+      h('p', { class: 'revisao-fisio' }, h('b', {}, x.fisio), ` · ${P.NIVEIS[it.nivel].nome}${it.aba ? ' · aba ' + it.aba : ''}${it.cidade ? ' · ' + it.cidade : ''}`),
+      cartaoItem(x, it, 'revisao-item', true), // na revisão, o botão grande abaixo marca o item
+      h('div', { class: 'botoes revisao-botoes' },
+        h('button', { type: 'button', class: 'botao botao-secundario', disabled: rv.i === 0, onclick: () => ir(-1) }, '← Anterior'),
+        h('button', { type: 'button', class: 'botao', 'data-foco': 'revisao|marcar', onclick: marcar }, feito ? 'Desfazer "conferido"' : 'Marcar como conferido'),
+        h('button', { type: 'button', class: 'botao botao-secundario', disabled: rv.i === lista.length - 1, onclick: () => ir(1) }, 'Próximo →'),
+        fechar));
+  }
+  // Resumo para imprimir ou salvar em PDF: o repasse de cada fisio e os itens que afetam o repasse.
+  function conteudoDoResumo(r) {
+    const s0 = r.resultados[0].res.resumo;
+    const linhas = r.resultados.map(x => ({ x, p: painelDe(x, r) }));
+    return [
+      h('h3', {}, `Resumo da conferência — ${M.nomeMes(s0.mesRef)}`),
+      h('p', { class: 'dica' }, `Gerado por ${quemSou() || '—'} em ${fmtDataHora(new Date())}. A planilha da clínica é o padrão.`),
+      tabela(['Fisio', 'Situação', { t: 'Repasse pela clínica', cls: 'num' }, { t: 'Pela planilha da fisio', cls: 'num' }, { t: 'Diferença (clínica − fisio)', cls: 'num' }, { t: 'Itens que afetam o repasse', cls: 'num' }],
+        linhas.map(({ x, p }) => h('tr', {}, h('td', {}, h('b', {}, x.fisio)), h('td', {}, p.confere ? '✓ Confere' : '⚠ Para revisar'), h('td', { class: 'num' }, brl(p.repasse.clinica)),
+          h('td', { class: 'num' }, brl(p.repasse.fisio)), h('td', { class: 'num' }, P.textoImpacto(p.repasse.diferenca)), h('td', { class: 'num' }, p.contagem.A))),
+        { class: 'tabela-resumo-impressao', 'aria-label': 'Repasse por fisio' }),
+      linhas.filter(({ p }) => p.contagem.A).map(({ x, p }) => [h('h4', {}, `${x.fisio}: o que afeta o repasse`),
+        h('ol', { class: 'resumo-itens' }, p.itens.filter(i => i.nivel === 'A').map(it => h('li', {}, h('b', {}, it.titulo),
+          it.impacto != null ? ` (efeito no repasse: ${P.textoImpacto(it.impacto)})` : '', h('br'),
+          it.onde.length ? ['Onde: ', it.onde.map(textoDoLugar).join('; '), h('br')] : null, it.conferir ? `O que conferir: ${it.conferir}` : '',
+          estaConferido(x, it) ? ' ✓ Conferido.' : '')))]),
+    ];
+  }
+  function imprimirResumo(r) {
+    const alvo = $('#impressao-codigo');
+    alvo.replaceChildren(h('div', { class: 'impressao-fechamento impressao-resumo' }, h('p', { class: 'impressao-marca' }, 'Conferidor de Atendimentos'), conteudoDoResumo(r)));
+    window.addEventListener('afterprint', () => alvo.replaceChildren(), { once: true });
+    window.print();
+  }
+
   function telaResultado(r) {
+    if (!S.conferidos) carregarConferidos();
     const varias = r.resultados.length > 1;
-    const partes = [h('h2', { id: 'resultado', tabindex: '-1' }, varias ? `Resultado: ${r.resultados.length} fisios` : 'Resultado')];
+    const s0 = r.resultados.length ? r.resultados[0].res.resumo : null;
+    const partes = [h('h2', { id: 'resultado', tabindex: '-1' }, s0 ? `Conferência — ${M.nomeMes(s0.mesRef)}` : 'Resultado')];
+    if (r.resultados.length) {
+      const paineis = r.resultados.map(x => painelDe(x, r)), conferem = paineis.filter(p => p.confere).length;
+      const { total, feitos } = contarConferidos(r);
+      partes.push(h('p', { class: 'resumo-geral' }, `${M.plural(r.resultados.length, 'fisioterapeuta', 'fisioterapeutas')} · ${conferem} ${conferem === 1 ? 'confere' : 'conferem'} · ${r.resultados.length - conferem} para revisar`),
+        barraProgresso(feitos, total, 'Itens conferidos'),
+        h('div', { class: 'botoes linha-acoes-resultado' },
+          h('button', { type: 'button', class: 'botao', 'data-foco': 'revisar', disabled: !total, onclick: () => abrirRevisao(r) }, 'Revisar pendências'),
+          h('button', { type: 'button', class: 'botao botao-secundario', onclick: () => imprimirResumo(r) }, 'Exportar resumo (imprimir ou PDF)'),
+          h('button', { type: 'button', class: 'botao botao-secundario', disabled: registroBloqueado() || !!(S.deNovo && S.deNovo.lendo),
+            onclick: () => conferirDeNovo('conferir', alvosDoResultado(r)) }, 'Conferir de novo')),
+        h('p', { class: 'dica' }, 'Conferir de novo: corrigiu a planilha da clínica no Excel? Salve e clique aqui.'));
+    }
     if (r.comparacao) partes.push(resumoAntesAgora(r.comparacao));
-    if (r.resultados.length) partes.push(h('div', { class: 'botoes linha-de-novo' }, h('button', { type: 'button', class: 'botao botao-secundario', disabled: registroBloqueado() || !!(S.deNovo && S.deNovo.lendo),
-      onclick: () => conferirDeNovo('conferir', alvosDoResultado(r)) }, 'Conferir de novo'), h('p', { class: 'dica' }, 'Corrigiu a planilha da clínica no Excel? Salve e clique aqui.')));
-    if (r.avisos.length) partes.push(msg('alerta', h('ul', { class: 'lista-avisos' }, r.avisos.map(a => h('li', {}, a)))));
-    if (!r.resultados.length) partes.push(msg('erro', 'Nenhuma fisio pôde ser conferida. Veja os avisos acima.'));
-    if (varias) {
-      partes.push(tabela(['Fisio', { t: 'Pacientes', cls: 'num' }, { t: 'Com divergência', cls: 'num' }, { t: 'Datas a conferir', cls: 'num' },
-        { t: 'Repasse pela fisio', cls: 'num' }, { t: 'Pela clínica', cls: 'num' }, { t: 'Confirmado', cls: 'num' }, { t: 'Em disputa', cls: 'num' }],
-      r.resultados.map(x => { const s = x.res.resumo; return h('tr', { class: s.divergentes ? 'linha-diverge' : 'linha-bate' },
-        h('td', {}, h('b', {}, x.fisio)), h('td', { class: 'num' }, s.pacientes), h('td', { class: 'num' }, s.divergentes), h('td', { class: 'num' }, s.soPilates ? '—' : s.datasParaFicha),
-        h('td', { class: 'num' }, brl(s.pelaFisio)), h('td', { class: 'num' }, brl(s.pelaClinica)), h('td', { class: 'num' }, brl(s.confirmado)), h('td', { class: 'num' }, brl(s.emDisputa))); }),
-      { 'aria-label': 'Resumo por fisio' }));
-      for (const x of r.resultados)
-        partes.push(h('details', { class: 'detalhe-fisio', 'data-fisio': x.fisio }, h('summary', {}, `${x.fisio}: ${M.plural(x.res.resumo.divergentes, 'paciente com divergência', 'pacientes com divergência')}${x.res.resumo.soPilates ? '' : ` · ${M.plural(x.res.resumo.datasParaFicha, 'data', 'datas')} a conferir`}`),
-          h('div', { class: 'dentro' }, resultadoFisio(x, r))));
-    } else if (r.resultados.length) partes.push(resultadoFisio(r.resultados[0], r));
-    if (r.semFisio.length) partes.push(secaoSemFisio(r.semFisio));
-    if (r.resultados.length) partes.push(blocoGerar(r), blocoFechamento(r));
+    if (S.ui.revisao && r.resultados.length) partes.push(blocoRevisao(r));
+    if (!r.resultados.length) {
+      if (r.avisos.length) partes.push(msg('alerta', h('ul', { class: 'lista-avisos' }, r.avisos.map(a => h('li', {}, a)))));
+      partes.push(msg('erro', 'Nenhuma fisio pôde ser conferida. Veja os avisos acima.'));
+    } else {
+      partes.push(filtrosDoResultado(r));
+      partes.push(h('div', { class: 'lista-fisios', 'aria-label': 'Repasse por fisio' }, fisiosVisiveis(r).map(x => {
+        const aberto = S.ui.aberto[x.fisio] != null ? S.ui.aberto[x.fisio] : !varias;
+        // o conteúdo existe mesmo fechado (o <details> esconde): abrir não redesenha a tela
+        return h('details', { class: 'detalhe-fisio', 'data-fisio': x.fisio, open: aberto,
+          ontoggle: e => { const d = e.currentTarget; S.ui.aberto[x.fisio] = d.open; const t = d.querySelector('.linha-fisio-abrir'); if (t) t.textContent = d.open ? 'fechar' : 'abrir'; } },
+          h('summary', { class: 'linha-fisio', 'data-foco': 'fisio|' + x.fisio }, linhaDaFisio(x, r, aberto)),
+          h('div', { class: 'dentro' }, painelFisio(x, r)));
+      })));
+      if (r.avisos.length) partes.push(h('details', { class: 'detalhes-completos avisos-gerais', 'data-detalhes': '_avisos', open: !!S.ui.detalhes._avisos, ontoggle: aoAbrir(S.ui.detalhes, '_avisos') },
+        h('summary', {}, `Avisos sobre os arquivos (${r.avisos.length})`), h('div', { class: 'dentro' }, msg('alerta', h('ul', { class: 'lista-avisos' }, r.avisos.map(a => h('li', {}, a)))))));
+    }
+    if (r.semFisio.length || r.resultados.length) partes.push(h('details', { class: 'detalhes-completos detalhes-gerais', 'data-detalhes': '_geral', open: !!S.ui.detalhes._geral, ontoggle: aoAbrir(S.ui.detalhes, '_geral') },
+      h('summary', {}, r.resultados.length ? 'Planilha conferida e fechamento do mês' : 'Pacientes sem fisio identificada'),
+      h('div', { class: 'dentro' }, r.semFisio.length ? secaoSemFisio(r.semFisio) : null, r.resultados.length ? [blocoGerar(r), blocoFechamento(r)] : null)));
     return h('section', { class: 'cartao resultado', 'aria-label': 'Resultado da conferência', style: 'margin-top: 24px' }, partes);
   }
 
@@ -5518,18 +6565,48 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return l ? h('div', { class: 'onde-erro' }, linhaOnde(l, false, true)) : null;
   }
 
+  // Filtros de uma tabela: cada <select data-filtro="situacao|aba|cidade"> esconde as linhas que não combinam.
+  // As linhas têm data-situacao, data-aba e data-cidade. Um filtro só aparece com duas opções ou mais.
+  function aplicarFiltros(caixa) {
+    const ativos = [...caixa.querySelectorAll('select[data-filtro]')].filter(x => x.value).map(x => [x.dataset.filtro, x.value]);
+    for (const tr of caixa.querySelectorAll('tbody tr[data-filtravel]')) tr.hidden = ativos.some(([k, v]) => tr.dataset[k] !== v);
+  }
+  function seletorFiltro(rotulo, chave, valores, nomeDe, todos) {
+    const distintos = [...new Set(valores)];
+    if (distintos.length < 2) return null;
+    return h('div', { class: 'filtro-situacao' }, campo(rotulo, h('select', { 'data-filtro': chave, onchange: e => aplicarFiltros(e.target.closest('.filtravel')) },
+      h('option', { value: '' }, `${todos} (${valores.length})`),
+      distintos.map(k => h('option', { value: k }, `${nomeDe(k)} (${valores.filter(x => x === k).length})`)))));
+  }
   function filtroSituacao(situacoes) {
-    const opcoes = Object.keys(PILULA_SITUACAO).filter(k => situacoes.includes(k));
-    if (opcoes.length < 2) return null;
-    return h('div', { class: 'filtro-situacao' }, campo('Mostrar', h('select', { onchange: e => {
-      for (const tr of e.target.closest('.todos-pacientes').querySelectorAll('tr[data-situacao]')) tr.hidden = !!e.target.value && tr.dataset.situacao !== e.target.value;
-    } }, h('option', { value: '' }, `Todos (${situacoes.length})`),
-      opcoes.map(k => h('option', { value: k }, `${PILULA_SITUACAO[k][1]} (${situacoes.filter(x => x === k).length})`)))));
+    const ordem = Object.keys(PILULA_SITUACAO);
+    return seletorFiltro('Mostrar', 'situacao', situacoes.slice().sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b)), k => PILULA_SITUACAO[k][1], 'Todos');
+  }
+  const SEM_CIDADE = '(cidade não identificada)';
+  const rotuloPar = p => `${p.tipoNome}, ${M.nomeMes(p.mesRef)}${p.unidade ? ', ' + p.unidade : ''}`;
+  // De onde veio a linha: arquivo e aba da fisio e da clínica.
+  function origemDoPaciente(x, p, pac) {
+    const arq = (aba, itens) => { const it = itens.find(i => aba && i.id === aba.arquivo) || itens[0]; return it ? it.nome : ''; };
+    const partes = [];
+    if (pac.fisio) partes.push(`Fisio: ${arq(p.objAbaFisio, [x.itemFisio])} › aba "${p.abaFisio}"${pac.fisio.linhas.length ? `, linha ${pac.fisio.linhas.join(', ')}` : ''}`);
+    if (pac.clinica) partes.push(`Clínica: ${arq(p.objAbaClinica, x.itensClinica)} › aba "${p.abaClinica}"${pac.clinica.linhas.length ? `, linha ${pac.clinica.linhas.join(', ')}` : ''}`);
+    return h('small', { class: 'dica origem' }, partes.join(' · '));
+  }
+  // Etiquetas do paciente: reposição de outro mês e sessões contadas pela QTD ATD.
+  function etiquetasDoPaciente(pac) {
+    const e = [];
+    if (pac.reposicao) e.push(pilula('alerta', pac.reposicao.texto));
+    if (pac.porQtd && (pac.porQtd.fisio || pac.porQtd.clinica)) e.push(pilula('neutra', `Contado por QTD ATD (${[pac.porQtd.fisio ? 'fisio' : '', pac.porQtd.clinica ? 'clínica' : ''].filter(Boolean).join(' e ')})`));
+    return e.length ? h('span', { class: 'etiquetas' }, e) : null;
   }
 
   function resultadoFisio(x, r) {
     const res = x.res, s = res.resumo;
     const partes = [h('h3', {}, `${x.fisio} — ${M.nomeMes(s.mesRef)}${s.unidade ? ' — ' + s.unidade : ''}`)];
+    // resumo das abas de cada arquivo, no topo
+    partes.push(h('div', { class: 'resumo-abas' },
+      resumoDasAbas(x.itemFisio.plano, `Planilha da fisio (${x.itemFisio.nome})`, true),
+      x.itensClinica.map(it => resumoDasAbas(it.plano, `Planilha da clínica (${it.nome})`, true))));
     partes.push(h('div', { class: 'numeros', 'aria-label': 'Contagens' },
       numero('marca', 'Pacientes', s.pacientes), numero('bate', 'Sem divergência', s.bate, '✓ batem'),
       numero('diverge', 'Com divergência', s.divergentes, '✕ não batem'),
@@ -5539,15 +6616,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       numero('marca', 'Repasse pela fisio', brl(s.pelaFisio)), numero('marca', 'Repasse pela clínica', brl(s.pelaClinica)),
       numero('bate', 'Confirmado', brl(s.confirmado), 'pelas duas planilhas'), numero('diverge', 'Em disputa', brl(s.emDisputa), 'depende das suas decisões')));
     if (!s.soPilates) partes.push(resumoDasDatas(s));
+    if (s.reposicoes && s.reposicoes.pacientes) partes.push(msg('info', h('b', {}, 'Reposições: '),
+      `${M.plural(s.reposicoes.pacientes, 'paciente tem', 'pacientes têm')} atendimentos de reposição de outro mês (nome com "-10", "-11"…). Sessões de reposição: ${s.reposicoes.sessoesFisio} na planilha da fisio e ${s.reposicoes.sessoesClinica} na da clínica. Elas entram no pagamento deste mês: já estão nos totais acima e aparecem com a etiqueta "Reposição" nas listas.`));
     if (res.avisos.length) partes.push(h('div', {}, h('h4', {}, 'Avisos'), msg('alerta', h('ul', { class: 'lista-avisos' }, res.avisos.map(a => h('li', {}, a.texto))))));
     const onde = ondeDe(x, r);
     for (const p of res.pares) {
       const div = M.emOrdemAlfabetica(p.pacientes.filter(x2 => x2.status !== 'bate').map(pac => ({ p, pac }))).map(t => t.pac), ehPil = p.tipo === 'PIL';
-      partes.push(h('h4', {}, `Divergências — ${p.tipoNome}, ${M.nomeMes(p.mesRef)}`), h('p', { class: 'dica' }, `Aba da fisio: "${p.abaFisio}". Aba da clínica: "${p.abaClinica}".`));
+      partes.push(h('h4', {}, `Divergências — ${rotuloPar(p)}`), h('p', { class: 'dica' }, `Aba da fisio: "${p.abaFisio}". Aba da clínica: "${p.abaClinica}".`));
       if (!div.length) partes.push(msg('ok', '✓ Nenhuma divergência nesta aba.'));
       else partes.push(tabela(['Paciente', 'O que não bate', ehPil ? 'Aulas' : 'Datas a conferir', { t: 'Repasse da fisio', cls: 'num' }, { t: 'Repasse da clínica', cls: 'num' }, { t: 'Em disputa', cls: 'num' }],
         div.flatMap(pac => [h('tr', { class: 'linha-diverge' },
-          h('td', {}, h('b', {}, M.nomeNaTela(pac)), h('br'), pilulaSituacao(pac.status)),
+          h('td', {}, h('b', {}, M.nomeNaTela(pac)), h('br'), pilulaSituacao(pac.status), etiquetasDoPaciente(pac), origemDoPaciente(x, p, pac)),
           h('td', {}, h('ul', {}, pac.problemas.map(q => h('li', {}, q.texto)))),
           ehPil ? h('td', { class: 'aulas-lados' }, pac.clinica ? h('span', {}, `Clínica: ${pac.clinica.aulas == null ? 'em branco' : M.nAulas(pac.clinica.aulas)}`) : null, pac.fisio ? h('span', {}, `Fisio: ${pac.fisio.aulas == null ? 'em branco' : M.nAulas(pac.fisio.aulas)}`) : null)
           : h('td', { class: 'datas-ficha' }, pac.datasParaFicha.length ? pac.datasParaFicha.map(M.fmtDia).join(', ')
@@ -5558,20 +6637,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         { class: 'tabela-divergencias', 'aria-label': `Divergências ${p.tipoNome}` }));
     }
     const todos = M.emOrdemAlfabetica(res.pares.flatMap(p => p.pacientes.map(pac => ({ p, pac }))));
-    partes.push(h('details', { class: 'todos-pacientes' }, h('summary', {}, `Ver todos os pacientes (${todos.length})`), h('div', { class: 'dentro' },
-      filtroSituacao(todos.map(t => t.pac.status)),
-      tabela(['Paciente', 'Tipo', 'Situação', { t: s.soPilates ? 'Aulas fisio' : 'Sessões fisio', cls: 'num' }, { t: s.soPilates ? 'Aulas clínica' : 'Sessões clínica', cls: 'num' }, ...(s.soPilates ? [] : [{ t: 'Datas iguais', cls: 'num' }])],
-        todos.map(({ p, pac }) => h('tr', { class: pac.status === 'bate' ? 'linha-bate' : 'linha-diverge', 'data-situacao': pac.status },
-          h('td', {}, M.nomeNaTela(pac), pac.pilates && pac.fisio && pac.clinica && pac.nomeFisio !== pac.nomeClinica ? h('small', { class: 'dica nome-clinica' }, `Na clínica: ${pac.nomeClinica}`) : null), h('td', {}, p.tipoNome), h('td', {}, pilulaSituacao(pac.status)),
+    const chaveAba = p => String(res.pares.indexOf(p)), cidadeDe = p => p.unidade || SEM_CIDADE;
+    partes.push(h('details', { class: 'todos-pacientes filtravel' }, h('summary', {}, `Ver todos os pacientes (${todos.length})`), h('div', { class: 'dentro' },
+      h('div', { class: 'filtros' }, filtroSituacao(todos.map(t => t.pac.status)),
+        seletorFiltro('Aba', 'aba', todos.map(t => chaveAba(t.p)), k => (p => `${rotuloPar(p)} — fisio "${p.abaFisio}", clínica "${p.abaClinica}"`)(res.pares[+k]), 'Todas as abas'),
+        seletorFiltro('Cidade', 'cidade', todos.map(t => cidadeDe(t.p)), k => k, 'Todas as cidades')),
+      tabela(['Paciente', 'Tipo', 'Situação', { t: s.soPilates ? 'Aulas fisio' : 'Sessões fisio', cls: 'num' }, { t: s.soPilates ? 'Aulas clínica' : 'Sessões clínica', cls: 'num' }, ...(s.soPilates ? [] : [{ t: 'Datas iguais', cls: 'num' }]), 'Aba', 'Cidade'],
+        todos.map(({ p, pac }) => h('tr', { class: pac.status === 'bate' ? 'linha-bate' : 'linha-diverge', 'data-filtravel': '', 'data-situacao': pac.status, 'data-aba': chaveAba(p), 'data-cidade': cidadeDe(p) },
+          h('td', {}, M.nomeNaTela(pac), pac.pilates && pac.fisio && pac.clinica && pac.nomeFisio !== pac.nomeClinica ? h('small', { class: 'dica nome-clinica' }, `Na clínica: ${pac.nomeClinica}`) : null, etiquetasDoPaciente(pac)), h('td', {}, p.tipoNome), h('td', {}, pilulaSituacao(pac.status)),
           h('td', { class: 'num' }, pac.fisio ? pac.fisio.sessoes : 0), h('td', { class: 'num' }, pac.clinica ? pac.clinica.sessoes : 0),
-          s.soPilates ? null : h('td', { class: 'num' }, pac.pilates ? '—' : pac.datasAmbas.length)))))));
+          s.soPilates ? null : h('td', { class: 'num' }, pac.pilates ? '—' : pac.datasAmbas.length),
+          h('td', {}, pac.fisio ? `Fisio: "${p.abaFisio}"` : '', pac.fisio && pac.clinica ? h('br') : null, pac.clinica ? `Clínica: "${p.abaClinica}"` : ''),
+          h('td', {}, p.unidade || '—')))))));
     const erros = [...res.alertasFisio, ...res.alertasClinica];
     partes.push(h('h4', {}, `Erros dentro das planilhas (${erros.length})`));
     if (!erros.length) partes.push(msg('ok', '✓ Nenhum erro dentro das planilhas.'));
-    else partes.push(tabela(['Planilha', 'Aba', { t: 'Linha', cls: 'num' }, 'Paciente', 'Problema', { t: 'Efeito no repasse', cls: 'num' }],
-      erros.map(a => h('tr', { class: 'linha-alerta' }, h('td', {}, a.lado === 'fisio' ? 'Fisio' : 'Clínica'), h('td', {}, a.aba), h('td', { class: 'num' }, a.linha || '—'),
-        h('td', {}, a.paciente || '—'), h('td', {}, h('span', { 'aria-hidden': 'true' }, '! '), a.texto, ondeDoErro(onde, a)), h('td', { class: 'num' }, a.impacto == null ? '—' : (a.impacto > 0 ? '+' : '') + brl(a.impacto)))),
-      { class: 'tabela-erros', 'aria-label': 'Erros dentro das planilhas' }));
+    else {
+      const abaErro = a => `${a.lado === 'fisio' ? 'Fisio' : 'Clínica'}: "${a.aba}"`, cidadeErro = a => a.unidade || SEM_CIDADE;
+      const comCidade = erros.some(a => a.unidade);
+      partes.push(h('div', { class: 'filtravel' },
+        h('div', { class: 'filtros' }, seletorFiltro('Aba', 'aba', erros.map(abaErro), k => k, 'Todas as abas'), seletorFiltro('Cidade', 'cidade', erros.map(cidadeErro), k => k, 'Todas as cidades')),
+        tabela(['Planilha', 'Aba', { t: 'Linha', cls: 'num' }, 'Paciente', 'Problema', { t: 'Efeito no repasse', cls: 'num' }, ...(comCidade ? ['Cidade'] : [])],
+          erros.map(a => h('tr', { class: 'linha-alerta', 'data-filtravel': '', 'data-aba': abaErro(a), 'data-cidade': cidadeErro(a) }, h('td', {}, a.lado === 'fisio' ? 'Fisio' : 'Clínica'), h('td', {}, a.aba), h('td', { class: 'num' }, a.linha || '—'),
+            h('td', {}, a.paciente || '—'), h('td', {}, h('span', { 'aria-hidden': 'true' }, '! '), a.texto, ondeDoErro(onde, a)), h('td', { class: 'num' }, a.impacto == null ? '—' : (a.impacto > 0 ? '+' : '') + brl(a.impacto)),
+            comCidade ? h('td', {}, a.unidade || '—') : null)),
+          { class: 'tabela-erros', 'aria-label': 'Erros dentro das planilhas' })));
+    }
     if (!s.soPilates) partes.push(...secaoSemExpediente(res.diasSemExpediente || []), secaoAtencao(res.atencao));
     if (x.correcao) partes.push(blocoResolver(x, r));
     // downloads
