@@ -1,7 +1,7 @@
 /* Service worker do Conferidor: guarda só os arquivos da própria aplicação, para abrir sem internet.
    Nunca envia dados. A versão muda a cada build, e a nova substitui a antiga. */
-const VERSAO = 'conferidor-9e17058dd39a';
-const TELA = 'versão 4e76a2 · 07/12/2026'; // o mesmo selo do rodapé da página que este service worker guarda
+const VERSAO = 'conferidor-e5d891cda15d';
+const TELA = 'versão 4974da · 07/12/2026'; // o mesmo selo do rodapé da página que este service worker guarda
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icone-192.png', './icone-512.png'];
 
 self.addEventListener('install', e => {
